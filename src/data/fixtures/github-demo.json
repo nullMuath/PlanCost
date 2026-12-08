@@ -1,0 +1,1575 @@
+{
+ "repo": {
+  "fullName": "demo-team/task-tracker",
+  "createdAt": "2026-08-17T09:00:00.000Z",
+  "defaultBranch": "main",
+  "visibility": "public",
+  "htmlUrl": "https://github.com/demo-team/task-tracker"
+ },
+ "languages": {
+  "TypeScript": 312400,
+  "CSS": 28600,
+  "JSON": 14800,
+  "HTML": 3900,
+  "Markdown": 9200
+ },
+ "codeFrequency": [
+  [
+   1786870800,
+   520,
+   -187
+  ],
+  [
+   1787475600,
+   569,
+   -156
+  ],
+  [
+   1788080400,
+   1877,
+   -659
+  ],
+  [
+   1788685200,
+   1004,
+   -203
+  ],
+  [
+   1789290000,
+   1693,
+   -411
+  ],
+  [
+   1789894800,
+   1586,
+   -480
+  ],
+  [
+   1790499600,
+   1429,
+   -313
+  ],
+  [
+   1791104400,
+   1786,
+   -280
+  ],
+  [
+   1791709200,
+   1385,
+   -515
+  ],
+  [
+   1792314000,
+   1569,
+   -331
+  ],
+  [
+   1792918800,
+   1575,
+   -573
+  ],
+  [
+   1793523600,
+   917,
+   -235
+  ],
+  [
+   1794128400,
+   626,
+   -187
+  ],
+  [
+   1794733200,
+   797,
+   -285
+  ],
+  [
+   1795338000,
+   774,
+   -154
+  ]
+ ],
+ "commits": [
+  {
+   "date": "2026-08-17T10:49:04.894Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-08-17T12:39:15.348Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-08-18T12:54:49.759Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-08-19T09:34:48.695Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-08-19T16:49:37.282Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-08-20T13:56:11.123Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-08-20T15:06:17.934Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-08-20T16:36:19.622Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-08-21T10:02:19.855Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-08-21T17:36:04.141Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-08-24T17:05:13.843Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-08-25T15:41:11.411Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-08-27T09:02:57.064Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-08-27T09:30:12.416Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-08-27T15:04:34.272Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-08-28T15:10:29.331Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-08-31T12:39:03.497Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-08-31T12:40:25.860Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-08-31T12:52:00.008Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-08-31T15:45:15.745Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-02T11:27:38.238Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-02T11:33:13.302Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-02T14:07:00.834Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-02T14:49:52.599Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-02T15:58:17.746Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-02T17:41:01.102Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-03T09:06:32.474Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-03T09:51:27.772Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-03T10:06:26.815Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-03T11:50:46.066Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-03T11:54:24.211Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-03T12:44:40.564Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-04T10:54:02.578Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-04T12:05:13.376Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-04T16:11:31.908Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-04T17:24:23.966Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-07T11:54:06.502Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-07T12:05:36.125Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-07T17:44:44.867Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-08T12:28:06.589Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-08T13:00:53.489Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-08T17:54:00.451Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-09T11:48:34.036Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-09T17:26:02.411Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-09T17:58:00.987Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-10T09:10:46.313Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-10T10:16:51.152Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-10T10:58:40.233Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-10T13:07:19.658Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-10T13:47:03.776Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-10T14:35:06.084Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-10T14:47:20.468Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-11T10:22:47.084Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-11T12:45:14.030Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-11T13:35:00.020Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-11T17:22:58.265Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-14T09:16:53.723Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-14T11:36:03.236Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-14T17:57:54.914Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-14T17:59:14.451Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-15T13:10:05.368Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-16T11:31:39.568Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-16T12:05:05.760Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-09-17T10:23:23.491Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-17T11:22:12.501Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-09-17T14:46:05.796Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-17T16:49:41.894Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-18T13:11:01.485Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-09-18T13:39:49.008Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-18T15:54:42.015Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-21T09:44:29.074Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-21T11:39:20.688Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-21T12:29:25.365Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-22T11:58:31.575Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-09-22T13:27:56.462Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-23T09:24:37.780Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-23T09:52:59.659Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-23T17:54:42.676Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-09-24T13:42:37.105Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-24T15:48:42.068Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-25T13:24:42.746Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-25T17:44:10.858Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-28T11:13:55.494Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-28T11:27:17.516Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-28T11:39:27.557Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-28T14:54:24.072Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-09-29T12:36:34.584Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-29T15:10:40.346Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-09-29T15:40:23.322Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-29T17:05:23.675Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-09-30T10:02:10.595Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-30T12:20:09.994Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-30T13:01:35.412Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-09-30T15:11:52.328Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-09-30T15:23:00.188Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-01T11:04:15.675Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-01T11:26:50.877Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-01T12:35:45.024Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-01T15:32:56.491Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-01T16:12:03.200Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-02T09:25:22.089Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-02T10:52:22.661Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-02T13:09:24.580Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-05T09:35:06.164Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-05T10:08:58.086Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-05T10:10:44.697Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-05T11:08:18.321Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-05T12:01:41.130Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-05T12:28:24.401Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-05T12:47:43.968Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-05T15:01:51.268Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-05T17:25:04.358Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-05T17:35:51.587Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-06T11:12:33.491Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-07T11:15:00.523Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-07T14:50:05.920Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-07T16:42:55.621Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-07T16:43:52.742Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-07T17:50:48.007Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-08T11:59:53.683Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-08T13:11:18.365Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-08T13:15:58.791Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-09T11:23:36.280Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-09T16:40:18.153Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-09T16:42:33.239Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-12T10:47:31.475Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-12T13:02:20.756Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-12T17:09:13.712Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-13T12:49:51.306Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-14T12:52:02.507Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-14T16:08:59.461Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-14T16:36:28.801Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-15T10:39:33.729Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-15T11:24:31.860Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-15T11:44:21.500Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-15T14:17:27.848Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-15T14:57:46.045Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-15T15:21:10.645Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-15T16:25:31.578Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-16T11:33:24.361Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-16T13:59:30.117Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-16T16:24:26.155Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-19T09:34:54.854Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-19T12:25:17.470Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-19T13:00:37.176Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-19T15:20:21.081Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-20T09:35:27.607Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-20T10:56:40.155Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-20T13:44:15.382Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-21T09:31:40.227Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-21T14:39:16.702Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-21T16:57:15.189Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-22T10:43:27.915Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-22T15:05:47.361Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-23T11:56:50.190Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-26T11:26:13.173Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-26T15:05:21.693Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-26T15:47:00.741Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-27T12:06:24.265Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-27T12:47:44.769Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-27T13:29:30.547Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-27T13:45:17.308Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-28T11:25:08.880Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-28T13:50:52.840Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-28T14:45:14.481Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-10-28T16:31:29.089Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-29T09:28:10.799Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-29T10:39:28.208Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-29T11:19:26.686Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-29T14:01:42.561Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-10-29T14:53:08.401Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-29T17:42:58.878Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-30T10:42:17.512Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-10-30T10:58:20.803Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-10-30T15:41:32.550Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-02T10:46:31.133Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-02T10:48:24.368Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-02T13:00:23.340Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-02T13:15:09.035Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-03T10:40:20.206Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-03T12:33:11.472Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-03T13:50:14.586Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-03T15:12:24.915Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-04T09:18:53.856Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-04T13:20:25.718Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-04T13:27:18.616Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-04T17:27:36.046Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-05T10:36:54.616Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-05T13:30:39.359Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-05T14:36:15.030Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-05T15:55:16.357Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-06T11:27:27.818Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-06T12:38:54.339Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-06T12:55:55.990Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-06T14:28:10.769Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-06T17:18:08.643Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-09T10:42:29.667Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-09T14:03:55.254Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-09T17:09:57.435Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-09T17:16:35.083Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-10T09:05:29.348Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-10T09:08:54.977Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-10T11:56:54.388Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-10T13:15:22.253Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-11T10:39:44.390Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-12T09:06:10.172Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-12T09:16:49.030Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-12T16:06:35.018Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-13T11:47:15.164Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-13T11:48:02.913Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-13T16:15:36.911Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-16T10:03:38.771Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-16T11:45:09.636Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-16T12:39:41.507Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-16T13:41:20.361Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-16T16:20:16.367Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-17T15:33:10.565Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-17T16:16:47.393Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-17T17:05:32.736Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-17T17:41:02.130Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-17T17:48:26.747Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-18T09:24:11.217Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-18T13:16:32.200Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-18T13:26:20.396Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-18T15:45:08.068Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-18T17:13:52.304Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-18T17:43:02.825Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-19T13:59:46.576Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-20T13:02:47.306Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-20T15:54:56.061Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-23T09:34:03.152Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-23T13:09:34.585Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-23T14:32:51.995Z",
+   "author": "dev-d"
+  },
+  {
+   "date": "2026-11-23T15:35:32.995Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-24T09:04:02.321Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-24T15:37:21.382Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-25T09:27:27.504Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-25T09:29:01.646Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-25T09:58:03.834Z",
+   "author": "dev-c"
+  },
+  {
+   "date": "2026-11-25T13:52:43.445Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-25T14:15:15.620Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-25T16:42:39.605Z",
+   "author": "dev-a"
+  },
+  {
+   "date": "2026-11-26T12:53:12.529Z",
+   "author": "dev-b"
+  },
+  {
+   "date": "2026-11-26T13:33:19.671Z",
+   "author": "dev-d"
+  }
+ ],
+ "issues": [
+  {
+   "number": 1,
+   "title": "Set up project and CI",
+   "createdAt": "2026-08-27T12:14:23.203Z",
+   "closedAt": "2026-09-16T01:52:38.765Z",
+   "state": "closed",
+   "labels": [
+    "size:M"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 2,
+   "title": "Login page",
+   "createdAt": "2026-08-17T14:19:15.266Z",
+   "closedAt": "2026-08-29T07:15:03.049Z",
+   "state": "closed",
+   "labels": [
+    "size:L"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 3,
+   "title": "User profile",
+   "createdAt": "2026-08-24T15:18:06.193Z",
+   "closedAt": "2026-09-09T06:25:19.438Z",
+   "state": "closed",
+   "labels": [
+    "size:S",
+    "bug"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 4,
+   "title": "Task list view",
+   "createdAt": "2026-08-17T20:08:43.792Z",
+   "closedAt": "2026-09-09T09:35:07.508Z",
+   "state": "closed",
+   "labels": [
+    "size:S",
+    "enhancement"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 5,
+   "title": "Create task form",
+   "createdAt": "2026-08-21T11:55:33.260Z",
+   "closedAt": "2026-09-17T13:13:02.168Z",
+   "state": "closed",
+   "labels": [
+    "size:S",
+    "ui"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 6,
+   "title": "Edit task",
+   "createdAt": "2026-08-31T06:04:02.424Z",
+   "closedAt": "2026-09-25T05:35:06.957Z",
+   "state": "closed",
+   "labels": [
+    "size:L",
+    "backend"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 7,
+   "title": "Delete task with undo",
+   "createdAt": "2026-08-27T14:23:00.816Z",
+   "closedAt": "2026-09-17T09:13:43.145Z",
+   "state": "closed",
+   "labels": [
+    "size:XS"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 8,
+   "title": "Due dates",
+   "createdAt": "2026-08-21T01:12:25.007Z",
+   "closedAt": "2026-09-09T19:38:42.803Z",
+   "state": "closed",
+   "labels": [
+    "size:M"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 9,
+   "title": "Reminders by email",
+   "createdAt": "2026-08-18T20:27:06.718Z",
+   "closedAt": "2026-08-26T13:12:58.514Z",
+   "state": "closed",
+   "labels": [
+    "size:XS"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 10,
+   "title": "Search tasks",
+   "createdAt": "2026-08-22T10:48:33.913Z",
+   "closedAt": "2026-09-12T17:28:37.711Z",
+   "state": "closed",
+   "labels": [
+    "size:XL",
+    "ui"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 11,
+   "title": "Filter by tag",
+   "createdAt": "2026-08-27T19:56:47.562Z",
+   "closedAt": "2026-09-19T13:20:17.291Z",
+   "state": "closed",
+   "labels": [
+    "size:L"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 12,
+   "title": "Tag management",
+   "createdAt": "2026-08-23T03:37:29.719Z",
+   "closedAt": "2026-09-10T08:40:26.689Z",
+   "state": "closed",
+   "labels": [
+    "size:M",
+    "ui"
+   ],
+   "milestone": "M1 Foundations"
+  },
+  {
+   "number": 13,
+   "title": "Team invites",
+   "createdAt": "2026-09-02T07:27:06.595Z",
+   "closedAt": "2026-09-15T03:42:17.137Z",
+   "state": "closed",
+   "labels": [
+    "size:XS",
+    "ui"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 14,
+   "title": "Roles and permissions",
+   "createdAt": "2026-08-25T10:32:06.316Z",
+   "closedAt": "2026-09-21T17:36:29.653Z",
+   "state": "closed",
+   "labels": [
+    "size:S"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 15,
+   "title": "Activity feed",
+   "createdAt": "2026-09-24T01:59:45.590Z",
+   "closedAt": "2026-10-09T03:06:09.839Z",
+   "state": "closed",
+   "labels": [
+    "size:S"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 16,
+   "title": "Comments on tasks",
+   "createdAt": "2026-08-24T14:06:53.618Z",
+   "closedAt": "2026-09-04T20:12:05.380Z",
+   "state": "closed",
+   "labels": [
+    "size:S"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 17,
+   "title": "File attachments",
+   "createdAt": "2026-08-27T20:04:15.362Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:XL",
+    "bug"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 18,
+   "title": "Dark mode",
+   "createdAt": "2026-08-24T09:28:37.195Z",
+   "closedAt": "2026-09-14T01:35:19.273Z",
+   "state": "closed",
+   "labels": [
+    "size:L"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 19,
+   "title": "Keyboard shortcuts",
+   "createdAt": "2026-09-30T12:53:33.293Z",
+   "closedAt": "2026-10-20T10:21:08.808Z",
+   "state": "closed",
+   "labels": [
+    "size:L",
+    "bug"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 20,
+   "title": "Export to CSV",
+   "createdAt": "2026-10-01T13:17:27.512Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:XL",
+    "ui"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 21,
+   "title": "Import from CSV",
+   "createdAt": "2026-08-28T04:27:19.102Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:S"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 22,
+   "title": "Recurring tasks",
+   "createdAt": "2026-09-08T23:59:41.135Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:M"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 23,
+   "title": "Calendar view",
+   "createdAt": "2026-09-07T13:25:54.263Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:M",
+    "enhancement"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 24,
+   "title": "Board view",
+   "createdAt": "2026-09-06T20:43:32.930Z",
+   "closedAt": "2026-09-25T00:02:56.478Z",
+   "state": "closed",
+   "labels": [
+    "size:M",
+    "enhancement"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 25,
+   "title": "Drag and drop ordering",
+   "createdAt": "2026-08-26T01:02:05.740Z",
+   "closedAt": "2026-09-13T20:00:12.707Z",
+   "state": "closed",
+   "labels": [
+    "size:XL"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 26,
+   "title": "Notifications panel",
+   "createdAt": "2026-09-01T16:39:59.289Z",
+   "closedAt": "2026-09-12T04:18:46.497Z",
+   "state": "closed",
+   "labels": [
+    "size:XL"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 27,
+   "title": "Mobile layout",
+   "createdAt": "2026-09-10T03:54:00.495Z",
+   "closedAt": "2026-09-15T21:16:05.884Z",
+   "state": "closed",
+   "labels": [
+    "size:L"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 28,
+   "title": "Accessibility pass",
+   "createdAt": "2026-09-14T21:18:00.873Z",
+   "closedAt": "2026-09-24T17:45:57.195Z",
+   "state": "closed",
+   "labels": [
+    "size:S"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 29,
+   "title": "Performance budget",
+   "createdAt": "2026-09-16T04:16:37.885Z",
+   "closedAt": "2026-09-29T08:37:22.805Z",
+   "state": "closed",
+   "labels": [
+    "size:L",
+    "ui"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 30,
+   "title": "Error tracking",
+   "createdAt": "2026-08-26T04:56:32.664Z",
+   "closedAt": "2026-09-11T23:01:15.296Z",
+   "state": "closed",
+   "labels": [
+    "size:S"
+   ],
+   "milestone": "M2 Core features"
+  },
+  {
+   "number": 31,
+   "title": "Audit log",
+   "createdAt": "2026-10-26T06:41:48.506Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:XL"
+   ],
+   "milestone": "M3 Release"
+  },
+  {
+   "number": 32,
+   "title": "Rate limiting",
+   "createdAt": "2026-10-06T23:39:30.375Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:M"
+   ],
+   "milestone": "M3 Release"
+  },
+  {
+   "number": 33,
+   "title": "API docs",
+   "createdAt": "2026-10-11T16:00:48.506Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:S",
+    "enhancement"
+   ],
+   "milestone": "M3 Release"
+  },
+  {
+   "number": 34,
+   "title": "Onboarding tour",
+   "createdAt": "2026-10-01T04:33:58.959Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:M",
+    "backend"
+   ],
+   "milestone": "M3 Release"
+  },
+  {
+   "number": 35,
+   "title": "Settings page",
+   "createdAt": "2026-10-07T06:01:34.573Z",
+   "closedAt": "2026-10-17T19:44:34.533Z",
+   "state": "closed",
+   "labels": [
+    "size:S"
+   ],
+   "milestone": "M3 Release"
+  },
+  {
+   "number": 36,
+   "title": "Billing placeholder",
+   "createdAt": "2026-10-11T12:51:24.811Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:XL",
+    "ui"
+   ],
+   "milestone": "M3 Release"
+  },
+  {
+   "number": 37,
+   "title": "Release checklist",
+   "createdAt": "2026-09-16T09:48:14.036Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:XS"
+   ],
+   "milestone": "M3 Release"
+  },
+  {
+   "number": 38,
+   "title": "Load testing",
+   "createdAt": "2026-10-21T11:38:03.572Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:L"
+   ],
+   "milestone": "M3 Release"
+  },
+  {
+   "number": 39,
+   "title": "Backup and restore",
+   "createdAt": "2026-10-11T15:08:10.490Z",
+   "closedAt": "2026-10-17T12:45:18.161Z",
+   "state": "closed",
+   "labels": [
+    "size:M"
+   ],
+   "milestone": "M3 Release"
+  },
+  {
+   "number": 40,
+   "title": "Landing page",
+   "createdAt": "2026-09-21T07:27:26.267Z",
+   "closedAt": null,
+   "state": "open",
+   "labels": [
+    "size:XS"
+   ],
+   "milestone": "M3 Release"
+  }
+ ],
+ "mergedPulls": [
+  "2026-08-20T00:00:00.000Z",
+  "2026-08-26T00:00:00.000Z",
+  "2026-09-02T00:00:00.000Z",
+  "2026-09-04T00:00:00.000Z",
+  "2026-09-05T00:00:00.000Z",
+  "2026-09-05T00:00:00.000Z",
+  "2026-09-09T00:00:00.000Z",
+  "2026-09-11T00:00:00.000Z",
+  "2026-09-11T00:00:00.000Z",
+  "2026-09-16T00:00:00.000Z",
+  "2026-09-16T00:00:00.000Z",
+  "2026-09-16T00:00:00.000Z",
+  "2026-09-18T00:00:00.000Z",
+  "2026-09-19T00:00:00.000Z",
+  "2026-09-24T00:00:00.000Z",
+  "2026-09-26T00:00:00.000Z",
+  "2026-10-02T00:00:00.000Z",
+  "2026-10-02T00:00:00.000Z",
+  "2026-10-03T00:00:00.000Z",
+  "2026-10-03T00:00:00.000Z",
+  "2026-10-08T00:00:00.000Z",
+  "2026-10-09T00:00:00.000Z",
+  "2026-10-10T00:00:00.000Z",
+  "2026-10-14T00:00:00.000Z",
+  "2026-10-15T00:00:00.000Z",
+  "2026-10-16T00:00:00.000Z",
+  "2026-10-17T00:00:00.000Z",
+  "2026-10-23T00:00:00.000Z",
+  "2026-10-24T00:00:00.000Z",
+  "2026-10-29T00:00:00.000Z",
+  "2026-10-30T00:00:00.000Z",
+  "2026-11-04T00:00:00.000Z",
+  "2026-11-05T00:00:00.000Z",
+  "2026-11-07T00:00:00.000Z",
+  "2026-11-07T00:00:00.000Z",
+  "2026-11-11T00:00:00.000Z",
+  "2026-11-13T00:00:00.000Z",
+  "2026-11-14T00:00:00.000Z",
+  "2026-11-18T00:00:00.000Z",
+  "2026-11-20T00:00:00.000Z",
+  "2026-11-25T00:00:00.000Z",
+  "2026-11-26T00:00:00.000Z",
+  "2026-11-27T00:00:00.000Z"
+ ],
+ "fetchedAt": "2026-11-27T12:00:00Z"
+}

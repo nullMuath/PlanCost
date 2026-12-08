@@ -1,0 +1,143 @@
+import type { TimelineModel } from '../../engine';
+import { useTween } from '../useTween';
+import { useSvgId } from './useSvgId';
+import { linear, ticks } from './scale';
+
+const PHASE_FILL = ['#dfe7f7', '#c4d3f1', '#a6bdea', '#c4d3f1', '#dfe7f7'];
+
+/**
+ * Project timeline: the planned bar split into phases, "you are here",
+ * work done, client deadline, forecast finish and the overrun zone.
+ */
+export function Timeline({ model }: { model: TimelineModel }) {
+  const W = 860;
+  const stripes = useSvgId('stripes');
+  const H = 168;
+  const padL = 14;
+  const padR = 14;
+  const barY = 52;
+  const barH = 40;
+  const [elapsed, done, forecast, deadline, scaleEnd, plan, ...ends] = useTween([
+    model.elapsed,
+    model.doneMonths,
+    model.forecastFinish,
+    model.deadline,
+    model.scaleEnd,
+    model.plannedDuration,
+    ...model.phases.map((p) => p.end),
+  ]);
+  const x = linear(0, scaleEnd, padL, W - padR);
+  const started = model.status.kind !== 'not-started';
+  const overrun = started && forecast > plan + 0.01;
+  const forecastShown = Math.min(forecast, scaleEnd);
+
+  // Keep labels inside the chart.
+  // Half the label width (about 7 px per character at 12 px) so long labels are not cut off.
+  const clampX = (v: number, label: string) => {
+    const half = (label.length * 7) / 2 + 2;
+    return Math.max(padL + half, Math.min(W - padR - half, v));
+  };
+  const deadlineLabel = `Deadline · month ${deadline.toFixed(1)}`;
+  const forecastLabel = `Forecast finish · month ${forecast > scaleEnd ? `${forecast.toFixed(1)} →` : forecast.toFixed(1)}`;
+  const hereLabel = `You are here · month ${elapsed.toFixed(1)}`;
+
+  return (
+    <figure style={{ margin: 0 }}>
+      <div className="chart-scroll">
+      <svg
+        className="chart"
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`Timeline: plan ${model.plannedDuration.toFixed(1)} months, now month ${model.elapsed.toFixed(1)}, ${model.status.label}, deadline month ${model.deadline}, forecast finish month ${model.forecastFinish.toFixed(1)}`}
+      >
+        <defs>
+          <pattern id={stripes} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="#fff4ea" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#e8893a" strokeWidth="3" />
+          </pattern>
+        </defs>
+
+        {/* phases */}
+        {model.phases.map((p, i) => {
+          const s = i === 0 ? 0 : ends[i - 1];
+          const e = ends[i];
+          const w = x(e) - x(s);
+          return (
+            <g key={p.id}>
+              <rect x={x(s)} y={barY} width={Math.max(0, w - 1.5)} height={barH} fill={PHASE_FILL[i]} rx={i === 0 ? 6 : 0} />
+              {w > p.label.length * 7.2 + 14 && (
+                <>
+                  <text x={x(s) + 7} y={barY + 17} className="lbl" style={{ fontSize: 12, fill: '#1d2a44' }}>
+                    {p.label}
+                  </text>
+                  <text x={x(s) + 7} y={barY + 32} className="tick" style={{ fill: '#3a4660' }}>
+                    to month {e.toFixed(1)}
+                  </text>
+                </>
+              )}
+            </g>
+          );
+        })}
+
+        {/* overrun zone */}
+        {overrun && (
+          <rect x={x(plan)} y={barY} width={Math.max(0, x(forecastShown) - x(plan))} height={barH} fill={`url(#${stripes})`} />
+        )}
+
+        {/* work done strip */}
+        <rect x={x(0)} y={barY + barH + 6} width={Math.max(0, x(Math.min(done, scaleEnd)) - x(0))} height={10} rx={3} fill="#1f2937" />
+        <text x={x(0)} y={barY + barH + 30} className="tick">
+          Work done: {done.toFixed(1)} of {plan.toFixed(1)} planned months
+        </text>
+
+        {/* deadline */}
+        <line x1={x(deadline)} x2={x(deadline)} y1={barY - 8} y2={barY + barH + 18} stroke="#b42318" strokeWidth={2.5} />
+        <text x={clampX(x(deadline), deadlineLabel)} y={H - 6} textAnchor="middle" style={{ fill: '#b42318', fontSize: 12, fontWeight: 650 }}>
+          {deadlineLabel}
+        </text>
+
+        {/* forecast finish */}
+        {started && (
+          <>
+            <line x1={x(forecastShown)} x2={x(forecastShown)} y1={barY - 8} y2={barY + barH + 18} stroke="#d9690b" strokeWidth={2.5} strokeDasharray="5 3" />
+            <text
+              x={clampX(x(forecastShown), forecastLabel)}
+              y={barY + barH + 46}
+              textAnchor="middle"
+              style={{ fill: '#a34f05', fontSize: 12, fontWeight: 650 }}
+            >
+              {forecastLabel}
+            </text>
+          </>
+        )}
+
+        {/* you are here */}
+        {started && (
+          <g>
+            <line x1={x(elapsed)} x2={x(elapsed)} y1={barY - 22} y2={barY + barH} stroke="#1d5bd8" strokeWidth={3} />
+            <circle cx={x(elapsed)} cy={barY - 22} r={5} fill="#1d5bd8" />
+            <text x={clampX(x(elapsed), hereLabel)} y={barY - 32} textAnchor="middle" style={{ fill: '#1747a8', fontSize: 12.5, fontWeight: 700 }}>
+              {hereLabel}
+            </text>
+          </g>
+        )}
+
+        {/* axis */}
+        {ticks(0, model.scaleEnd, 8).map((t) => (
+          <text key={t} x={x(t)} y={barY - 4} textAnchor="middle" className="tick" style={{ fontSize: 10 }} opacity={started ? 0 : 1}>
+            {t}
+          </text>
+        ))}
+      </svg>
+      </div>
+      <div className="legend" aria-hidden="true">
+        <span><i style={{ background: '#a6bdea' }} /> Planned phases</span>
+        <span><i style={{ background: '#1f2937' }} /> Work done</span>
+        <span><i style={{ background: '#1d5bd8' }} /> Today</span>
+        <span><i style={{ background: '#b42318' }} /> Client deadline</span>
+        <span><i style={{ background: '#d9690b' }} /> Forecast finish</span>
+        <span><i style={{ background: 'repeating-linear-gradient(45deg,#e8893a 0 3px,#fff4ea 3px 7px)' }} /> Overrun</span>
+      </div>
+    </figure>
+  );
+}

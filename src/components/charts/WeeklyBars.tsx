@@ -1,0 +1,62 @@
+import type { WeekBucket } from '../../engine';
+import { useTween } from '../useTween';
+import { linear, ticks } from './scale';
+
+/** Commits and merged PRs per week (grouped bars), active contributors as dots. */
+export function WeeklyBars({ weeks }: { weeks: WeekBucket[] }) {
+  const W = 560;
+  const H = 250;
+  const m = { l: 40, r: 36, t: 14, b: 36 };
+  const vals = useTween(weeks.flatMap((w) => [w.commits, w.mergedPulls, w.contributors]));
+  const top = Math.max(1, ...weeks.map((w) => w.commits)) * 1.1;
+  const cTop = Math.max(1, ...weeks.map((w) => w.contributors)) * 1.25;
+  const band = (W - m.l - m.r) / Math.max(1, weeks.length);
+  const y = linear(0, top, H - m.b, m.t);
+  const yc = linear(0, cTop, H - m.b, m.t);
+  const bw = Math.max(2, band * 0.35);
+  return (
+    <figure style={{ margin: 0 }}>
+      <svg
+        className="chart"
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`Weekly activity over ${weeks.length} weeks: ${weeks.reduce((a, w) => a + w.commits, 0)} commits, ${weeks.reduce((a, w) => a + w.mergedPulls, 0)} merged pull requests`}
+      >
+        {ticks(0, top, 4).map((v) => (
+          <g key={v}>
+            <line x1={m.l} x2={W - m.r} y1={y(v)} y2={y(v)} className="grid-line" />
+            <text x={m.l - 6} y={y(v) + 4} textAnchor="end" className="tick">
+              {v}
+            </text>
+          </g>
+        ))}
+        {ticks(0, cTop, 4).map((v) => (
+          <text key={`c${v}`} x={W - m.r + 6} y={yc(v) + 4} className="tick" style={{ fill: '#a34f05' }}>
+            {Number.isInteger(v) ? v : ''}
+          </text>
+        ))}
+        {weeks.map((w, i) => {
+          const cx = m.l + band * i + band / 2;
+          const [c, p, n] = [vals[i * 3], vals[i * 3 + 1], vals[i * 3 + 2]];
+          return (
+            <g key={w.start}>
+              <rect x={cx - bw - 1} y={y(c)} width={bw} height={Math.max(0, y(0) - y(c))} fill="#1d5bd8" rx={2} />
+              <rect x={cx + 1} y={y(p)} width={bw} height={Math.max(0, y(0) - y(p))} fill="#a9bde8" rx={2} />
+              <circle cx={cx} cy={yc(n)} r={4} fill="#fff" stroke="#d9690b" strokeWidth={2} />
+              {(i % Math.ceil(weeks.length / 8) === 0 || i === weeks.length - 1) && (
+                <text x={cx} y={H - m.b + 16} textAnchor="middle" className="tick">
+                  W{i + 1}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+      <div className="legend" aria-hidden="true">
+        <span><i style={{ background: '#1d5bd8' }} /> Commits</span>
+        <span><i style={{ background: '#a9bde8' }} /> Merged PRs</span>
+        <span><i style={{ background: '#fff', border: '2px solid #d9690b', borderRadius: '50%' }} /> Active contributors (right axis)</span>
+      </div>
+    </figure>
+  );
+}
