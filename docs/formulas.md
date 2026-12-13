@@ -136,6 +136,10 @@ Seeded PRNG (mulberry32), 2,000 runs. Per run:
 
 Output: sorted cost curve, P50, P80 (also P10, P90, mean).
 
+### Forecast fan — `estimation/forecastFan.ts`
+
+Reads P10, P50, P80 and P90 from the simulated cost curve, with linear interpolation between its points. The chart draws straight lines from month 0 to those costs at the nominal duration.
+
 ## Planning
 
 ### PERT — `planning/pert.ts` [P]
@@ -209,6 +213,11 @@ These are approximations: GitHub records code and issues, not hours or progress.
 - Payback = first period where the cumulative cash flow ≥ 0 (the chart also interpolates within the year)
 - Decision tree: expected cost = Σ (path probability × path cost)
 - Build vs buy: cumulative total cost of ownership = upfront + annual × year, over N years
+
+### Running cost of an AI feature — `economics/llmCost.ts`
+
+- Cost per request = (input tokens × input price + output tokens × output price) / 1,000,000, with prices per million tokens
+- Cost per month = cost per request × requests per day × 30
 
 ## Risk and quality — `risk/exposure.ts`, `quality/dre.ts` [P]
 

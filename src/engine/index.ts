@@ -11,6 +11,7 @@ export * from './estimation/cocomo2';
 export * from './estimation/delphi';
 export * from './estimation/reconcile';
 export * from './estimation/simulation';
+export * from './estimation/forecastFan';
 
 export * from './planning/pert';
 export * from './planning/criticalPath';
@@ -28,6 +29,7 @@ export * from './reliability/slo';
 export * from './capacity/queueing';
 
 export * from './economics/npv';
+export * from './economics/llmCost';
 export * from './economics/roi';
 export * from './economics/decisionTree';
 export * from './economics/buildVsBuy';
