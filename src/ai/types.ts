@@ -7,6 +7,10 @@ import type { CocomoMode, FpType, Rating, DelphiTask } from '../engine';
 
 export interface Suggestion<T> {
   value: T;
+  /** Title for this box in the project's own words. */
+  label?: string;
+  /** The things that were counted, when the value is a count. */
+  items?: string[];
   /** Why the AI suggests this value. */
   reason: string;
   /** The sentence from the requirements behind the suggestion (if any). */
@@ -23,6 +27,32 @@ export interface SizingSuggestion {
   deadline: Suggestion<number>;
   /** Things the AI could not decide and wants the team to answer. */
   clarifyingQuestions: string[];
+  /** Suggested project name, when the text makes one obvious. */
+  name?: string;
+  risks?: Suggestion<RiskIdea>[];
+}
+
+/** A written summary for a report. */
+export interface ReportSummary {
+  paragraphs: string[];
+  /** Figures in it that are not among the project's facts. A person should check these. */
+  unsupported: string[];
+}
+
+/** Requirements written from a rough idea, for a person to review. */
+export interface RequirementsDraft {
+  name?: string;
+  /** `assumed` is true for requirements the idea did not mention. */
+  requirements: { text: string; assumed: boolean }[];
+  /** Limits the person stated, such as a deadline or a programming language. */
+  constraints: string[];
+  questions: string[];
+}
+
+export interface RiskIdea {
+  name: string;
+  probability: number;
+  cost: number;
 }
 
 export interface DelphiPersona {

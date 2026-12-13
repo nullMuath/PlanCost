@@ -4,7 +4,7 @@
  */
 import { DEFAULT_LABOUR_RATE } from '../config/app';
 import { FP_TYPES, fmt, hashSeed, mulberry32, type CocomoMode, type FpType, type Rating, type DelphiTask } from '../engine';
-import type { AiProvider, DelphiPersona, ExplainContext, SizingSuggestion, Suggestion } from './types';
+import type { AiProvider, DelphiPersona, ExplainContext, RiskIdea, SizingSuggestion, Suggestion } from './types';
 
 const FP_KEYWORDS: Record<FpType, RegExp> = {
   EI: /\b(enter|submit|create|add|register|update|edit|delete|upload|book|cancel|apply|sign up|log in|login)\b/i,
@@ -42,19 +42,48 @@ function suggest<T>(value: T, reason: string, evidence?: string): Suggestion<T> 
   return { value, reason, evidence };
 }
 
+/** Common risks and the wording that points to them. Probability and cost are starting values to edit. */
+const RISK_LIBRARY: [RegExp, RiskIdea, string][] = [
+  [/\b(payment|pay|card|gateway|checkout)\b/i, { name: 'Payment provider approval takes longer than planned', probability: 0.35, cost: 20000 }, 'Payments need outside approval and extra testing.'],
+  [/\b(external|integrat\w*|api|third[- ]party|legacy|import)\b/i, { name: 'An external system is harder to connect than expected', probability: 0.4, cost: 18000 }, 'You do not control the other system or its documentation.'],
+  [/\b(patient|medical|privacy|personal data|encrypt\w*|audit|secure|security)\b/i, { name: 'Security or privacy review finds problems late', probability: 0.3, cost: 15000 }, 'Sensitive data usually means a review before launch.'],
+  [/\b(concurrent|thousands|peak|scal\w*|real[- ]time|performance)\b/i, { name: 'Performance targets need rework', probability: 0.3, cost: 16000 }, 'The text sets speed or load targets.'],
+  [/\b(sensor|hardware|firmware|device|embedded)\b/i, { name: 'Hardware changes or arrives late', probability: 0.35, cost: 40000 }, 'Software waits for hardware it runs on.'],
+];
+const GENERAL_RISKS: [RiskIdea, string][] = [
+  [{ name: 'Requirements change after design starts', probability: 0.5, cost: 15000 }, 'The most common cause of overruns in any project.'],
+  [{ name: 'A key team member leaves', probability: 0.15, cost: 20000 }, 'Knowledge is lost and a replacement needs time.'],
+];
+
+/** Risk ideas from wording in the text, skipping names already in the register. */
+export function suggestRisks(text: string, existing: string[] = []): Suggestion<RiskIdea>[] {
+  const lines = sentences(text);
+  // Two shared long words ("requirements change") mean the risk is already covered.
+  const words = (n: string) => new Set(n.toLowerCase().match(/[a-z]{5,}/g) ?? []);
+  const have = existing.map(words);
+  const covered = (name: string) => have.some((h) => [...words(name)].filter((x) => h.has(x)).length >= 2);
+  return [
+    ...RISK_LIBRARY.filter(([re]) => re.test(text)).map(([re, risk, why]) => suggest({ ...risk }, why, lines.find((l) => re.test(l)))),
+    ...GENERAL_RISKS.map(([risk, why]) => suggest({ ...risk }, why)),
+  ].filter((r) => !existing.includes(r.value.name) && !covered(r.value.name));
+}
+
 export function mockSuggestSizing(requirements: string): SizingSuggestion {
   const lines = sentences(requirements);
   const counts = {} as Record<FpType, Suggestion<number>>;
   for (const t of FP_TYPES) {
-    const hits = lines.filter((l) => FP_KEYWORDS[t].test(l));
+    const hits = [...new Set(lines.filter((l) => FP_KEYWORDS[t].test(l)))];
     const n = Math.max(1, hits.length);
-    counts[t] = suggest(
-      n,
-      hits.length
-        ? `${hits.length} requirement${hits.length > 1 ? 's' : ''} describe ${FP_LABEL[t]}.`
-        : `No clear ${FP_LABEL[t]} found; assumed 1. Please check.`,
-      hits[0],
-    );
+    counts[t] = {
+      ...suggest(
+        n,
+        hits.length
+          ? `${hits.length} requirement${hits.length > 1 ? 's describe' : ' describes'} ${FP_LABEL[t]}.`
+          : `No clear ${FP_LABEL[t]} found; assumed 1. Please check.`,
+        hits[0],
+      ),
+      items: hits.map((h) => (h.length > 60 ? `${h.slice(0, 57).trimEnd()}…` : h)),
+    };
   }
 
   const gscHits = GSC_KEYWORDS.filter(([re]) => re.test(requirements));
@@ -73,7 +102,7 @@ export function mockSuggestSizing(requirements: string): SizingSuggestion {
       ? 'C'
       : 'Java';
 
-  const critical = /\b(safety|medical|patient|payment|financial|flight|life)\b/i;
+  const critical = /\b(safety|medical|patients?|payments?|pays?|paid|financial|flight|life)\b/i;
   const critEvidence = lines.find((l) => critical.test(l));
   const drivers: Record<string, Suggestion<Rating>> = {
     RELY: critEvidence
@@ -112,6 +141,8 @@ export function mockSuggestSizing(requirements: string): SizingSuggestion {
     rate: suggest(DEFAULT_LABOUR_RATE, 'Default labour rate per person-month.'),
     deadline: suggest(dl ? Number(dl[1]) : 6, dl ? 'Deadline stated in the requirements.' : 'No deadline stated; assumed 6 months.', dlEvidence),
     clarifyingQuestions: questions,
+    name: requirements.match(/^#\s+(.+?)(?:\s+[—–:-]\s+.*)?$/m)?.[1]?.slice(0, 80),
+    risks: suggestRisks(requirements),
   };
 }
 

@@ -21,3 +21,9 @@ export function pct(n: number, digits = 0): string {
   if (!Number.isFinite(n)) return '—';
   return `${num(n * 100, digits)}%`;
 }
+
+/** Team size in words: never below one person, and singular when it should be. */
+export function people(n: number): string {
+  const v = Math.max(1, n);
+  return v < 1.05 ? '1 person' : `${num(v)} people`;
+}
