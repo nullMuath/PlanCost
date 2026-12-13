@@ -221,6 +221,14 @@ export function githubView(project: ProjectInput, estimate: ProjectEstimate, con
   return { settings: config, cache, tracking, timeline };
 }
 
+/** The project with its real progress: read from the repository when one is connected, otherwise as entered. */
+export function withLiveProgress<P extends ProjectInput>(project: P, estimate: ProjectEstimate): P {
+  const view = githubView(project, estimate, getTracking(project.id), getCache(project.id));
+  if (!view) return project;
+  const t = view.tracking;
+  return { ...project, progress: { elapsed: t.elapsed.value, percentComplete: t.completion.value.fraction, actualCost: t.cost.value.cost } };
+}
+
 export function timeAgo(iso: string, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
   if (s < 60) return 'just now';
