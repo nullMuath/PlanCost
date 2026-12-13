@@ -16,10 +16,10 @@ export function NetworkGraph({ n }: { n: number }) {
   return (
     <svg className="chart" viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${n} people, ${edges.length} communication channels`} style={{ maxWidth: 300, margin: '0 auto' }}>
       {edges.map(([a, b]) => (
-        <line key={`${a}-${b}`} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} stroke="#1d5bd8" strokeOpacity={opacity} strokeWidth={1.5} />
+        <line key={`${a}-${b}`} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} stroke="var(--chart-1)" strokeOpacity={opacity} strokeWidth={1.5} />
       ))}
       {nodes.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={9} fill="#fff" stroke="#1d5bd8" strokeWidth={2.5} />
+        <circle key={i} cx={x} cy={y} r={9} fill="var(--surface)" stroke="var(--chart-1)" strokeWidth={2.5} />
       ))}
     </svg>
   );

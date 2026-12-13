@@ -53,7 +53,7 @@ export function LineCurve({
       {zones.map((z) => (
         <g key={z.label}>
           <rect x={x(z.from)} y={m.t} width={Math.max(0, x(z.to) - x(z.from))} height={H - m.t - m.b} fill={z.color} />
-          <text x={x(z.from) + 6} y={H - m.b - 8} className="tick" style={{ fontWeight: 650, fill: '#8f1d14' }}>
+          <text x={x(z.from) + 6} y={H - m.b - 8} className="tick" style={{ fontWeight: 650, fill: 'var(--bad)' }}>
             {z.label}
           </text>
         </g>
@@ -77,17 +77,17 @@ export function LineCurve({
       <text x={12} y={(m.t + H - m.b) / 2} textAnchor="middle" className="tick" transform={`rotate(-90 12 ${(m.t + H - m.b) / 2})`}>
         {yLabel}
       </text>
-      <path clipPath={`url(#${clip})`} d={pathFrom(points.map((p, i) => [x(p.x), y(ys[i])]))} fill="none" stroke="#1d5bd8" strokeWidth={2.5} />
+      <path clipPath={`url(#${clip})`} d={pathFrom(points.map((p, i) => [x(p.x), y(ys[i])]))} fill="none" stroke="var(--chart-1)" strokeWidth={2.5} />
       {marker && (
         <g>
-          <line x1={x(mx)} x2={x(mx)} y1={m.t} y2={H - m.b} stroke="#16191f" strokeDasharray="4 3" />
-          <circle cx={x(mx)} cy={clampY(my)} r={6} fill="#fff" stroke="#16191f" strokeWidth={2.5} />
+          <line x1={x(mx)} x2={x(mx)} y1={m.t} y2={H - m.b} stroke="var(--text)" strokeDasharray="4 3" />
+          <circle cx={x(mx)} cy={clampY(my)} r={6} fill="var(--surface)" stroke="var(--text)" strokeWidth={2.5} />
           <text
             x={x(mx) > W / 2 ? x(mx) - 10 : x(mx) + 10}
             y={Math.max(m.t + 28, clampY(my) - 10)}
             textAnchor={x(mx) > W / 2 ? 'end' : 'start'}
             className="lbl"
-            style={{ fill: '#16191f', fontWeight: 650 }}
+            style={{ fill: 'var(--text)', fontWeight: 650 }}
           >
             {marker.label}
           </text>

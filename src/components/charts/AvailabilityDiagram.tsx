@@ -13,7 +13,7 @@ export function AvailabilityDiagram({ tiers, perTier }: { tiers: Tier[]; perTier
     <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tiers.map((t, i) => `${t.name}: ${t.instances} instance(s), ${(perTier[i] * 100).toFixed(3)}%`).join('; ')}>
       <defs>
         <marker id="avail-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0,0 L10,5 L0,10 z" fill="#5f6776" />
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--text-3)" />
         </marker>
       </defs>
       {tiers.map((t, i) => {
@@ -23,7 +23,7 @@ export function AvailabilityDiagram({ tiers, perTier }: { tiers: Tier[]; perTier
         const y0 = midY - stackH / 2;
         return (
           <g key={t.name}>
-            <text x={cx} y={20} textAnchor="middle" className="lbl" style={{ fontWeight: 700, fill: '#16191f' }}>
+            <text x={cx} y={20} textAnchor="middle" className="lbl" style={{ fontWeight: 700, fill: 'var(--text)' }}>
               {t.name}
             </text>
             <text x={cx} y={38} textAnchor="middle" className="tick">
@@ -31,14 +31,14 @@ export function AvailabilityDiagram({ tiers, perTier }: { tiers: Tier[]; perTier
             </text>
             {Array.from({ length: t.instances }, (_, k) => (
               <g key={k}>
-                <rect x={cx - bw / 2} y={y0 + k * (boxH + gap)} width={bw} height={boxH} rx={7} fill={k === 0 ? '#e8effc' : '#f2f5fb'} stroke="#1d5bd8" strokeWidth={1.5} />
-                <text x={cx} y={y0 + k * (boxH + gap) + 21} textAnchor="middle" className="tick" style={{ fill: '#1d2a44' }}>
+                <rect x={cx - bw / 2} y={y0 + k * (boxH + gap)} width={bw} height={boxH} rx={7} fill={k === 0 ? 'var(--accent-soft)' : 'var(--surface-2)'} stroke="var(--chart-1)" strokeWidth={1.5} />
+                <text x={cx} y={y0 + k * (boxH + gap) + 21} textAnchor="middle" className="tick" style={{ fill: 'var(--text)' }}>
                   {(t.availability * 100).toFixed(2)}%
                 </text>
               </g>
             ))}
             {i < tiers.length - 1 && (
-              <line x1={cx + bw / 2 + 4} x2={cx + colW - bw / 2 - 6} y1={midY} y2={midY} stroke="#5f6776" strokeWidth={2} markerEnd="url(#avail-arrow)" />
+              <line x1={cx + bw / 2 + 4} x2={cx + colW - bw / 2 - 6} y1={midY} y2={midY} stroke="var(--text-3)" strokeWidth={2} markerEnd="url(#avail-arrow)" />
             )}
           </g>
         );

@@ -16,9 +16,9 @@ export function SCurve({ curve, p50, p80 }: { curve: { x: number; y: number }[];
   const y = linear(0, 1, H - m.b, m.t);
   const marker = (v: number, p: number, label: string) => (
     <g>
-      <line x1={x(v)} x2={x(v)} y1={y(0)} y2={y(p)} stroke="#1d5bd8" strokeDasharray="4 3" />
-      <line x1={m.l} x2={x(v)} y1={y(p)} y2={y(p)} stroke="#1d5bd8" strokeDasharray="4 3" />
-      <circle cx={x(v)} cy={y(p)} r={5} fill="#1d5bd8" />
+      <line x1={x(v)} x2={x(v)} y1={y(0)} y2={y(p)} stroke="var(--chart-1)" strokeDasharray="4 3" />
+      <line x1={m.l} x2={x(v)} y1={y(p)} y2={y(p)} stroke="var(--chart-1)" strokeDasharray="4 3" />
+      <circle cx={x(v)} cy={y(p)} r={5} fill="var(--chart-1)" />
       <text x={x(v) + 8} y={y(p) + 14} className="lbl">
         {label} {money(v, true)}
       </text>
@@ -42,7 +42,7 @@ export function SCurve({ curve, p50, p80 }: { curve: { x: number; y: number }[];
       <text x={(m.l + W - m.r) / 2} y={H - 2} textAnchor="middle" className="tick">
         Total cost (labour + risks that occur)
       </text>
-      <path d={pathFrom(pts.map((v, i) => [x(v), y(curve[i].y)]))} fill="none" stroke="#1d5bd8" strokeWidth={2.5} />
+      <path d={pathFrom(pts.map((v, i) => [x(v), y(curve[i].y)]))} fill="none" stroke="var(--chart-1)" strokeWidth={2.5} />
       {marker(t50, 0.5, 'P50')}
       {marker(t80, 0.8, 'P80')}
     </svg>

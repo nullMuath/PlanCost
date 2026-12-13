@@ -29,8 +29,8 @@ export function RangeBars({ data, format }: { data: RangeDatum[]; format: (v: nu
             <text x={0} y={yy + 17} className="lbl">
               {d.label}
             </text>
-            <rect x={x(lo)} y={yy + 4} width={Math.max(0, x(cur) - x(lo))} height={20} fill="#a9bde8" />
-            <rect x={x(cur)} y={yy + 4} width={Math.max(0, x(hi) - x(cur))} height={20} fill="#1d5bd8" />
+            <rect x={x(lo)} y={yy + 4} width={Math.max(0, x(cur) - x(lo))} height={20} fill="var(--chart-3)" />
+            <rect x={x(cur)} y={yy + 4} width={Math.max(0, x(hi) - x(cur))} height={20} fill="var(--chart-1)" />
             <text x={x(lo) - 4} y={yy + 18} textAnchor="end" className="tick">
               {format(d.low)}
             </text>
@@ -40,8 +40,8 @@ export function RangeBars({ data, format }: { data: RangeDatum[]; format: (v: nu
           </g>
         );
       })}
-      <line x1={x(cur)} x2={x(cur)} y1={0} y2={H - 22} stroke="#16191f" strokeWidth={2} />
-      <text x={x(cur)} y={H - 6} textAnchor="middle" className="lbl" style={{ fill: '#16191f' }}>
+      <line x1={x(cur)} x2={x(cur)} y1={0} y2={H - 22} stroke="var(--text)" strokeWidth={2} />
+      <text x={x(cur)} y={H - 6} textAnchor="middle" className="lbl" style={{ fill: 'var(--text)' }}>
         Current {format(cur)}
       </text>
     </svg>

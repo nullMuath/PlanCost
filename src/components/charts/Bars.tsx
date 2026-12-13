@@ -35,8 +35,8 @@ export function Bars({
     <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={data.map((d) => `${d.label}: ${format(d.value)}`).join('; ')}>
       <defs>
         <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill="#eef0f3" />
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#b6bcc6" strokeWidth="2" />
+          <rect width="6" height="6" fill="var(--track)" />
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--chart-grey)" strokeWidth="2" />
         </pattern>
       </defs>
       {data.map((d, i) => {
@@ -52,21 +52,24 @@ export function Bars({
                 {d.note}
               </text>
             )}
-            <rect x={labelW} y={yy + 3} width={Math.max(0, x(v) - labelW)} height={18} rx={4} fill={d.muted ? `url(#${hatch})` : '#1d5bd8'} />
-            <text x={x(v) + 6} y={yy + 16} className="tick" style={{ fontWeight: 600, fill: '#16191f' }}>
-              {format(d.value)}
-            </text>
+            <rect x={labelW} y={yy + 3} width={Math.max(0, x(v) - labelW)} height={18} rx={4} fill={d.muted ? `url(#${hatch})` : 'var(--chart-1)'} />
           </g>
         );
       })}
       {reference !== undefined && (
         <g>
-          <line x1={x(ref)} x2={x(ref)} y1={0} y2={H - 22} stroke="#16191f" strokeWidth={2} strokeDasharray="4 3" />
-          <text x={x(ref)} y={H - 6} textAnchor="middle" className="lbl" style={{ fill: '#16191f' }}>
+          <line x1={x(ref)} x2={x(ref)} y1={0} y2={H - 22} stroke="var(--text)" strokeWidth={2} strokeDasharray="4 3" />
+          <text x={x(ref)} y={H - 6} textAnchor="middle" className="lbl" style={{ fill: 'var(--text)' }}>
             {referenceLabel} {format(reference)}
           </text>
         </g>
       )}
+      {/* Values last, with a halo, so the reference line never runs through them. */}
+      {data.map((d, i) => (
+        <text key={d.label} x={x(vals[i]) + 8} y={i * rowH + 22} className="tick" style={{ fontWeight: 600, fill: 'var(--text)', paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 5 }}>
+          {format(d.value)}
+        </text>
+      ))}
     </svg>
   );
 }

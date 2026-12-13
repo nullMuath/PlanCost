@@ -29,18 +29,18 @@ export function CashflowChart({ flows, cumulative }: { flows: number[]; cumulati
       ))}
       {f.map((v, i) => (
         <g key={i}>
-          <rect x={x(i) - band * 0.3} y={Math.min(y(v), y(0))} width={band * 0.6} height={Math.abs(y(v) - y(0))} fill={v >= 0 ? '#a9bde8' : '#d5d9e0'} rx={3} />
+          <rect x={x(i) - band * 0.3} y={Math.min(y(v), y(0))} width={band * 0.6} height={Math.abs(y(v) - y(0))} fill={v >= 0 ? 'var(--chart-3)' : 'var(--track)'} rx={3} />
           <text x={x(i)} y={H - m.b + 16} textAnchor="middle" className="tick">
             Y{i}
           </text>
         </g>
       ))}
-      <path d={pathFrom(c.map((v, i) => [x(i), y(v)]))} fill="none" stroke="#1d5bd8" strokeWidth={2.5} />
+      <path d={pathFrom(c.map((v, i) => [x(i), y(v)]))} fill="none" stroke="var(--chart-1)" strokeWidth={2.5} />
       {c.map((v, i) => (
-        <circle key={i} cx={x(i)} cy={y(v)} r={4} fill={i === crossing ? '#137a3a' : '#1d5bd8'} />
+        <circle key={i} cx={x(i)} cy={y(v)} r={4} fill={i === crossing ? 'var(--good)' : 'var(--chart-1)'} />
       ))}
       {crossing > 0 && (
-        <text x={x(crossing)} y={y(c[crossing]) - 10} textAnchor="middle" style={{ fill: '#137a3a', fontSize: 12, fontWeight: 700 }}>
+        <text x={x(crossing)} y={y(c[crossing]) - 14} textAnchor="middle" style={{ fill: 'var(--good)', fontSize: 12, fontWeight: 700, paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 5 }}>
           Break-even
         </text>
       )}

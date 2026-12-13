@@ -31,7 +31,7 @@ export function WeeklyBars({ weeks }: { weeks: WeekBucket[] }) {
           </g>
         ))}
         {ticks(0, cTop, 4).map((v) => (
-          <text key={`c${v}`} x={W - m.r + 6} y={yc(v) + 4} className="tick" style={{ fill: '#a34f05' }}>
+          <text key={`c${v}`} x={W - m.r + 6} y={yc(v) + 4} className="tick" style={{ fill: 'var(--maybe-text)' }}>
             {Number.isInteger(v) ? v : ''}
           </text>
         ))}
@@ -40,9 +40,9 @@ export function WeeklyBars({ weeks }: { weeks: WeekBucket[] }) {
           const [c, p, n] = [vals[i * 3], vals[i * 3 + 1], vals[i * 3 + 2]];
           return (
             <g key={w.start}>
-              <rect x={cx - bw - 1} y={y(c)} width={bw} height={Math.max(0, y(0) - y(c))} fill="#1d5bd8" rx={2} />
-              <rect x={cx + 1} y={y(p)} width={bw} height={Math.max(0, y(0) - y(p))} fill="#a9bde8" rx={2} />
-              <circle cx={cx} cy={yc(n)} r={4} fill="#fff" stroke="#d9690b" strokeWidth={2} />
+              <rect x={cx - bw - 1} y={y(c)} width={bw} height={Math.max(0, y(0) - y(c))} fill="var(--chart-1)" rx={2} />
+              <rect x={cx + 1} y={y(p)} width={bw} height={Math.max(0, y(0) - y(p))} fill="var(--chart-3)" rx={2} />
+              <circle cx={cx} cy={yc(n)} r={4} fill="var(--surface)" stroke="var(--forecast)" strokeWidth={2} />
               {(i % Math.ceil(weeks.length / 8) === 0 || i === weeks.length - 1) && (
                 <text x={cx} y={H - m.b + 16} textAnchor="middle" className="tick">
                   W{i + 1}
@@ -53,9 +53,9 @@ export function WeeklyBars({ weeks }: { weeks: WeekBucket[] }) {
         })}
       </svg>
       <div className="legend" aria-hidden="true">
-        <span><i style={{ background: '#1d5bd8' }} /> Commits</span>
-        <span><i style={{ background: '#a9bde8' }} /> Merged PRs</span>
-        <span><i style={{ background: '#fff', border: '2px solid #d9690b', borderRadius: '50%' }} /> Active contributors (right axis)</span>
+        <span><i style={{ background: 'var(--chart-1)' }} /> Commits</span>
+        <span><i style={{ background: 'var(--chart-3)' }} /> Merged PRs</span>
+        <span><i style={{ background: 'var(--surface)', border: '2px solid var(--forecast)', borderRadius: '50%' }} /> Active contributors (right axis)</span>
       </div>
     </figure>
   );
