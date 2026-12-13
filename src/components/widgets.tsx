@@ -14,7 +14,9 @@ import {
   roi,
   serversNeeded,
   systemAvailability,
+  llmMonthlyCost,
   type PertEstimate,
+  type ProjectInput,
   type Tier,
 } from '../engine';
 import { ChartCard, NumberField, Slider, StatusBadge } from './ui';
@@ -89,9 +91,9 @@ export function CapacityWidget({ initialRate = 40, initialService = 0.05 }: { in
           marker={{
             x: markerRho * 100,
             y: service / (1 - markerRho),
-            label: q.value.stable ? `ρ ${pct(q.value.rho)} · R ${num(q.value.responseTime * 1000, 0)} ms` : 'Overloaded (ρ ≥ 100%)',
+            label: q.value.stable ? `ρ ${pct(q.value.rho)}, R ${num(q.value.responseTime * 1000, 0)} ms` : 'Overloaded (ρ ≥ 100%)',
           }}
-          zones={[{ from: 85, to: 97, label: 'Danger', color: 'rgba(180,35,24,0.08)' }]}
+          zones={[{ from: 85, to: 97, label: 'Danger', color: 'color-mix(in srgb, var(--bad) 12%, transparent)' }]}
           xLabel="Utilization per server (%)"
           yLabel="Response time (s)"
           formatX={(v) => `${v.toFixed(0)}%`}
@@ -129,7 +131,10 @@ export function NpvWidget({
   annualOperating: opInit = 30000,
   years: yearsInit = 5,
   rate: rateInit = 0.1,
+  onSave,
 }: {
+  /** Inside a project: keep these assumptions. */
+  onSave?: (e: ProjectInput['economics']) => void;
   initialCost?: number;
   annualBenefit?: number;
   annualOperating?: number;
@@ -176,6 +181,16 @@ export function NpvWidget({
           <div className="num" style={{ fontSize: '1.4rem', fontWeight: 700 }}>{pb.fractional === null ? 'Never' : `${num(pb.fractional, 1)} years`}</div>
         </div>
         <StatusBadge tone={n.value >= 0 ? 'good' : 'bad'}>{n.value >= 0 ? 'Worth it (NPV ≥ 0)' : 'Loses value (NPV < 0)'}</StatusBadge>
+        {onSave && (
+          <button
+            className="btn btn-primary"
+            style={{ marginLeft: 'auto' }}
+            disabled={benefit === benInit && operating === opInit && years === yearsInit && rate === rateInit}
+            onClick={() => onSave({ annualBenefit: benefit, annualOperating: operating, years, discountRate: rate })}
+          >
+            Save to the project
+          </button>
+        )}
       </div>
     </ChartCard>
   );
@@ -244,6 +259,37 @@ export function PertWidget({ initial }: { initial?: PertEstimate[] }) {
           <p className="small muted num">
             Expected path length {num(expected, 2)}, σ {prob ? num(prob.value.sigma, 2) : '—'}.
           </p>
+        </div>
+      </div>
+    </ChartCard>
+  );
+}
+
+/** Monthly bill of a feature that calls a language model. Prices are inputs because they change often. */
+export function LlmCostWidget() {
+  const [requestsPerDay, setRequests] = useState(1000);
+  const [inputTokens, setInput] = useState(1500);
+  const [outputTokens, setOutput] = useState(400);
+  const [inputPrice, setInputPrice] = useState(4);
+  const [outputPrice, setOutputPrice] = useState(20);
+  const r = llmMonthlyCost({ requestsPerDay, inputTokens, outputTokens, inputPrice, outputPrice });
+  const positive = (set: (v: number) => void) => (v: number) => set(Math.max(0, v));
+  return (
+    <ChartCard title="What an AI feature costs to run" subtitle="Requests, tokens and the price per million tokens. Take the prices from your provider." steps={r.steps}>
+      <div className="grid grid-2" style={{ gap: 28 }}>
+        <div className="stack">
+          <Slider label="Requests per day" value={requestsPerDay} min={0} max={50000} step={100} onChange={setRequests} display={(v) => num(v, 0)} />
+          <Slider label="Input tokens per request" value={inputTokens} min={0} max={50000} step={100} onChange={setInput} display={(v) => num(v, 0)} />
+          <Slider label="Output tokens per request" value={outputTokens} min={0} max={10000} step={50} onChange={setOutput} display={(v) => num(v, 0)} />
+          <div className="grid grid-2">
+            <NumberField label="Input price" suffix="$ per million" value={inputPrice} min={0} step={0.1} onChange={positive(setInputPrice)} />
+            <NumberField label="Output price" suffix="$ per million" value={outputPrice} min={0} step={0.5} onChange={positive(setOutputPrice)} />
+          </div>
+        </div>
+        <div className="kpi" style={{ alignSelf: 'center' }}>
+          <div className="label">Cost per 30-day month</div>
+          <div className="value num" style={{ fontSize: '2.6rem' }}>{money(r.value.perMonth)}</div>
+          <div className="sub num">${r.value.perRequest.toFixed(4)} per request</div>
         </div>
       </div>
     </ChartCard>

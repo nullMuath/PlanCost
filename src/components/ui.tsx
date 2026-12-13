@@ -1,8 +1,13 @@
-import { useId, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { Step } from '../engine';
 import { fmt } from '../engine';
 import { mockExplain } from '../ai/mockProvider';
 import type { ExplainContext } from '../ai/types';
+import { Icon, type IconName } from './icons';
+import { openAssistant } from './uiState';
+
+/** Id of the project on screen, so charts can hand a follow-up question to the assistant. */
+export const ProjectContext = createContext<string | null>(null);
 
 export function Card({ children, className = '', ...rest }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLElement>) {
   return (
@@ -14,11 +19,11 @@ export function Card({ children, className = '', ...rest }: { children: ReactNod
 
 export function KpiCard({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <Card className="kpi">
+    <div className="kpi">
       <div className="label">{label}</div>
       <div className="value num">{value}</div>
       {sub && <div className="sub">{sub}</div>}
-    </Card>
+    </div>
   );
 }
 
@@ -42,7 +47,7 @@ export function Slider({
   onChange,
   display,
 }: {
-  label: string;
+  label: ReactNode;
   value: number;
   min: number;
   max: number;
@@ -73,7 +78,7 @@ export function NumberField({
   step = 1,
   suffix,
 }: {
-  label: string;
+  label: ReactNode;
   value: number;
   onChange: (v: number) => void;
   min?: number;
@@ -104,7 +109,7 @@ export function NumberField({
 
 export function Tabs<T extends string>({ tabs, active, onChange }: { tabs: { id: T; label: string }[]; active: T; onChange: (t: T) => void }) {
   return (
-    <div className="tabs" role="tablist">
+    <div className="tabs" role="tablist" aria-label="Project sections">
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -112,17 +117,92 @@ export function Tabs<T extends string>({ tabs, active, onChange }: { tabs: { id:
           id={`tab-${t.id}`}
           aria-selected={active === t.id}
           aria-controls={`panel-${t.id}`}
+          tabIndex={active === t.id ? 0 : -1}
           className="tab"
           onClick={() => onChange(t.id)}
           onKeyDown={(e) => {
-            const i = tabs.findIndex((x) => x.id === active);
-            if (e.key === 'ArrowRight') onChange(tabs[(i + 1) % tabs.length].id);
-            if (e.key === 'ArrowLeft') onChange(tabs[(i - 1 + tabs.length) % tabs.length].id);
+            const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (!step) return;
+            const next = tabs[(tabs.findIndex((x) => x.id === active) + step + tabs.length) % tabs.length].id;
+            onChange(next);
+            requestAnimationFrame(() => document.getElementById(`tab-${next}`)?.focus());
           }}
         >
           {t.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Choose one of a few views. */
+export function Segmented<T extends string>({ label, options, value, onChange }: { label: string; options: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="filter" role="group" aria-label={label} style={{ justifySelf: 'start' }}>
+      {options.map((o) => (
+        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A button that opens a small list of actions. Closes on Escape, outside click or choice. */
+export function Menu({ label, trigger, children, className = '', buttonClass = 'btn btn-ghost btn-icon' }: { label: string; trigger: ReactNode; children: ReactNode; className?: string; buttonClass?: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  return (
+    <div className="menu-wrap" ref={ref}>
+      <button ref={button} type="button" className={buttonClass} aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen((v) => !v)}>
+        {trigger}
+      </button>
+      {open && (
+        <div className={`menu ${className}`} onClick={() => setOpen(false)}>
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function MenuItem({ icon, children, onClick, danger }: { icon: IconName; children: ReactNode; onClick: () => void; danger?: boolean }) {
+  return (
+    <button type="button" className={danger ? 'btn-danger' : ''} onClick={onClick}>
+      <Icon name={icon} /> {children}
+    </button>
+  );
+}
+
+export function AiLabel({ children }: { children: ReactNode }) {
+  return (
+    <span className="ai-label">
+      <Icon name="assistant" /> {children}
+    </span>
+  );
+}
+
+/** Content that unfolds in place. */
+export function Reveal({ children }: { children: ReactNode }) {
+  return (
+    <div className="reveal">
+      <div>{children}</div>
     </div>
   );
 }
@@ -146,10 +226,7 @@ export function FormulaPanel({ steps }: { steps: Step[] }) {
   );
 }
 
-/**
- * Card wrapper used by every chart: title, "Show the formula" toggle and an
- * "Explain" button (mock AI text).
- */
+/** Every chart sits in one of these: title, its formula step by step, and a plain-language explanation. */
 export function ChartCard({
   title,
   subtitle,
@@ -167,6 +244,7 @@ export function ChartCard({
 }) {
   const [showFormula, setShowFormula] = useState(false);
   const [showExplain, setShowExplain] = useState(false);
+  const projectId = useContext(ProjectContext);
   return (
     <Card>
       <div className="card-head">
@@ -177,24 +255,35 @@ export function ChartCard({
         <div className="card-actions">
           {extra}
           {steps && steps.length > 0 && (
-            <button className="btn btn-ghost btn-sm" aria-pressed={showFormula} onClick={() => setShowFormula((v) => !v)}>
+            <button className="btn btn-ghost btn-sm" aria-expanded={showFormula} onClick={() => setShowFormula((v) => !v)}>
               {showFormula ? 'Hide the formula' : 'Show the formula'}
             </button>
           )}
           {explain && (
-            <button className="btn btn-ai btn-sm" aria-pressed={showExplain} onClick={() => setShowExplain((v) => !v)}>
-              Explain
+            <button className="btn btn-ai btn-sm" aria-expanded={showExplain} onClick={() => setShowExplain((v) => !v)}>
+              {showExplain ? 'Hide explanation' : 'Explain'}
             </button>
           )}
         </div>
       </div>
-      {children}
-      {showFormula && steps && <FormulaPanel steps={steps} />}
+      <div className="chart-body">{children}</div>
       {showExplain && explain && (
-        <div className="explain" role="status">
-          <span className="ai-label">AI explanation (demo)</span>
-          <p>{mockExplain(explain.topic, explain.context)}</p>
-        </div>
+        <Reveal>
+          <div className="explain" role="status">
+            <AiLabel>In plain words</AiLabel>
+            <p>{mockExplain(explain.topic, explain.context)}</p>
+            {projectId && (
+              <button className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => openAssistant(projectId, `Tell me more about “${title}” for this project. What should we do about it?`)}>
+                Ask a follow-up
+              </button>
+            )}
+          </div>
+        </Reveal>
+      )}
+      {showFormula && steps && (
+        <Reveal>
+          <FormulaPanel steps={steps} />
+        </Reveal>
       )}
     </Card>
   );

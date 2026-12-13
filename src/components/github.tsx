@@ -29,7 +29,7 @@ export function TrackingChip({ config, cache }: { config: TrackingConfig; cache?
   const label = config.demo ? `${DEMO_REPO} (demo)` : config.repo;
   return (
     <StatusBadge tone="info">
-      GitHub · {label} · {cache ? `synced ${timeAgo(cache.syncedAt)}` : 'not synced yet'}
+      GitHub: {label}, {cache ? `synced ${timeAgo(cache.syncedAt)}` : 'not synced yet'}
     </StatusBadge>
   );
 }
