@@ -71,7 +71,7 @@ export function normalizeDraft(raw: unknown): RequirementsDraft {
 
 type Raw = { label?: unknown; items?: unknown; value?: unknown; reason?: unknown; evidence?: unknown } | undefined;
 
-const squash = (s: string) => s.toLowerCase().replace(/[\s“”"'’*_`-]+/g, ' ').trim();
+const squash = (s: string) => s.toLowerCase().replace(/[\s“”«»"'’*_`-]+/g, ' ').trim();
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 /** The quote, if the text contains it. Invented quotes are dropped. */

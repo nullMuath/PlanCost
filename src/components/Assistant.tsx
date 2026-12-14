@@ -14,6 +14,7 @@ import { useSvgId } from './charts/useSvgId';
 import { Icon } from './icons';
 import { AiLabel } from './ui';
 import { clearRevision, closeAssistant, setAssistantProject, showRevision, toast, useUi } from './uiState';
+import { arrow, getLang, mark, say, textDir, tr } from '../i18n';
 
 /** A tested, suggested or saved change shown in the conversation. */
 interface Card {
@@ -39,14 +40,14 @@ const applied = new Map<number, () => void>();
 let nextCard = 1;
 
 const PROMPTS = {
-  model: ['Should we shorten the deadline by 2 months?', 'What should we fix first?', 'Add a risk that a key person leaves', 'What if we cut scope by 20%?', 'Write a status update'],
-  builtin: ['Write a status update', 'What if the deadline is 2 months longer?', 'What if we add 2 people?', 'What if we cut scope by 20%?', 'Which risk should we tackle first?'],
+  model: [mark('Should we shorten the deadline by 2 months?'), mark('What should we fix first?'), mark('Add a risk that a key person leaves'), mark('What if we cut scope by 20%?'), mark('Write a status update')],
+  builtin: [mark('Write a status update'), mark('What if the deadline is 2 months longer?'), mark('What if we add 2 people?'), mark('What if we cut scope by 20%?'), mark('Which risk should we tackle first?')],
 };
 
 /** On a small screen the assistant covers the page, so it steps aside before showing something. */
 const coversPage = () => window.matchMedia('(max-width: 860px)').matches;
 
-/** Where the person is, in words the model can use. */
+/** Where the person is, in words the model can use. Always in English, like the rest of its instructions. */
 function currentPage(): string {
   const route = parseHash(window.location.hash);
   if (route.name === 'project') return `${TABS.find((t) => t.id === route.tab)?.label ?? 'Overview'} section of a project`;
@@ -91,13 +92,13 @@ export function Assistant() {
   /** Save a card's changes, then go to the section that shows them. */
   function apply(card: Card, byInstruction = false) {
     const undo = applyChanges(id, card.result.patch);
-    if (!undo) return toast('There was nothing left to change.');
+    if (!undo) return toast(say('There was nothing left to change.'));
     const revert = () => {
       undo();
       applied.delete(card.id);
       clearRevision();
       refresh();
-      toast('Change undone');
+      toast(say('Change undone'));
     };
     applied.set(card.id, revert);
     showRevision(id, card.result.changes, revert);
@@ -154,7 +155,7 @@ export function Assistant() {
       return;
     }
     if (!reply.text && !reply.cards) {
-      reply = { ...reply, text: 'No answer came back. Try asking again.' };
+      reply = { ...reply, text: say('No answer came back. Try asking again.') };
       show();
     }
     setBusy(false);
@@ -171,17 +172,17 @@ export function Assistant() {
 
   const last = messages[messages.length - 1];
   return (
-    <aside className="assistant" aria-label="Assistant">
+    <aside className="assistant" aria-label={say('Assistant')}>
       <header>
         <div className="row spread" style={{ flexWrap: 'nowrap' }}>
-          <h2>Assistant</h2>
-          <button className="btn btn-ghost btn-icon" aria-label="Close assistant" onClick={closeAssistant}>
+          <h2>{say('Assistant')}</h2>
+          <button className="btn btn-ghost btn-icon" aria-label={say('Close assistant')} onClick={closeAssistant}>
             <Icon name="close" />
           </button>
         </div>
         {projects.length > 0 && (
           <div className="field">
-            <label htmlFor="assistant-project">About this project</label>
+            <label htmlFor="assistant-project">{say('About this project')}</label>
             <select id="assistant-project" className="input" value={id} onChange={(e) => setAssistantProject(e.target.value)}>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -194,14 +195,14 @@ export function Assistant() {
       </header>
 
       <div className="chat" ref={scroller} aria-live="polite">
-        {!project && <p>Create an estimate first. Then you can ask about its budget, deadline and risks here.</p>}
+        {!project && <p>{say('Create an estimate first. Then you can ask about its budget, deadline and risks here.')}</p>}
         {project && messages.length === 0 && (
           <div className="stack">
-            <p>{source === 'model' ? 'Ask for advice, or say what to change. I know this project’s size, deadline, risks, progress and business case.' : 'Ask what would happen if something changed. The calculation engine works out the new numbers, and you decide whether to keep them.'}</p>
+            <p>{source === 'model' ? say('Ask for advice, or say what to change. I know this project’s size, deadline, risks, progress and business case.') : say('Ask what would happen if something changed. The calculation engine works out the new numbers, and you decide whether to keep them.')}</p>
             <div className="prompts">
               {PROMPTS[source].map((q) => (
-                <button key={q} className="btn btn-ai btn-sm" onClick={() => void send(q)}>
-                  {q}
+                <button key={q} className="btn btn-ai btn-sm" onClick={() => void send(tr(q))}>
+                  {tr(q)}
                 </button>
               ))}
             </div>
@@ -209,7 +210,7 @@ export function Assistant() {
         )}
         {messages.map((m, i) =>
           m.role === 'user' ? (
-            <p key={i} className="bubble me">
+            <p key={i} className="bubble me" dir={textDir(m.text)}>
               {m.text}
             </p>
           ) : (
@@ -218,9 +219,9 @@ export function Assistant() {
               {m.cards?.map((c) => (
                 <ChangeCard key={c.id} card={c} undo={applied.get(c.id)} onApply={() => apply(c)} onShow={() => (coversPage() && closeAssistant(), openTab(c.result.changes[0].tab))} />
               ))}
-              {m.text && <p className="bubble them">{m.text}</p>}
+              {m.text && <p className="bubble them" dir={textDir(m.text)}>{m.text}</p>}
               {busy && m === last && !m.text && (
-                <span className="thinking" role="img" aria-label="Working on an answer">
+                <span className="thinking" role="img" aria-label={say('Working on an answer')}>
                   <i />
                   <i />
                   <i />
@@ -229,18 +230,17 @@ export function Assistant() {
               {m.text && m.source && !(busy && m === last) && <AiTrace source={m.source} trace={m.trace} />}
               {m.text && !(busy && m === last) && (
                 <div className="row small muted" style={{ justifyContent: 'space-between' }}>
-                  {m.source === 'model' ? `Answered by ${model?.name ?? 'the AI model'}` : 'Built-in answer'}
+                  {m.source === 'model' ? say('Answered by {0}', model?.name ?? say('the AI model')) : say('Built-in answer')}
                   <button
                     className="btn btn-ghost btn-sm"
                     onClick={() =>
                       navigator.clipboard.writeText(m.text).then(
-                        () => toast('Answer copied'),
-                        () => toast('Copying is blocked in this browser'),
+                        () => toast(say('Answer copied')),
+                        () => toast(say('Copying is blocked in this browser')),
                       )
                     }
                   >
-                    <Icon name="copy" /> Copy
-                  </button>
+                    <Icon name="copy" />{' '}{say('Copy')}</button>
                 </div>
               )}
             </div>
@@ -259,8 +259,9 @@ export function Assistant() {
             ref={box}
             className="input"
             rows={1}
-            aria-label="Your question"
-            placeholder={source === 'model' ? 'Ask, or say what to change' : 'What if the deadline is 8 months?'}
+            dir="auto"
+            aria-label={say('Your question')}
+            placeholder={source === 'model' ? say('Ask, or say what to change') : say('What if the deadline is 8 months?')}
             value={input}
             disabled={!project}
             onChange={(e) => setInput(e.target.value)}
@@ -271,16 +272,16 @@ export function Assistant() {
               }
             }}
           />
-          <button className="btn btn-primary btn-icon" aria-label="Send" disabled={busy || !input.trim()}>
+          <button className="btn btn-primary btn-icon" aria-label={say('Send')} disabled={busy || !input.trim()}>
             <Icon name="send" />
           </button>
         </form>
         <p className="small muted">
           {source === 'model'
-            ? `${model!.name} is on. Your question and this project are sent to ${model!.company}.`
+            ? say('{0} is on. Your question and this project are sent to {1}.', model!.name, model!.company)
             : model
-              ? `${model.name} is turned off in your profile. Answers come from built-in rules.`
-              : 'Working offline with built-in rules. Add an AI key on the server for real answers.'}
+              ? say('{0} is turned off in your profile. Answers come from built-in rules.', model.name)
+              : say('Working offline with built-in rules. Add an AI key on the server for real answers.')}
         </p>
       </div>
     </aside>
@@ -288,26 +289,26 @@ export function Assistant() {
 }
 
 const ROWS: { label: string; show: (h: Headline) => string }[] = [
-  { label: 'Most likely cost', show: (h) => money(h.p50, true) },
-  { label: '80% sure under', show: (h) => money(h.p80, true) },
-  { label: 'Effort', show: (h) => `${num(h.effort, 0)} PM` },
-  { label: 'Duration', show: (h) => `${num(h.duration)} mo` },
-  { label: 'Deadline', show: (h) => h.feasibility },
-  { label: 'Chance to meet it', show: (h) => pct(h.deadlineChance) },
-  { label: 'Value over time (NPV)', show: (h) => money(h.npv, true) },
+  { label: mark('Most likely cost'), show: (h) => money(h.p50, true) },
+  { label: mark('80% sure under'), show: (h) => money(h.p80, true) },
+  { label: mark('Effort'), show: (h) => say('{0} PM', num(h.effort, 0)) },
+  { label: mark('Duration'), show: (h) => say('{0} mo', num(h.duration)) },
+  { label: mark('Deadline'), show: (h) => tr(h.feasibility) },
+  { label: mark('Chance to meet it'), show: (h) => pct(h.deadlineChance) },
+  { label: mark('Value over time (NPV)'), show: (h) => money(h.npv, true) },
 ];
-const CARD_TITLES: Record<ActionKind, string> = { test: 'Tested, not saved', suggest: 'Suggested plan', make: 'Your change' };
+const CARD_TITLES: Record<ActionKind, string> = { test: mark('Tested, not saved'), suggest: mark('Suggested plan'), make: mark('Your change') };
 
 function ChangeCard({ card, undo, onApply, onShow }: { card: Card; undo?: () => void; onApply: () => void; onShow: () => void }) {
   const { result, kind } = card;
   // Only what moved: a new risk does not change the duration, for example.
-  const rows = useMemo(() => ROWS.map((r) => ({ label: r.label, a: r.show(result.before), b: r.show(result.after) })).filter((r) => r.a !== r.b), [result]);
+  const rows = useMemo(() => ROWS.map((r) => ({ label: r.label, a: r.show(result.before), b: r.show(result.after) })).filter((r) => r.a !== r.b), [result, getLang()]);
   const t = result.team;
   const moved = result.before.duration !== result.after.duration || Math.abs(result.before.p50 - result.after.p50) > result.before.p50 * 0.02;
   return (
     <div className={`whatif ${undo ? 'saved' : kind}`}>
       <div>
-        <AiLabel>{undo ? 'Saved in the project' : CARD_TITLES[kind]}</AiLabel>
+        <AiLabel>{undo ? say('Saved in the project') : tr(CARD_TITLES[kind])}</AiLabel>
         <ul className="change-list">
           {result.changes.map((c) => (
             <li key={c.text}>{c.text}</li>
@@ -319,15 +320,15 @@ function ChangeCard({ card, undo, onApply, onShow }: { card: Card; undo?: () => 
         <table>
           <thead>
             <tr>
-              <th>Result</th>
-              <th className="num">Before</th>
-              <th className="num">After</th>
+              <th>{say('Result')}</th>
+              <th className="num">{say('Before')}</th>
+              <th className="num">{say('After')}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.label}>
-                <td>{r.label}</td>
+                <td>{tr(r.label)}</td>
                 <td className="num muted">{r.a}</td>
                 <td className="num">
                   <strong>{r.b}</strong>
@@ -337,22 +338,22 @@ function ChangeCard({ card, undo, onApply, onShow }: { card: Card; undo?: () => 
           </tbody>
         </table>
       ) : (
-        result.applicable && <p className="small muted">The cost and the dates stay the same.</p>
+        result.applicable && <p className="small muted">{say('The cost and the dates stay the same.')}</p>
       )}
       {t && (
         <div className="facts small">
           <div>
-            <span>Effort ÷ {t.size} people</span>
-            <strong className="num">{num(t.months)} months</strong>
+            <span>{say('Effort ÷ {0} people', t.size)}</span>
+            <strong className="num">{say('{0} months', num(t.months))}</strong>
           </div>
           <div>
-            <span>Schedule model says</span>
-            <strong>{t.feasibility}</strong>
+            <span>{say('Schedule model says')}</span>
+            <strong>{tr(t.feasibility)}</strong>
           </div>
           <div>
-            <span>Communication channels</span>
+            <span>{say('Communication channels')}</span>
             <strong className="num">
-              {t.channelsBefore} → {t.channelsAfter}
+              {t.channelsBefore} {arrow()} {t.channelsAfter}
             </strong>
           </div>
         </div>
@@ -361,16 +362,12 @@ function ChangeCard({ card, undo, onApply, onShow }: { card: Card; undo?: () => 
         <div className="row" style={{ gap: 8 }}>
           {undo ? (
             <>
-              <button className="btn btn-sm" onClick={onShow}>
-                Show me
-              </button>
-              <button className="btn btn-ghost btn-sm" onClick={undo}>
-                Undo
-              </button>
+              <button className="btn btn-sm" onClick={onShow}>{say('Show me')}</button>
+              <button className="btn btn-ghost btn-sm" onClick={undo}>{say('Undo')}</button>
             </>
           ) : (
             <button className={`btn btn-sm ${kind === 'suggest' ? 'btn-primary' : ''}`} onClick={onApply}>
-              {kind === 'test' ? 'Use these values' : kind === 'make' ? 'Change it again' : 'Apply this plan'}
+              {kind === 'test' ? say('Use these values') : kind === 'make' ? say('Change it again') : say('Apply this plan')}
             </button>
           )}
         </div>
@@ -392,7 +389,7 @@ function BeforeAfter({ before, after }: { before: Headline; after: Headline }) {
   const [b, a] = [at(before), at(after)];
   return (
     <figure style={{ margin: 0 }}>
-      <svg className="before-after" viewBox="0 0 300 104" role="img" aria-label={`Forecast before: ${money(before.p50, true)} in ${num(before.duration)} months. After: ${money(after.p50, true)} in ${num(after.duration)} months.`}>
+      <svg className="before-after" viewBox="0 0 300 104" role="img" aria-label={say('Forecast before: {0} in {1} months. After: {2} in {3} months.', money(before.p50, true), num(before.duration), money(after.p50, true), num(after.duration))}>
         <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="8" y1="0" x2={a.x} y2="0">
           <stop offset="0" style={{ stopColor: 'var(--fan-1)' }} />
           <stop offset="0.38" style={{ stopColor: 'var(--fan-2)' }} />
@@ -403,7 +400,7 @@ function BeforeAfter({ before, after }: { before: Headline; after: Headline }) {
         <line x1={8} y1={96} x2={a.x} y2={a.mid} stroke="var(--text)" strokeWidth={2} />
         <path d={`M8,96 L${b.x},${b.high} L${b.x},${b.low} Z`} fill="none" stroke="var(--text-2)" strokeWidth={1.5} strokeDasharray="4 3" />
       </svg>
-      <figcaption className="small muted">Dashed: before. Colour: after.</figcaption>
+      <figcaption className="small muted">{say('Dashed: before. Colour: after.')}</figcaption>
     </figure>
   );
 }

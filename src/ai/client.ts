@@ -9,8 +9,9 @@ import { answerLocally } from './localAssistant';
 import { mockProvider, suggestRisks as localRisks } from './mockProvider';
 import type { ReportSummary, RequirementsDraft, RiskIdea, SizingSuggestion, Suggestion } from './types';
 import type { AiTrace } from './trace';
-import type { ActionKind, WhatIfPatch, WhatIfResult } from './whatIf';
+import { describeChanges, patchToInputs, type ActionKind, type WhatIfPatch, type WhatIfResult } from './whatIf';
 import type { TabId } from '../pages/project/tabs';
+import { getLang, say, tr } from '../i18n';
 
 export type AiSource = 'model' | 'builtin';
 
@@ -27,7 +28,7 @@ export function configuredModel(): Promise<AiModel | null> {
   status ??= fetch('/api/ai/status', { signal: AbortSignal.timeout(4000) })
     .then(async (r) => {
       const j = (await r.json()) as { available?: boolean; name?: string; company?: string };
-      return r.ok && j.available ? { name: j.name ?? 'The AI model', company: j.company ?? 'its provider' } : null;
+      return r.ok && j.available ? { name: j.name ?? say('The AI model'), company: j.company ?? say('its provider') } : null;
     })
     .catch(() => null);
   return status;
@@ -50,13 +51,13 @@ export function useAiSource(): { source: AiSource; model: AiModel | null } {
 }
 
 async function post(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
-  const res = await fetch(`/api/ai/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal });
+  const res = await fetch(`/api/ai/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...(body as object), lang: getLang() }), signal });
   if (!res.ok) {
     const message = await res
       .json()
       .then((j: { message?: string }) => j.message)
       .catch(() => undefined);
-    throw new Error(message ?? `The AI service answered with an error (${res.status}).`);
+    throw new Error(message ? tr(message) : say('The AI service answered with an error ({0}).', res.status));
   }
   return res;
 }
@@ -74,7 +75,7 @@ async function withFallback<T>(remote: () => Promise<{ value: T; trace: AiTrace 
   try {
     return { ...(await remote()), source: 'model' };
   } catch (e) {
-    return { value: await local(), source: 'builtin', note: `${e instanceof Error ? e.message : 'The AI could not be reached.'} These suggestions come from the built-in rules instead.` };
+    return { value: await local(), source: 'builtin', note: say('{0} These suggestions come from the built-in rules instead.', e instanceof Error ? e.message : say('The AI could not be reached.')) };
   }
 }
 
@@ -131,6 +132,7 @@ export async function ask(project: ProjectInput, turns: ChatTurn[], context: Cha
   if (!(await modelInUse())) return local();
 
   let received = false;
+  let now = project;
   try {
     const res = await post('chat', { project, turns: turns.slice(-12), role: activeProfile().role, ...context }, signal);
     onEvent({ type: 'source', source: 'model' });
@@ -145,15 +147,18 @@ export async function ask(project: ProjectInput, turns: ChatTurn[], context: Cha
       for (const line of lines) {
         if (!line) continue;
         const e = JSON.parse(line) as ChatEvent | { type: 'error'; message: string };
-        if (e.type === 'error') throw new Error(e.message);
+        if (e.type === 'error') throw new Error(tr(e.message));
+        // The server words changes in English; here they are worded again in the person's language.
+        if (e.type === 'whatif' && getLang() !== 'en') e.result.changes = describeChanges(now, e.result.patch);
+        if (e.type === 'whatif' && e.kind === 'make') now = { ...now, ...patchToInputs(now, e.result.patch) };
         if (e.type !== 'trace') received = true;
         onEvent(e);
       }
     }
   } catch (e) {
     if (signal?.aborted) return;
-    const message = e instanceof Error ? e.message : 'The AI could not be reached.';
-    if (received) onEvent({ type: 'text', text: `\n\n(The answer stopped early: ${message})` });
-    else local(`${message} The built-in assistant answered instead.`);
+    const message = e instanceof Error ? e.message : say('The AI could not be reached.');
+    if (received) onEvent({ type: 'text', text: `\n\n${say('(The answer stopped early: {0})', message)}` });
+    else local(say('{0} The built-in assistant answered instead.', message));
   }
 }

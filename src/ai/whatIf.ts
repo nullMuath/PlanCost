@@ -25,6 +25,7 @@ import {
 } from '../engine';
 import { derivedInputs } from '../data/derivedInputs';
 import type { TabId } from '../pages/project/tabs';
+import { getLang, ltr, say, tr } from '../i18n';
 
 /** test: only calculated. suggest: offered to the person. make: the person asked for it, so it is saved. */
 export type ActionKind = 'test' | 'suggest' | 'make';
@@ -244,62 +245,63 @@ export function headline(e: ProjectEstimate, p: ProjectInput): Headline {
   };
 }
 
-const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-const percent = (p: number) => `${Math.round(p * 100)}%`;
+const usd = (n: number) => ltr(`$${Math.round(n).toLocaleString('en-US')}`);
+const percent = (p: number) => ltr(`${Math.round(p * 100)}%`);
 const short = (n: number) => String(Math.round(n * 10) / 10);
-const sentence = (parts: (string | false)[]) => parts.filter(Boolean).join(', ');
+const sentence = (parts: (string | false)[]) => parts.filter(Boolean).join(getLang() === 'ar' ? '، ' : ', ');
 
-function describe(project: ProjectInput, patch: WhatIfPatch): Change[] {
+/** The changes in words, in the language of whoever calls it. */
+export function describeChanges(project: ProjectInput, patch: WhatIfPatch): Change[] {
   const out: Change[] = [];
   const add = (tab: TabId, field: string, text: string) => out.push({ tab, field, text });
-  if (patch.deadline !== undefined) add('plan', 'deadline', `Deadline ${short(project.deadline)} to ${short(patch.deadline)} months`);
-  if (patch.teamSize !== undefined) add('plan', 'team', `Team of ${patch.teamSize}`);
-  if (patch.scopePercent !== undefined) add('estimate', 'counts', `Scope ${patch.scopePercent > 0 ? '+' : '−'}${short(Math.abs(patch.scopePercent))}%`);
-  for (const t of FP_TYPES) if (patch.counts?.[t] !== undefined) add('estimate', 'counts', `${FP_TYPE_NAMES[t]} ${project.counts[t]} to ${patch.counts[t]}`);
-  if (patch.sumFi !== undefined) add('estimate', 'counts', `System demands ${project.sumFi} to ${patch.sumFi} of 70`);
-  for (const d of patch.drivers ?? []) add('estimate', 'drivers', `${COST_DRIVERS.find((x) => x.id === d.id)!.name} ${RATING_LABELS[project.drivers[d.id] ?? 'N']} to ${RATING_LABELS[d.rating]}`);
-  if (patch.language) add('estimate', 'setup', `Language ${project.language} to ${patch.language}`);
-  if (patch.mode) add('estimate', 'setup', `Project type ${COCOMO_MODE_LABELS[project.mode]} to ${COCOMO_MODE_LABELS[patch.mode]}`);
-  if (patch.rate !== undefined) add('estimate', 'setup', `Labour rate ${usd(project.rate)} to ${usd(patch.rate)}`);
-  for (const r of patch.addRisks ?? []) add('risks', `risk:${r.name}`, `New risk “${r.name}” (${percent(r.probability)} likely, ${usd(r.cost)})`);
+  if (patch.deadline !== undefined) add('plan', 'deadline', say('Deadline {0} to {1} months', short(project.deadline), short(patch.deadline)));
+  if (patch.teamSize !== undefined) add('plan', 'team', say('Team of {0}', patch.teamSize));
+  if (patch.scopePercent !== undefined) add('estimate', 'counts', say('Scope {0}', ltr(`${patch.scopePercent > 0 ? '+' : '−'}${short(Math.abs(patch.scopePercent))}%`)));
+  for (const t of FP_TYPES) if (patch.counts?.[t] !== undefined) add('estimate', 'counts', say('{0} {1} to {2}', tr(FP_TYPE_NAMES[t]), project.counts[t], patch.counts[t]));
+  if (patch.sumFi !== undefined) add('estimate', 'counts', say('System demands {0} to {1} of 70', project.sumFi, patch.sumFi));
+  for (const d of patch.drivers ?? []) add('estimate', 'drivers', say('{0} {1} to {2}', tr(COST_DRIVERS.find((x) => x.id === d.id)!.name), tr(RATING_LABELS[project.drivers[d.id] ?? 'N']), tr(RATING_LABELS[d.rating])));
+  if (patch.language) add('estimate', 'setup', say('Language {0} to {1}', tr(project.language), tr(patch.language)));
+  if (patch.mode) add('estimate', 'setup', say('Project type {0} to {1}', tr(COCOMO_MODE_LABELS[project.mode]), tr(COCOMO_MODE_LABELS[patch.mode])));
+  if (patch.rate !== undefined) add('estimate', 'setup', say('Labour rate {0} to {1}', usd(project.rate), usd(patch.rate)));
+  for (const r of patch.addRisks ?? []) add('risks', `risk:${r.name}`, say('New risk “{0}” ({1} likely, {2})', r.name, percent(r.probability), usd(r.cost)));
   for (const u of patch.updateRisks ?? []) {
     const now = project.risks.find((r) => r.name === u.name);
     add(
       'risks',
       `risk:${u.newName ?? u.name}`,
-      `Risk “${u.name}”: ${sentence([
-        u.newName !== undefined && `renamed “${u.newName}”`,
-        u.probability !== undefined && `${percent(now?.probability ?? 0)} to ${percent(u.probability)} likely`,
-        u.cost !== undefined && `cost ${usd(now?.cost ?? 0)} to ${usd(u.cost)}`,
-      ])}`,
+      say('Risk “{0}”: {1}', u.name, sentence([
+        u.newName !== undefined && say('renamed “{0}”', u.newName),
+        u.probability !== undefined && say('{0} to {1} likely', percent(now?.probability ?? 0), percent(u.probability)),
+        u.cost !== undefined && say('cost {0} to {1}', usd(now?.cost ?? 0), usd(u.cost)),
+      ])),
     );
   }
-  for (const r of patch.removeRisks ?? []) add('risks', 'risks', `Without the risk “${r}”`);
+  for (const r of patch.removeRisks ?? []) add('risks', 'risks', say('Without the risk “{0}”', r));
   if (patch.progress) {
     const { elapsed, percentDone, spent } = patch.progress;
-    add('progress', 'progress', `Progress: ${sentence([elapsed !== undefined && `month ${short(elapsed)}`, percentDone !== undefined && `${short(percentDone)}% done`, spent !== undefined && `${usd(spent)} spent`])}`);
+    add('progress', 'progress', say('Progress: {0}', sentence([elapsed !== undefined && say('month {0}', short(elapsed)), percentDone !== undefined && say('{0}% done', short(percentDone)), spent !== undefined && say('{0} spent', usd(spent))])));
   }
   if (patch.economics) {
     const { annualBenefit, annualOperating, years, discountPercent } = patch.economics;
     add(
       'economics',
       'economics',
-      `Business case: ${sentence([
-        annualBenefit !== undefined && `benefit ${usd(annualBenefit)} a year`,
-        annualOperating !== undefined && `running cost ${usd(annualOperating)} a year`,
-        years !== undefined && `${years} years`,
-        discountPercent !== undefined && `discount rate ${short(discountPercent)}%`,
-      ])}`,
+      say('Business case: {0}', sentence([
+        annualBenefit !== undefined && say('benefit {0} a year', usd(annualBenefit)),
+        annualOperating !== undefined && say('running cost {0} a year', usd(annualOperating)),
+        years !== undefined && say('{0} years', years),
+        discountPercent !== undefined && say('discount rate {0}%', short(discountPercent)),
+      ])),
     );
   }
-  if (patch.name) add('overview', 'name', `Name “${patch.name}”`);
-  if (patch.status) add('overview', 'status', `Status ${project.status} to ${patch.status}`);
+  if (patch.name) add('overview', 'name', say('Name “{0}”', patch.name));
+  if (patch.status) add('overview', 'status', say('Status {0} to {1}', tr(project.status), tr(patch.status)));
   return out;
 }
 
 export function runWhatIf(project: ProjectInput, raw: unknown): WhatIfResult | null {
   const patch = cleanPatch(raw, project);
-  const changes = describe(project, patch);
+  const changes = describeChanges(project, patch);
   if (changes.length === 0) return null;
   const inputs = patchToInputs(project, patch);
   const before = computeProject(project);

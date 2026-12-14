@@ -4,6 +4,7 @@ import type { TabId } from '../pages/project/tabs';
 import { Icon } from './icons';
 import { AiLabel } from './ui';
 import { clearRevision, useUi } from './uiState';
+import { say } from '../i18n';
 
 /** After the assistant changes a project: what changed, where, and a way back. Marks the changed values on the page. */
 export function ChangeBanner({ projectId, tab }: { projectId: string; tab: TabId }) {
@@ -32,7 +33,7 @@ export function ChangeBanner({ projectId, tab }: { projectId: string; tab: TabId
   return (
     <section className="change-banner" role="status">
       <div>
-        <AiLabel>The assistant changed this project</AiLabel>
+        <AiLabel>{say('The assistant changed this project')}</AiLabel>
         <ul>
           {shown.changes.map((c) => (
             <li key={c.text}>{c.tab === tab ? c.text : <a href={projectPath(projectId, c.tab)}>{c.text}</a>}</li>
@@ -40,10 +41,8 @@ export function ChangeBanner({ projectId, tab }: { projectId: string; tab: TabId
         </ul>
       </div>
       <div className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
-        <button className="btn btn-sm" onClick={shown.undo}>
-          Undo
-        </button>
-        <button className="btn btn-ghost btn-icon" aria-label="Dismiss" onClick={clearRevision}>
+        <button className="btn btn-sm" onClick={shown.undo}>{say('Undo')}</button>
+        <button className="btn btn-ghost btn-icon" aria-label={say('Dismiss')} onClick={clearRevision}>
           <Icon name="close" />
         </button>
       </div>

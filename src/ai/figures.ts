@@ -1,6 +1,8 @@
 /** Finds figures in AI text that do not appear in the facts it was given. */
 
-const FIGURE = /\$?(\d[\d,]*(?:\.\d+)?)\s?(k|m|thousand|million)?\b/gi;
+import { plainArabic } from './arabic';
+
+const FIGURE = /\$?(\d[\d,]*(?:\.\d+)?)\s?(k|m|thousand|million|الف|الاف|مليون|ملايين)?(?![A-Za-z\d_])/gi;
 
 interface Figure {
   text: string;
@@ -10,9 +12,9 @@ interface Figure {
 }
 
 function figures(text: string): Figure[] {
-  return [...text.matchAll(FIGURE)].map((m) => {
+  return [...plainArabic(text).matchAll(FIGURE)].map((m) => {
     const digits = m[1].replace(/,/g, '');
-    const unit = /^(k|thousand)$/i.test(m[2] ?? '') ? 1e3 : /^(m|million)$/i.test(m[2] ?? '') ? 1e6 : 1;
+    const unit = /^(k|thousand|الف|الاف)$/i.test(m[2] ?? '') ? 1e3 : /^(m|million|مليون|ملايين)$/i.test(m[2] ?? '') ? 1e6 : 1;
     const decimals = digits.split('.')[1]?.length ?? 0;
     // "$229,000" is a rounded figure: its trailing zeros carry no precision.
     const zeros = decimals || Number(digits) < 1000 ? 0 : Math.min(3, /0*$/.exec(digits)![0].length);
