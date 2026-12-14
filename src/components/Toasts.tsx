@@ -1,4 +1,5 @@
 import { dismissToast, useUi } from './uiState';
+import { say } from '../i18n';
 
 export function Toasts() {
   const { toasts } = useUi();
@@ -13,9 +14,7 @@ export function Toasts() {
                 t.undo!();
                 dismissToast(t.id);
               }}
-            >
-              Undo
-            </button>
+            >{say('Undo')}</button>
           )}
         </div>
       ))}

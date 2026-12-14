@@ -1,6 +1,8 @@
 import { useTween } from '../useTween';
 import { linear, pathFrom, ticks } from './scale';
 
+import { locale } from '../../i18n';
+
 export interface Series {
   label: string;
   color: string;
@@ -16,7 +18,7 @@ export interface TimeMarker {
   dashed?: boolean;
 }
 
-const fmtDate = (t: number) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const fmtDate = (t: number) => new Date(t).toLocaleDateString(locale(), { month: 'short', day: 'numeric' });
 
 /** Lines over calendar time, with vertical date markers (today, forecasts, deadline). */
 export function TimeSeriesChart({

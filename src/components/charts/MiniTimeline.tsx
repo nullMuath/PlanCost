@@ -1,5 +1,6 @@
 import type { TimelineModel } from '../../engine';
 import { useTween } from '../useTween';
+import { say, tr } from '../../i18n';
 
 const share = (v: number) => `${100 * Math.min(1, Math.max(0, v))}%`;
 
@@ -9,8 +10,8 @@ export function MiniTimeline({ model }: { model: TimelineModel }) {
   const [done, today, deadline] = useTween([model.doneMonths / end, model.elapsed / end, model.deadline / end]);
   const started = model.status.kind !== 'not-started';
   const text = started
-    ? `Month ${model.elapsed.toFixed(1)} of ${model.plannedDuration.toFixed(1)}, ${Math.round(model.eva.percentComplete * 100)}% done, ${model.status.label}`
-    : `Not started, plan ${model.plannedDuration.toFixed(1)} months, deadline month ${model.deadline}`;
+    ? say('Month {0} of {1}, {2}% done, {3}', model.elapsed.toFixed(1), model.plannedDuration.toFixed(1), Math.round(model.eva.percentComplete * 100), tr(model.status.label))
+    : say('Not started, plan {0} months, deadline month {1}', model.plannedDuration.toFixed(1), model.deadline);
   return (
     <div>
       <svg className="chart" width="100%" height={22} role="img" aria-label={text} style={{ height: 22 }}>

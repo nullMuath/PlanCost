@@ -1,6 +1,7 @@
 import type { WeekBucket } from '../../engine';
 import { useTween } from '../useTween';
 import { linear, ticks } from './scale';
+import { say, sayx } from '../../i18n';
 
 /** Commits and merged PRs per week (grouped bars), active contributors as dots. */
 export function WeeklyBars({ weeks }: { weeks: WeekBucket[] }) {
@@ -20,7 +21,7 @@ export function WeeklyBars({ weeks }: { weeks: WeekBucket[] }) {
         className="chart"
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`Weekly activity over ${weeks.length} weeks: ${weeks.reduce((a, w) => a + w.commits, 0)} commits, ${weeks.reduce((a, w) => a + w.mergedPulls, 0)} merged pull requests`}
+        aria-label={say('Weekly activity over {0} weeks: {1} commits, {2} merged pull requests', weeks.length, weeks.reduce((a, w) => a + w.commits, 0), weeks.reduce((a, w) => a + w.mergedPulls, 0))}
       >
         {ticks(0, top, 4).map((v) => (
           <g key={v}>
@@ -45,7 +46,7 @@ export function WeeklyBars({ weeks }: { weeks: WeekBucket[] }) {
               <circle cx={cx} cy={yc(n)} r={4} fill="var(--surface)" stroke="var(--forecast)" strokeWidth={2} />
               {(i % Math.ceil(weeks.length / 8) === 0 || i === weeks.length - 1) && (
                 <text x={cx} y={H - m.b + 16} textAnchor="middle" className="tick">
-                  W{i + 1}
+                  {say('W{0}', i + 1)}
                 </text>
               )}
             </g>
@@ -53,9 +54,9 @@ export function WeeklyBars({ weeks }: { weeks: WeekBucket[] }) {
         })}
       </svg>
       <div className="legend" aria-hidden="true">
-        <span><i style={{ background: 'var(--chart-1)' }} /> Commits</span>
-        <span><i style={{ background: 'var(--chart-3)' }} /> Merged PRs</span>
-        <span><i style={{ background: 'var(--surface)', border: '2px solid var(--forecast)', borderRadius: '50%' }} /> Active contributors (right axis)</span>
+        <span>{sayx('{0} Commits', <i style={{ background: 'var(--chart-1)' }} />)}</span>
+        <span>{sayx('{0} Merged PRs', <i style={{ background: 'var(--chart-3)' }} />)}</span>
+        <span>{sayx('{0} Active contributors (right axis)', <i style={{ background: 'var(--surface)', border: '2px solid var(--forecast)', borderRadius: '50%' }} />)}</span>
       </div>
     </figure>
   );

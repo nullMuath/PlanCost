@@ -1,6 +1,7 @@
 import { money } from '../format';
 import { useTween } from '../useTween';
 import { linear, pathFrom, ticks } from './scale';
+import { say } from '../../i18n';
 
 /** Yearly cash-flow bars plus the cumulative line crossing zero at break-even. */
 export function CashflowChart({ flows, cumulative }: { flows: number[]; cumulative: number[] }) {
@@ -18,7 +19,7 @@ export function CashflowChart({ flows, cumulative }: { flows: number[]; cumulati
   const y = linear(lo, hi, H - m.b, m.t);
   const crossing = cumulative.findIndex((v) => v >= 0);
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Cumulative cash flow by year: ${cumulative.map((v, i) => `year ${i} ${money(v, true)}`).join(', ')}`}>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={say('Cumulative cash flow by year: {0}', cumulative.map((v, i) => say('year {0} {1}', i, money(v, true))).join(', '))}>
       {ticks(lo, hi, 5).map((t) => (
         <g key={t}>
           <line x1={m.l} x2={W - m.r} y1={y(t)} y2={y(t)} className={t === 0 ? 'axis' : 'grid-line'} strokeWidth={t === 0 ? 1.5 : 1} />
@@ -31,7 +32,7 @@ export function CashflowChart({ flows, cumulative }: { flows: number[]; cumulati
         <g key={i}>
           <rect x={x(i) - band * 0.3} y={Math.min(y(v), y(0))} width={band * 0.6} height={Math.abs(y(v) - y(0))} fill={v >= 0 ? 'var(--chart-3)' : 'var(--track)'} rx={3} />
           <text x={x(i)} y={H - m.b + 16} textAnchor="middle" className="tick">
-            Y{i}
+            {say('Y{0}', i)}
           </text>
         </g>
       ))}
@@ -40,9 +41,7 @@ export function CashflowChart({ flows, cumulative }: { flows: number[]; cumulati
         <circle key={i} cx={x(i)} cy={y(v)} r={4} fill={i === crossing ? 'var(--good)' : 'var(--chart-1)'} />
       ))}
       {crossing > 0 && (
-        <text x={x(crossing)} y={y(c[crossing]) - 14} textAnchor="middle" style={{ fill: 'var(--good)', fontSize: 12, fontWeight: 700, paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 5 }}>
-          Break-even
-        </text>
+        <text x={x(crossing)} y={y(c[crossing]) - 14} textAnchor="middle" style={{ fill: 'var(--good)', fontSize: 12, fontWeight: 700, paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 5 }}>{say('Break-even')}</text>
       )}
     </svg>
   );

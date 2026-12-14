@@ -1,5 +1,6 @@
 import type { DecisionOption } from '../../engine';
 import { money } from '../format';
+import { say, tr } from '../../i18n';
 
 /** Decision node → options → chance outcomes, with expected cost per option. */
 export function DecisionTreeChart({ options, expected, best }: { options: DecisionOption[]; expected: number[]; best: string }) {
@@ -10,7 +11,7 @@ export function DecisionTreeChart({ options, expected, best }: { options: Decisi
   let yCursor = 10;
   const rootY = H / 2;
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={options.map((o, i) => `${o.name}: expected ${money(expected[i])}`).join('; ')}>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={options.map((o, i) => say('{0}: expected {1}', tr(o.name), money(expected[i]))).join('; ')}>
       <rect x={4} y={rootY - 14} width={28} height={28} fill="var(--text)" rx={3} />
       {options.map((o, i) => {
         const top = yCursor;
@@ -23,10 +24,10 @@ export function DecisionTreeChart({ options, expected, best }: { options: Decisi
             <path d={`M32,${rootY} C90,${rootY} 90,${oy} 150,${oy}`} fill="none" stroke={isBest ? 'var(--chart-1)' : 'var(--chart-grey)'} strokeWidth={isBest ? 3 : 1.5} />
             <circle cx={160} cy={oy} r={10} fill={isBest ? 'var(--chart-1)' : 'var(--chart-grey)'} />
             <text x={176} y={oy - 4} className="lbl" style={{ fontWeight: 700, fill: 'var(--text)' }}>
-              {o.name}
+              {tr(o.name)}
             </text>
             <text x={176} y={oy + 12} className="tick" style={{ fontWeight: 600, fill: isBest ? 'var(--accent-strong)' : 'var(--text-2)' }}>
-              E = {money(expected[i], true)} {isBest ? '· lowest' : ''}
+              {isBest ? say('E = {0} · lowest', money(expected[i], true)) : say('E = {0}', money(expected[i], true))}
             </text>
             {o.outcomes.map((out, k) => (
               <g key={out.label}>
@@ -35,7 +36,7 @@ export function DecisionTreeChart({ options, expected, best }: { options: Decisi
                   {out.label}
                 </text>
                 <text x={366} y={ys[k] + 11} className="tick">
-                  p = {out.probability}, {money(out.cost, true)}
+                  {say('p = {0}, {1}', out.probability, money(out.cost, true))}
                 </text>
               </g>
             ))}

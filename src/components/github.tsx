@@ -16,20 +16,20 @@ import {
   type TrackingConfig,
 } from '../github/tracking';
 import { StatusBadge } from './ui';
+import { mark, say, tr } from '../i18n';
 
 const METHODS: { id: CompletionMethod; label: string; hint: string }[] = [
-  { id: 'auto', label: 'Automatic', hint: 'Issues if the repo has 10 or more, otherwise size' },
-  { id: 'issues', label: 'Issues', hint: 'Closed / total, weighted by size or story-point labels' },
-  { id: 'milestones', label: 'Milestones', hint: 'Each milestone weighted by its number of issues' },
-  { id: 'size', label: 'Size', hint: 'Actual KLOC / estimated KLOC (max 95% until finished)' },
+  { id: 'auto', label: mark('Automatic'), hint: mark('Issues if the repo has 10 or more, otherwise size') },
+  { id: 'issues', label: mark('Issues'), hint: mark('Closed / total, weighted by size or story-point labels') },
+  { id: 'milestones', label: mark('Milestones'), hint: mark('Each milestone weighted by its number of issues') },
+  { id: 'size', label: mark('Size'), hint: mark('Actual KLOC / estimated KLOC (max 95% until finished)') },
 ];
 
 export function TrackingChip({ config, cache }: { config: TrackingConfig; cache?: SyncCache }) {
-  if (config.source !== 'github') return <StatusBadge tone="neutral">Manual tracking</StatusBadge>;
-  const label = config.demo ? `${DEMO_REPO} (demo)` : config.repo;
+  if (config.source !== 'github') return <StatusBadge tone="neutral">{say('Manual tracking')}</StatusBadge>;
+  const label = config.demo ? say('{0} (demo)', DEMO_REPO) : config.repo;
   return (
-    <StatusBadge tone="info">
-      GitHub: {label}, {cache ? `synced ${timeAgo(cache.syncedAt)}` : 'not synced yet'}
+    <StatusBadge tone="info">{say('GitHub: {0}, {1}', label, cache ? say('synced {0}', timeAgo(cache.syncedAt)) : say('not synced yet'))}
     </StatusBadge>
   );
 }
@@ -80,7 +80,7 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
     }
     const parsed = parseRepo(repo);
     if (!parsed) {
-      setError('Use owner/name (for example octocat/hello-world) or a github.com URL.');
+      setError(say('Use owner/name (for example octocat/hello-world) or a github.com URL.'));
       return null;
     }
     setChecking(true);
@@ -94,7 +94,7 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
       setChecked(`${parsed.owner}/${parsed.name}`);
       return created;
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not check the repository.');
+      setError(e instanceof Error ? tr(e.message) : say('Could not check the repository.'));
       return null;
     } finally {
       setChecking(false);
@@ -113,7 +113,7 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
     if (created === null) return;
     const start = startDate || created;
     if (!start) {
-      setError('Choose a project start date.');
+      setError(say('Choose a project start date.'));
       return;
     }
     const settings: GithubSettings = {
@@ -131,12 +131,12 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
   }
 
   const tokenNote = demo
-    ? 'Offline demo: no network needed.'
+    ? say('Offline demo: no network needed.')
     : server === null
-      ? 'Checking for the server…'
+      ? say('Checking for the server…')
       : server.tokenAvailable
-        ? 'Server token available: private repositories can be read.'
-        : 'No server token: public repositories only, limited to 60 GitHub requests per hour.';
+        ? say('Server token available: private repositories can be read.')
+        : say('No server token: public repositories only, limited to 60 GitHub requests per hour.');
 
   return (
     <dialog ref={ref} className="dialog" aria-labelledby={`${id}-title`} onClose={onClose} onCancel={onClose}>
@@ -149,24 +149,22 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
         }}
       >
         <div className="row spread">
-          <h2 id={`${id}-title`}>Tracking source</h2>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close">
+          <h2 id={`${id}-title`}>{say('Tracking source')}</h2>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label={say('Close')}>
             ✕
           </button>
         </div>
-        <p className="muted small">The estimate never changes here. Tracking only decides where progress comes from.</p>
-        <div className="filter" role="radiogroup" aria-label="Tracking source" style={{ justifySelf: 'start' }}>
+        <p className="muted small">{say('The estimate never changes here. Tracking only decides where progress comes from.')}</p>
+        <div className="filter" role="radiogroup" aria-label={say('Tracking source')} style={{ justifySelf: 'start' }}>
           {(['manual', 'github'] as const).map((s) => (
             <button key={s} type="button" role="radio" aria-checked={source === s} aria-pressed={source === s} onClick={() => setSource(s)}>
-              {s === 'manual' ? 'Manual' : 'GitHub'}
+              {s === 'manual' ? say('Manual') : say('GitHub')}
             </button>
           ))}
         </div>
 
         {source === 'manual' ? (
-          <p className="small">
-            Set months elapsed, % complete and money spent with the sliders on the timeline.
-            {current.source === 'github' && ' Saving disconnects GitHub and forgets the synced data; the estimate stays.'}
+          <p className="small">{say('Set months elapsed, % complete and money spent with the sliders on the timeline.{0}', current.source === 'github' && say(' Saving disconnects GitHub and forgets the synced data; the estimate stays.'))}
           </p>
         ) : (
           <>
@@ -181,17 +179,16 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
                   setLanguages([]);
                   if (e.target.checked) void checkRepo(true);
                 }}
-              />
-              Use the demo repository (offline sample data)
-            </label>
+              />{say('Use the demo repository (offline sample data)')}</label>
             {!demo && (
               <div className="field">
-                <label htmlFor={`${id}-repo`}>Repository</label>
+                <label htmlFor={`${id}-repo`}>{say('Repository')}</label>
                 <div className="row" style={{ flexWrap: 'nowrap' }}>
                   <input
                     id={`${id}-repo`}
+                    dir="ltr"
                     className="input"
-                    placeholder="owner/name or https://github.com/owner/name"
+                    placeholder={say('owner/name or https://github.com/owner/name')}
                     value={repo}
                     onChange={(e) => {
                       setRepo(e.target.value);
@@ -199,7 +196,7 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
                     }}
                   />
                   <button type="button" className="btn" onClick={() => void checkRepo()} disabled={checking || !repo.trim()}>
-                    {checking ? 'Checking…' : 'Check'}
+                    {checking ? say('Checking…') : say('Check')}
                   </button>
                 </div>
               </div>
@@ -207,7 +204,7 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
             <p className="small muted" role="status">
               {tokenNote}
             </p>
-            {checked && !error && <StatusBadge tone="good">Found {checked}</StatusBadge>}
+            {checked && !error && <StatusBadge tone="good">{say('Found {0}', checked)}</StatusBadge>}
             {error && (
               <p className="notice" role="alert">
                 {error}
@@ -215,28 +212,28 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
             )}
             <div className="grid grid-2">
               <div className="field">
-                <label htmlFor={`${id}-start`}>Project start date</label>
+                <label htmlFor={`${id}-start`}>{say('Project start date')}</label>
                 <input id={`${id}-start`} className="input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-                <span className="small muted">Defaults to the repository's creation date.</span>
+                <span className="small muted">{say('Defaults to the repository\'s creation date.')}</span>
               </div>
               <div className="field">
-                <label htmlFor={`${id}-hours`}>Hours per contributor per week</label>
+                <label htmlFor={`${id}-hours`}>{say('Hours per contributor per week')}</label>
                 <input id={`${id}-hours`} className="input num" type="number" min={1} max={80} value={hours} onChange={(e) => setHours(Math.max(1, Number(e.target.value) || 1))} />
-                <span className="small muted">Used to approximate actual cost.</span>
+                <span className="small muted">{say('Used to approximate actual cost.')}</span>
               </div>
             </div>
             <div className="field">
-              <label htmlFor={`${id}-method`}>How to measure % complete</label>
+              <label htmlFor={`${id}-method`}>{say('How to measure % complete')}</label>
               <select id={`${id}-method`} className="input" value={method} onChange={(e) => setMethod(e.target.value as CompletionMethod)}>
                 {METHODS.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.label}: {m.hint}
+                    {tr(m.label)}: {tr(m.hint)}
                   </option>
                 ))}
               </select>
             </div>
             <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-              <legend className="label">Languages not counted as code size</legend>
+              <legend className="label">{say('Languages not counted as code size')}</legend>
               <div className="row small">
                 {[...new Set([...languages, ...excluded])].map((l) => (
                   <label key={l} className="row" style={{ gap: 4 }}>
@@ -245,7 +242,7 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
                   </label>
                 ))}
               </div>
-              {languages.length === 0 && <span className="small muted">Check the repository to list its languages.</span>}
+              {languages.length === 0 && <span className="small muted">{say('Check the repository to list its languages.')}</span>}
             </fieldset>
           </>
         )}
@@ -259,15 +256,11 @@ export function TrackingDialog({ project, open, onClose }: { project: ProjectInp
                 disconnect(project.id);
                 onClose();
               }}
-            >
-              Disconnect
-            </button>
+            >{say('Disconnect')}</button>
           )}
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Cancel
-          </button>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>{say('Cancel')}</button>
           <button type="submit" className="btn btn-primary" disabled={checking || (source === 'github' && !demo && !repo.trim())}>
-            {source === 'manual' ? 'Use manual tracking' : current.source === 'github' ? 'Save and sync' : 'Connect'}
+            {source === 'manual' ? say('Use manual tracking') : current.source === 'github' ? say('Save and sync') : say('Connect')}
           </button>
         </div>
       </form>

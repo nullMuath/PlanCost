@@ -3,6 +3,7 @@ import { costAtProbability, mulberry32, type ProjectEstimate } from '../../engin
 import { money, num } from '../format';
 import { linear } from './scale';
 import { useSvgId } from './useSvgId';
+import { say } from '../../i18n';
 
 const DOTS = 1100;
 
@@ -25,7 +26,7 @@ export function ForecastArt({ estimate, seed }: { estimate: ProjectEstimate; see
     });
   }, [curve, p50, seed]);
   return (
-    <svg className="art" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The cost forecast: most likely ${money(p50)} after ${num(estimate.duration)} months`}>
+    <svg className="art" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={say('The cost forecast: most likely {0} after {1} months', money(p50), num(estimate.duration))}>
       <linearGradient id={paint} gradientUnits="userSpaceOnUse" x1={92} y1={0} x2={W} y2={0}>
         <stop offset="0" stopColor="#3b82f6" />
         <stop offset="0.38" stopColor="#60a5fa" />

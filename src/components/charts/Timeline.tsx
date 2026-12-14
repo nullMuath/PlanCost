@@ -2,6 +2,7 @@ import type { TimelineModel } from '../../engine';
 import { useTween } from '../useTween';
 import { useSvgId } from './useSvgId';
 import { linear, ticks } from './scale';
+import { say, sayx, stripMarks, tr } from '../../i18n';
 
 const PHASE_FILL = ['var(--chart-4)', 'var(--chart-4b)', 'var(--chart-3)', 'var(--chart-4b)', 'var(--chart-4)'];
 
@@ -34,12 +35,12 @@ export function Timeline({ model }: { model: TimelineModel }) {
   // Keep labels inside the chart.
   // Half the label width (about 7 px per character at 12 px) so long labels are not cut off.
   const clampX = (v: number, label: string) => {
-    const half = (label.length * 7) / 2 + 2;
+    const half = (stripMarks(label).length * 7) / 2 + 2;
     return Math.max(padL + half, Math.min(W - padR - half, v));
   };
-  const deadlineLabel = `Deadline, month ${deadline.toFixed(1)}`;
-  const forecastLabel = `Forecast finish, month ${forecast > scaleEnd ? `${forecast.toFixed(1)} →` : forecast.toFixed(1)}`;
-  const hereLabel = `You are here, month ${elapsed.toFixed(1)}`;
+  const deadlineLabel = say('Deadline, month {0}', deadline.toFixed(1));
+  const forecastLabel = say('Forecast finish, month {0}', forecast > scaleEnd ? `${forecast.toFixed(1)} →` : forecast.toFixed(1));
+  const hereLabel = say('You are here, month {0}', elapsed.toFixed(1));
 
   return (
     <figure style={{ margin: 0 }}>
@@ -48,7 +49,7 @@ export function Timeline({ model }: { model: TimelineModel }) {
         className="chart"
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`Timeline: plan ${model.plannedDuration.toFixed(1)} months, now month ${model.elapsed.toFixed(1)}, ${model.status.label}, deadline month ${model.deadline}, forecast finish month ${model.forecastFinish.toFixed(1)}`}
+        aria-label={say('Timeline: plan {0} months, now month {1}, {2}, deadline month {3}, forecast finish month {4}', model.plannedDuration.toFixed(1), model.elapsed.toFixed(1), tr(model.status.label), model.deadline, model.forecastFinish.toFixed(1))}
       >
         <defs>
           <pattern id={stripes} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -65,13 +66,12 @@ export function Timeline({ model }: { model: TimelineModel }) {
           return (
             <g key={p.id}>
               <rect x={x(s)} y={barY} width={Math.max(0, w - 1.5)} height={barH} fill={PHASE_FILL[i]} rx={i === 0 ? 6 : 0} />
-              {w > p.label.length * 7.2 + 14 && (
+              {w > tr(p.label).length * 7.2 + 14 && (
                 <>
                   <text x={x(s) + 7} y={barY + 17} className="lbl" style={{ fontSize: 12, fill: 'var(--text)' }}>
-                    {p.label}
+                    {tr(p.label)}
                   </text>
-                  <text x={x(s) + 7} y={barY + 32} className="tick" style={{ fill: 'var(--text-2)' }}>
-                    to month {e.toFixed(1)}
+                  <text x={x(s) + 7} y={barY + 32} className="tick" style={{ fill: 'var(--text-2)' }}>{say('to month {0}', e.toFixed(1))}
                   </text>
                 </>
               )}
@@ -86,9 +86,7 @@ export function Timeline({ model }: { model: TimelineModel }) {
 
         {/* work done strip */}
         <rect x={x(0)} y={barY + barH + 6} width={Math.max(0, x(Math.min(done, scaleEnd)) - x(0))} height={10} rx={3} fill="var(--text)" />
-        <text x={x(0)} y={barY + barH + 30} className="tick">
-          Work done: {done.toFixed(1)} of {plan.toFixed(1)} planned months
-        </text>
+        <text x={x(0)} y={barY + barH + 30} className="tick">{say('Work done: {0} of {1} planned months', done.toFixed(1), plan.toFixed(1))}</text>
 
         {/* deadline */}
         <line x1={x(deadline)} x2={x(deadline)} y1={barY - 8} y2={barY + barH + 18} stroke="var(--bad)" strokeWidth={2.5} />
@@ -131,12 +129,12 @@ export function Timeline({ model }: { model: TimelineModel }) {
       </svg>
       </div>
       <div className="legend" aria-hidden="true">
-        <span><i style={{ background: 'var(--chart-3)' }} /> Planned phases</span>
-        <span><i style={{ background: 'var(--text)' }} /> Work done</span>
-        <span><i style={{ background: 'var(--chart-1)' }} /> Today</span>
-        <span><i style={{ background: 'var(--bad)' }} /> Client deadline</span>
-        <span><i style={{ background: 'var(--forecast)' }} /> Forecast finish</span>
-        <span><i style={{ background: 'repeating-linear-gradient(45deg,var(--forecast) 0 3px,var(--maybe-soft) 3px 7px)' }} /> Overrun</span>
+        <span>{sayx('{0} Planned phases', <i style={{ background: 'var(--chart-3)' }} />)}</span>
+        <span>{sayx('{0} Work done', <i style={{ background: 'var(--text)' }} />)}</span>
+        <span>{sayx('{0} Today', <i style={{ background: 'var(--chart-1)' }} />)}</span>
+        <span>{sayx('{0} Client deadline', <i style={{ background: 'var(--bad)' }} />)}</span>
+        <span>{sayx('{0} Forecast finish', <i style={{ background: 'var(--forecast)' }} />)}</span>
+        <span>{sayx('{0} Overrun', <i style={{ background: 'repeating-linear-gradient(45deg,var(--forecast) 0 3px,var(--maybe-soft) 3px 7px)' }} />)}</span>
       </div>
     </figure>
   );

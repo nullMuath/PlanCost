@@ -6,6 +6,7 @@ import { TABS } from '../pages/project/tabs';
 import { TOOLS } from '../pages/toolList';
 import { Icon, type IconName } from './icons';
 import { openAssistant, setPalette } from './uiState';
+import { getLang, say, tr } from '../i18n';
 
 interface Command {
   label: string;
@@ -29,23 +30,23 @@ export function Palette() {
   const commands = useMemo<Command[]>(() => {
     const go = (path: string) => () => navigate(path.replace(/^#/, ''));
     const list: Command[] = [
-      { label: 'New estimate', kind: 'Action', icon: 'plus', run: go('/new') },
-      { label: 'Ask the assistant', kind: 'Action', icon: 'assistant', run: () => openAssistant() },
-      ...projects.map((p): Command => ({ label: p.name, kind: 'Project', icon: 'projects', run: go(projectPath(p.id)) })),
-      ...TOOLS.map((t): Command => ({ label: t.label, kind: 'Tool', icon: 'tools', run: go(`/tools/${t.id}`) })),
-      { label: 'Projects', kind: 'Page', icon: 'projects', run: go('/projects') },
-      { label: 'Reports', kind: 'Page', icon: 'report', run: go('/reports') },
-      { label: 'Validation', kind: 'Page', icon: 'check', run: go('/validation') },
-      { label: 'Profile and settings', kind: 'Page', icon: 'user', run: go('/profile') },
+      { label: say('New estimate'), kind: say('Action'), icon: 'plus', run: go('/new') },
+      { label: say('Ask the assistant'), kind: say('Action'), icon: 'assistant', run: () => openAssistant() },
+      ...projects.map((p): Command => ({ label: p.name, kind: say('Project'), icon: 'projects', run: go(projectPath(p.id)) })),
+      ...TOOLS.map((t): Command => ({ label: tr(t.label), kind: say('Tool'), icon: 'tools', run: go(`/tools/${t.id}`) })),
+      { label: say('Projects'), kind: say('Page'), icon: 'projects', run: go('/projects') },
+      { label: say('Reports'), kind: say('Page'), icon: 'report', run: go('/reports') },
+      { label: say('Validation'), kind: say('Page'), icon: 'check', run: go('/validation') },
+      { label: say('Profile and settings'), kind: say('Page'), icon: 'user', run: go('/profile') },
     ];
     const me = activeProfile();
     if (me.id !== 'guest') {
       const dark = me.theme === 'dark';
-      list.push({ label: dark ? 'Use light theme' : 'Use dark theme', kind: 'Action', icon: 'moon', run: () => updateProfile(me.id, { theme: dark ? 'light' : 'dark' }) });
+      list.push({ label: dark ? say('Use light theme') : say('Use dark theme'), kind: say('Action'), icon: 'moon', run: () => updateProfile(me.id, { theme: dark ? 'light' : 'dark' }) });
     }
-    if (query.trim()) list.push(...projects.flatMap((p) => TABS.filter((t) => t.id !== 'overview').map((t): Command => ({ label: `${p.name}: ${t.label}`, kind: 'Section', icon: 'projects', run: go(projectPath(p.id, t.id)) }))));
+    if (query.trim()) list.push(...projects.flatMap((p) => TABS.filter((t) => t.id !== 'overview').map((t): Command => ({ label: `${p.name}: ${tr(t.label)}`, kind: say('Section'), icon: 'projects', run: go(projectPath(p.id, t.id)) }))));
     return list;
-  }, [projects, query]);
+  }, [projects, query, getLang()]);
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = commands.filter((c) => words.every((w) => `${c.label} ${c.kind}`.toLowerCase().includes(w))).slice(0, 12);
@@ -57,15 +58,15 @@ export function Palette() {
   };
 
   return (
-    <dialog ref={dialog} className="dialog palette" aria-label="Search" onClose={() => setPalette(false)} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
+    <dialog ref={dialog} className="dialog palette" aria-label={say('Search')} onClose={() => setPalette(false)} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
       <input
         autoFocus
         role="combobox"
         aria-expanded="true"
         aria-controls={`${id}-list`}
         aria-activedescendant={shown.length ? `${id}-${active}` : undefined}
-        aria-label="Search projects, tools and actions"
-        placeholder="Search projects, tools and actions"
+        aria-label={say('Search projects, tools and actions')}
+        placeholder={say('Search projects, tools and actions')}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -79,7 +80,7 @@ export function Palette() {
           e.preventDefault();
         }}
       />
-      <ul id={`${id}-list`} role="listbox" aria-label="Results">
+      <ul id={`${id}-list`} role="listbox" aria-label={say('Results')}>
         {shown.map((c, i) => (
           <li key={`${c.kind}-${c.label}-${i}`} id={`${id}-${i}`} role="option" aria-selected={i === active} onPointerMove={() => setIndex(i)} onClick={() => choose(c)}>
             <Icon name={c.icon} />
@@ -88,7 +89,7 @@ export function Palette() {
           </li>
         ))}
       </ul>
-      {shown.length === 0 && <p className="empty">Nothing matches “{query}”.</p>}
+      {shown.length === 0 && <p className="empty">{say('Nothing matches “{0}”.', query)}</p>}
     </dialog>
   );
 }

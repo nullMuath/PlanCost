@@ -1,5 +1,6 @@
 import { useTween } from '../useTween';
 import { linear } from './scale';
+import { say, tr } from '../../i18n';
 
 export interface RangeDatum {
   label: string;
@@ -20,14 +21,14 @@ export function RangeBars({ data, format }: { data: RangeDatum[]; format: (v: nu
   const x = linear(min, max, labelW, W - 70);
   const cur = data[0]?.current ?? 0;
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={data.map((d) => `${d.label}: ${format(d.low)} to ${format(d.high)}`).join('; ')}>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={data.map((d) => say('{0}: {1} to {2}', tr(d.label), format(d.low), format(d.high))).join('; ')}>
       {data.map((d, i) => {
         const [lo, hi] = [flat[i * 3], flat[i * 3 + 1]];
         const yy = i * rowH + 4;
         return (
           <g key={d.label}>
             <text x={0} y={yy + 17} className="lbl">
-              {d.label}
+              {tr(d.label)}
             </text>
             <rect x={x(lo)} y={yy + 4} width={Math.max(0, x(cur) - x(lo))} height={20} fill="var(--chart-3)" />
             <rect x={x(cur)} y={yy + 4} width={Math.max(0, x(hi) - x(cur))} height={20} fill="var(--chart-1)" />
@@ -41,8 +42,7 @@ export function RangeBars({ data, format }: { data: RangeDatum[]; format: (v: nu
         );
       })}
       <line x1={x(cur)} x2={x(cur)} y1={0} y2={H - 22} stroke="var(--text)" strokeWidth={2} />
-      <text x={x(cur)} y={H - 6} textAnchor="middle" className="lbl" style={{ fill: 'var(--text)' }}>
-        Current {format(cur)}
+      <text x={x(cur)} y={H - 6} textAnchor="middle" className="lbl" style={{ fill: 'var(--text)' }}>{say('Current {0}', format(cur))}
       </text>
     </svg>
   );

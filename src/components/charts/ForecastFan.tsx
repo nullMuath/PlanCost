@@ -4,6 +4,7 @@ import { money } from '../format';
 import { useTween } from '../useTween';
 import { linear, ticks } from './scale';
 import { useSvgId } from './useSvgId';
+import { getLang, say } from '../../i18n';
 
 /** The chart draws at its real width, so its text stays readable on a phone. */
 function useWidth(fallback: number) {
@@ -62,7 +63,7 @@ export function ForecastFan({ simulation, duration, deadline, spent, height = 27
   const labelX = Math.max(xe, x(dl)) + 10;
   const [topY, highY, midY, lowY] = spaced([y(top), y(high), y(mid), y(low)], 17);
   const step = ticks(0, xMax, narrow ? 4 : 7);
-  const summary = `Cost forecast. After ${duration.toFixed(1)} months the total is most likely around ${money(range.mid)}; 80% of outcomes cost less than ${money(range.high)}. Deadline month ${deadline}.${spent ? ` Spent ${money(spent.cost)} by month ${spent.elapsed.toFixed(1)}.` : ''}`;
+  const summary = say('Cost forecast. After {0} months the total is most likely around {1}; 80% of outcomes cost less than {2}. Deadline month {3}.{4}', duration.toFixed(1), money(range.mid), money(range.high), deadline, spent ? say(' Spent {0} by month {1}.', money(spent.cost), spent.elapsed.toFixed(1)) : '');
   return (
     <div ref={ref}>
       <svg className="fan chart" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} style={{ height: H }}>
@@ -74,9 +75,7 @@ export function ForecastFan({ simulation, duration, deadline, spent, height = 27
             </text>
           </g>
         ))}
-        <text x={x0} y={H - 5} className="tick">
-          Months from start
-        </text>
+        <text x={x0} y={H - 5} className="tick">{say('Months from start')}</text>
         <line x1={x0} x2={W - m.r} y1={y0} y2={y0} className="axis" />
 
         <defs>
@@ -106,20 +105,18 @@ export function ForecastFan({ simulation, duration, deadline, spent, height = 27
         <line x1={x0} y1={y0} x2={xe} y2={y(mid)} stroke="var(--text)" strokeWidth={2.5} strokeLinecap="round" />
 
         <line x1={x(dl)} x2={x(dl)} y1={m.t - 6} y2={y0} stroke="var(--bad)" strokeWidth={2} strokeDasharray="5 4" />
-        <text x={x(dl) - 6} y={m.t + 2} textAnchor={x(dl) < 120 ? 'start' : 'end'} dx={x(dl) < 120 ? 12 : 0} style={{ fill: 'var(--bad)', fontSize: 12.5, fontWeight: 650 }}>
-          Deadline
-        </text>
+        <text x={x(dl) - 6} y={m.t + 2} textAnchor={x(dl) < 120 ? 'start' : 'end'} dx={x(dl) < 120 ? 12 : 0} style={{ fill: 'var(--bad)', fontSize: 12.5, fontWeight: 650 }}>{say('Deadline')}</text>
 
         {[
           { at: y(top), label: topY, name: 'P90', value: top },
-          { at: y(high), label: highY, name: narrow ? 'P80' : '80% sure under', value: high },
-          { at: y(mid), label: midY, name: narrow ? 'P50' : 'Most likely', value: mid },
+          { at: y(high), label: highY, name: narrow ? 'P80' : say('80% sure under'), value: high },
+          { at: y(mid), label: midY, name: narrow ? 'P50' : say('Most likely'), value: mid },
           { at: y(low), label: lowY, name: 'P10', value: low },
         ].map((r, i) => (
           <g key={i}>
             <path d={`M${xe + 2},${r.at} L${labelX - 4},${r.label}`} stroke="var(--border-strong)" fill="none" />
             <text x={labelX} y={r.label + 4} style={{ fill: i === 0 || i === 3 ? 'var(--text-2)' : 'var(--text)', fontSize: 12.5, fontWeight: i === 0 || i === 3 ? 500 : 680 }}>
-              {money(r.value, true)} {r.name}
+              {getLang() === 'ar' ? `${r.name} ${money(r.value, true)}` : `${money(r.value, true)} ${r.name}`}
             </text>
           </g>
         ))}
@@ -129,8 +126,7 @@ export function ForecastFan({ simulation, duration, deadline, spent, height = 27
             <line x1={x0} y1={y0} x2={x(spent.elapsed)} y2={y(spent.cost)} stroke="var(--actual)" strokeWidth={4} strokeLinecap="round" />
             <circle cx={x(spent.elapsed)} cy={y(spent.cost)} r={7} fill="var(--actual)" stroke="var(--surface)" strokeWidth={2.5} />
             <text x={x(spent.elapsed)} y={y(spent.cost) - 16} textAnchor={x(spent.elapsed) < 90 ? 'start' : 'end'} style={{ fill: 'var(--actual)', fontSize: 12.5, fontWeight: 680, paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 4 }}>
-              {money(spent.cost, true)} spent
-            </text>
+              {say('{0} spent', money(spent.cost, true))}</text>
           </g>
         )}
         <circle cx={x0} cy={y0} r={6} fill="var(--actual)" />

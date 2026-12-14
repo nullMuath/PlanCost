@@ -2,6 +2,8 @@ import { useTween } from '../useTween';
 import { useSvgId } from './useSvgId';
 import { linear } from './scale';
 
+import { getLang, tr } from '../../i18n';
+
 export interface BarDatum {
   label: string;
   value: number;
@@ -29,10 +31,11 @@ export function Bars({
   const H = data.length * rowH + 28;
   const vals = useTween([...data.map((d) => d.value), reference ?? 0]);
   const max = Math.max(...data.map((d) => d.value), reference ?? 0) * 1.15 || 1;
-  const x = linear(0, max, labelW, W - 10);
+  // Units are longer words in Arabic, so the values need more room.
+  const x = linear(0, max, labelW, W - (getLang() === 'ar' ? 50 : 10));
   const ref = vals[data.length];
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={data.map((d) => `${d.label}: ${format(d.value)}`).join('; ')}>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={data.map((d) => `${tr(d.label)}: ${format(d.value)}`).join('; ')}>
       <defs>
         <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="6" height="6" fill="var(--track)" />
@@ -45,11 +48,11 @@ export function Bars({
         return (
           <g key={d.label}>
             <text x={0} y={yy + 15} className="lbl">
-              {d.label}
+              {tr(d.label)}
             </text>
             {d.note && (
               <text x={0} y={yy + 28} className="tick" style={{ fontSize: 10 }}>
-                {d.note}
+                {tr(d.note)}
               </text>
             )}
             <rect x={labelW} y={yy + 3} width={Math.max(0, x(v) - labelW)} height={18} rx={4} fill={d.muted ? `url(#${hatch})` : 'var(--chart-1)'} />
@@ -60,7 +63,7 @@ export function Bars({
         <g>
           <line x1={x(ref)} x2={x(ref)} y1={0} y2={H - 22} stroke="var(--text)" strokeWidth={2} strokeDasharray="4 3" />
           <text x={x(ref)} y={H - 6} textAnchor="middle" className="lbl" style={{ fill: 'var(--text)' }}>
-            {referenceLabel} {format(reference)}
+            {referenceLabel}{' '}{format(reference)}
           </text>
         </g>
       )}

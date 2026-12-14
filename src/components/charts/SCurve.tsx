@@ -1,6 +1,7 @@
 import { money } from '../format';
 import { useTween } from '../useTween';
 import { linear, pathFrom, ticks } from './scale';
+import { say } from '../../i18n';
 
 /** Cumulative probability (S-curve) of total cost, with P50 and P80 markers. */
 export function SCurve({ curve, p50, p80 }: { curve: { x: number; y: number }[]; p50: number; p80: number }) {
@@ -25,7 +26,7 @@ export function SCurve({ curve, p50, p80 }: { curve: { x: number; y: number }[];
     </g>
   );
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Cost confidence curve. P50 ${money(p50)}, P80 ${money(p80)}`}>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={say('Cost confidence curve. P50 {0}, P80 {1}', money(p50), money(p80))}>
       {[0, 0.25, 0.5, 0.75, 1].map((t) => (
         <g key={t}>
           <line x1={m.l} x2={W - m.r} y1={y(t)} y2={y(t)} className="grid-line" />
@@ -39,9 +40,7 @@ export function SCurve({ curve, p50, p80 }: { curve: { x: number; y: number }[];
           {money(t, true)}
         </text>
       ))}
-      <text x={(m.l + W - m.r) / 2} y={H - 2} textAnchor="middle" className="tick">
-        Total cost (labour + risks that occur)
-      </text>
+      <text x={(m.l + W - m.r) / 2} y={H - 2} textAnchor="middle" className="tick">{say('Total cost (labour + risks that occur)')}</text>
       <path d={pathFrom(pts.map((v, i) => [x(v), y(curve[i].y)]))} fill="none" stroke="var(--chart-1)" strokeWidth={2.5} />
       {marker(t50, 0.5, 'P50')}
       {marker(t80, 0.8, 'P80')}

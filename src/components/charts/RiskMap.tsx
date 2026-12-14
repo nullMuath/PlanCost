@@ -1,6 +1,7 @@
 import type { ProjectEstimate } from '../../engine';
 import { money } from '../format';
 import { linear, pathFrom, ticks } from './scale';
+import { say } from '../../i18n';
 
 /** Each risk by how likely it is and what it would cost. Numbers match the register. */
 export function RiskMap({ rows, budget }: { rows: ProjectEstimate['riskRegister']['rows']; budget: number }) {
@@ -16,14 +17,12 @@ export function RiskMap({ rows, budget }: { rows: ProjectEstimate['riskRegister'
   const curve = Array.from({ length: 41 }, (_, i) => from + ((1 - from) * i) / 40).map((p): [number, number] => [x(p), y(limit / p)]);
   const biggest = Math.max(...rows.map((r) => r.exposure), 1);
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={rows.map((r, i) => `${i + 1}. ${r.name}: ${Math.round(r.probability * 100)}% likely, ${money(r.cost)}`).join('; ')}>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={rows.map((r, i) => say('{0}. {1}: {2}% likely, {3}', i + 1, r.name, Math.round(r.probability * 100), money(r.cost))).join('; ')}>
       {from < 0.95 && (
         <>
           <path d={`${pathFrom(curve)} L${x(1)},${y(top)} Z`} fill="var(--bad-soft)" opacity={0.75} />
           <path d={pathFrom(curve)} fill="none" stroke="var(--bad)" strokeWidth={1.2} strokeDasharray="5 4" />
-          <text x={x(1) - 8} y={m.t + 16} textAnchor="end" style={{ fill: 'var(--bad)', fontSize: 11.5, fontWeight: 620 }}>
-            Worth more than 5% of the budget
-          </text>
+          <text x={x(1) - 8} y={m.t + 16} textAnchor="end" style={{ fill: 'var(--bad)', fontSize: 11.5, fontWeight: 620 }}>{say('Worth more than 5% of the budget')}</text>
         </>
       )}
       {ticks(0, top, 4).map((t) => (
@@ -39,9 +38,7 @@ export function RiskMap({ rows, budget }: { rows: ProjectEstimate['riskRegister'
           {t * 100}%
         </text>
       ))}
-      <text x={x(0.5)} y={H - 3} textAnchor="middle" className="tick">
-        How likely it is
-      </text>
+      <text x={x(0.5)} y={H - 3} textAnchor="middle" className="tick">{say('How likely it is')}</text>
       {rows.map((r, i) => (
         <g key={r.id}>
           <circle cx={x(r.probability)} cy={y(r.cost)} r={11 + 13 * Math.sqrt(r.exposure / biggest)} fill="var(--chart-1)" opacity={0.2} />
