@@ -21,7 +21,8 @@ Node 20 or newer.
 4. **Test every formula.** Add or update tests in `tests/engine/`. If you change a formula or constant, update `docs/formulas.md` with its source.
 5. **One name constant.** The product name lives only in `src/config/app.ts` (`APP_NAME`). Do not hard-code it in the UI.
 6. **Accessibility.** Real buttons and labels, keyboard support, contrast ≥ 4.5:1. Colour is never the only signal: pair red/green with a text label.
-7. **No secrets.** Never commit `.env` or keys. Use `.env.example` for placeholders.
+7. **Two languages.** Wrap every text people see in `say()` from `src/i18n/` and add its Arabic to the dictionary there. Use `start` and `end` in styles, not `left` and `right`. A test lists anything missing.
+8. **No secrets.** Never commit `.env` or keys. Use `.env.example` for placeholders.
 
 ## Commits
 

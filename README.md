@@ -20,6 +20,7 @@ It estimates cost, schedule and team size from a project's requirements, using s
 - **Reports:** a formal PDF for one project with health, progress, schedule, budget, risks and business case. You choose the sections. The AI can write the summary, and figures it did not get from the project are pointed out.
 - **Profiles:** name, role and defaults for new estimates, kept in the browser. Progress updates are signed.
 - **Accounts (optional):** sign in with email to sync your profile, projects and history between devices. Without Supabase set up, everything stays in the browser.
+- **Arabic and English:** one button switches the whole app, right to left included: pages, charts, formulas, reports, and what the AI writes and asks.
 - **Everyday use:** search with Ctrl K, edit, duplicate, import, download, undo, and light and dark themes.
 
 ## Screenshots
@@ -93,6 +94,7 @@ src/
   github/       GitHub client, sync and tracking store
   ai/           AI client, what-if changes, checks on model output, built-in rules
   report/       what a report contains, its pages and print styles
+  i18n/         the language switch and the Arabic dictionary
   data/         sample projects, storage, document reading, profiles, drafts, demo data
   components/   UI components and SVG charts
   pages/        app pages
