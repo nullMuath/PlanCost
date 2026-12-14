@@ -18,6 +18,7 @@ import { GitHubClient, GitHubError, chooseMode, detectServer, parseRepo, type Co
 import { fetchRepoMeta, fetchSnapshot } from './sync';
 import { SELF_REPO } from '../config/app';
 import { SELF_PROJECT_ID } from '../data/sampleProjects';
+import { mark, say } from '../i18n';
 
 export const DEMO_REPO = 'demo-team/task-tracker';
 export const DEFAULT_EXCLUDED_LANGUAGES = ['JSON', 'Markdown', 'HTML', 'CSS'];
@@ -150,7 +151,7 @@ export async function syncProject(projectId: string): Promise<void> {
       mode = 'offline';
     } else {
       const repo = parseRepo(cfg.repo);
-      if (!repo) throw new GitHubError('invalid', 'The repository should look like owner/name.');
+      if (!repo) throw new GitHubError('invalid', mark('The repository should look like owner/name.'));
       mode = chooseMode(await detectServer());
       const client = new GitHubClient({ mode });
       let startDate = cfg.startDate;
@@ -165,7 +166,7 @@ export async function syncProject(projectId: string): Promise<void> {
     write(CACHE_KEY, caches);
     setState(projectId, { status: 'idle' });
   } catch (e) {
-    setState(projectId, { status: 'error', error: e instanceof Error ? e.message : 'Sync failed.' });
+    setState(projectId, { status: 'error', error: e instanceof Error ? e.message : mark('Sync failed.') });
   }
 }
 
@@ -231,10 +232,10 @@ export function withLiveProgress<P extends ProjectInput>(project: P, estimate: P
 
 export function timeAgo(iso: string, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
-  if (s < 60) return 'just now';
+  if (s < 60) return say('just now');
   const m = Math.round(s / 60);
-  if (m < 60) return `${m} min ago`;
+  if (m < 60) return say('{0} min ago', m);
   const h = Math.round(m / 60);
-  if (h < 48) return `${h} h ago`;
-  return `${Math.round(h / 24)} days ago`;
+  if (h < 48) return say('{0} h ago', h);
+  return say('{0} days ago', Math.round(h / 24));
 }

@@ -1,12 +1,14 @@
+import { mark } from '../../i18n';
+
 /** Project sections, in the order people need them. */
 export const TABS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'progress', label: 'Progress' },
-  { id: 'estimate', label: 'Estimate' },
-  { id: 'plan', label: 'Deadline and team' },
-  { id: 'risks', label: 'Risks' },
-  { id: 'economics', label: 'Economics' },
-  { id: 'reliability', label: 'Reliability' },
+  { id: 'overview', label: mark('Overview') },
+  { id: 'progress', label: mark('Progress') },
+  { id: 'estimate', label: mark('Estimate') },
+  { id: 'plan', label: mark('Deadline and team') },
+  { id: 'risks', label: mark('Risks') },
+  { id: 'economics', label: mark('Economics') },
+  { id: 'reliability', label: mark('Reliability') },
 ] as const;
 export type TabId = (typeof TABS)[number]['id'];
 

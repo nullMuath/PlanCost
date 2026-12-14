@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_LABOUR_RATE } from '../config/app';
 import type { Rating } from '../engine';
+import { mark, tr } from '../i18n';
 
 export type TeamSkill = 'new' | 'steady' | 'strong';
 export type Theme = 'system' | 'light' | 'dark';
@@ -29,19 +30,19 @@ export interface Profile {
   createdAt: string;
 }
 
-export const ROLES = ['Project manager', 'Engineering lead', 'Product owner', 'Analyst', 'Developer', 'Executive / Client'];
+export const ROLES = [mark('Project manager'), mark('Engineering lead'), mark('Product owner'), mark('Analyst'), mark('Developer'), mark('Executive / Client')];
 /** Dark enough for white initials (4.5:1). */
 export const AVATAR_COLOURS = ['#2563eb', '#c58f36', '#14161a', '#15803d', '#dc2626', '#525660'];
 export const TEAM_SKILLS: Record<TeamSkill, { label: string; rating: Rating }> = {
-  new: { label: 'Still learning', rating: 'L' },
-  steady: { label: 'Average', rating: 'N' },
-  strong: { label: 'Experienced', rating: 'H' },
+  new: { label: mark('Still learning'), rating: 'L' },
+  steady: { label: mark('Average'), rating: 'N' },
+  strong: { label: mark('Experienced'), rating: 'H' },
 };
 
 /** Used until someone creates a profile. */
 export const GUEST: Profile = {
   id: 'guest',
-  name: 'Guest',
+  name: mark('Guest'),
   role: '',
   colour: 5,
   rate: DEFAULT_LABOUR_RATE,
@@ -139,6 +140,9 @@ export function deleteProfile(id: string) {
   const profiles = state.profiles.filter((p) => p.id !== id);
   commit({ profiles, activeId: state.activeId === id ? (profiles[0]?.id ?? null) : state.activeId });
 }
+
+/** The name to show. "Guest" is ours, every other name is somebody's. */
+export const profileName = (p: Pick<Profile, 'id' | 'name'>) => (p.id === 'guest' ? tr(p.name) : p.name);
 
 export function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

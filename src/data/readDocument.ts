@@ -1,4 +1,5 @@
 /** Read the text of a requirements document. Everything happens in the browser; readers are loaded only when needed. */
+import { say } from '../i18n';
 const MAX_BYTES = 20 * 1024 * 1024;
 export const DOCUMENT_TYPES = '.pdf,.docx,.txt,.md,.csv,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -27,15 +28,15 @@ async function readWord(file: File): Promise<string> {
 /** Throws an error whose message says what to do instead. */
 export async function readDocument(file: File): Promise<string> {
   const name = file.name.toLowerCase();
-  if (file.size > MAX_BYTES) throw new Error('This file is larger than 20 MB. Paste the requirements section instead.');
-  if (name.endsWith('.doc')) throw new Error('This is an old Word format. Save it as .docx or PDF and try again.');
+  if (file.size > MAX_BYTES) throw new Error(say('This file is larger than 20 MB. Paste the requirements section instead.'));
+  if (name.endsWith('.doc')) throw new Error(say('This is an old Word format. Save it as .docx or PDF and try again.'));
   const read = name.endsWith('.pdf') ? readPdf : name.endsWith('.docx') ? readWord : /\.(txt|md|csv)$/.test(name) || file.type.startsWith('text/') ? (f: File) => f.text() : null;
-  if (!read) throw new Error('Choose a PDF, Word (.docx) or text file.');
+  if (!read) throw new Error(say('Choose a PDF, Word (.docx) or text file.'));
   let text: string;
   try {
     text = await read(file);
   } catch {
-    throw new Error('This file could not be read. It may be damaged or protected. Paste the text instead.');
+    throw new Error(say('This file could not be read. It may be damaged or protected. Paste the text instead.'));
   }
   text = text
     .replace(/\r/g, '')
@@ -43,6 +44,6 @@ export async function readDocument(file: File): Promise<string> {
     .replace(/ *\n */g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
-  if (text.length < 10) throw new Error('No text was found. A scanned document has only pictures of text, so paste the text instead.');
+  if (text.length < 10) throw new Error(say('No text was found. A scanned document has only pictures of text, so paste the text instead.'));
   return text;
 }

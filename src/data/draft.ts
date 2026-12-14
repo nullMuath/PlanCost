@@ -6,6 +6,7 @@ import type { SizingSuggestion } from '../ai/types';
 import { derivedInputs } from './derivedInputs';
 import { TEAM_SKILLS, type Profile } from './profiles';
 import type { StoredProject } from './store';
+import { say } from '../i18n';
 
 export const DRIVER_IDS = ['RELY', 'CPLX', 'ACAP', 'PCAP', 'TOOL'];
 
@@ -99,7 +100,7 @@ function partsOf(d: Draft): StoredProject['parts'] {
 export function draftToProject(d: Draft, id = 'draft', base?: StoredProject): StoredProject | null {
   const total = FP_TYPES.reduce((a, t) => a + d.counts[t], 0);
   if (!(total > 0) || !(d.rate > 0) || !(d.deadline > 0)) return null;
-  const name = d.name.trim() || 'Untitled project';
+  const name = d.name.trim() || say('Untitled project');
   return {
     status: 'Draft',
     reusePercent: 10,

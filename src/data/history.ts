@@ -3,6 +3,7 @@
  * status changes, and PDF report exports. Stored locally and synced to Supabase when signed in.
  */
 import { useSyncExternalStore } from 'react';
+import { mark } from '../i18n';
 
 export type WorkAction =
   | 'created_estimate'
@@ -29,13 +30,13 @@ export interface WorkHistoryEntry {
 }
 
 export const ACTION_LABELS: Record<WorkAction, string> = {
-  created_estimate: 'Created estimate',
-  updated_estimate: 'Updated estimate',
-  logged_progress: 'Logged progress',
-  status_changed: 'Changed status',
-  exported_report: 'Exported PDF report',
-  duplicated_project: 'Duplicated project',
-  deleted_project: 'Deleted project',
+  created_estimate: mark('Created estimate'),
+  updated_estimate: mark('Updated estimate'),
+  logged_progress: mark('Logged progress'),
+  status_changed: mark('Changed status'),
+  exported_report: mark('Exported PDF report'),
+  duplicated_project: mark('Duplicated project'),
+  deleted_project: mark('Deleted project'),
 };
 
 const KEY = 'app.workHistory.v1';

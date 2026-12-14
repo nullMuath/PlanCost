@@ -1,6 +1,8 @@
 /** Projects store: sample projects plus the user's own, saved in localStorage. */
 import { useCallback, useSyncExternalStore } from 'react';
 import { computeProject, type FpType, type ProjectInput } from '../engine';
+import { onLangChange, say, stripMarks } from '../i18n';
+import { inLanguage } from '../i18n/samples';
 import { recordWorkHistory } from './history';
 import { SAMPLE_PROJECTS } from './sampleProjects';
 
@@ -80,11 +82,16 @@ let saved = read<StoredProject[]>(KEY, []);
 let hidden = read<string[]>(HIDDEN_KEY, []);
 let snapshot = build();
 
-/** Saved projects first. A saved copy of a sample replaces the original. */
+/** Saved projects first. A saved copy of a sample replaces the original. Samples follow the language. */
 function build(): StoredProject[] {
   const ids = new Set([...saved.map((p) => p.id), ...hidden]);
-  return [...saved, ...SAMPLE_PROJECTS.filter((p) => !ids.has(p.id))];
+  return [...saved, ...SAMPLE_PROJECTS.filter((p) => !ids.has(p.id))].map((p) => (isSample(p.id) ? inLanguage(p) : p));
 }
+
+onLangChange(() => {
+  snapshot = build();
+  listeners.forEach((l) => l());
+});
 
 function commit(next: StoredProject[], nextHidden = hidden) {
   saved = next;
@@ -187,7 +194,7 @@ export function removeProject(id: string): () => void {
 export function duplicateProject(id: string, ownerId?: string): string | null {
   const p = getProject(id);
   if (!p) return null;
-  const name = `${p.name} (copy)`;
+  const name = stripMarks(say('{0} (copy)', p.name));
   const copyId = newProjectId(name);
   const copy: StoredProject = { ...p, id: copyId, name, status: 'Draft', ownerId, checkins: [], progress: { elapsed: 0, percentComplete: 0, actualCost: 0 }, createdAt: now(), updatedAt: now() };
   commit([copy, ...saved.filter((x) => x.id !== copyId)]);

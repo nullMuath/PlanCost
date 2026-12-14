@@ -5,6 +5,7 @@ import { mockExplain } from '../ai/mockProvider';
 import type { ExplainContext } from '../ai/types';
 import { Icon, type IconName } from './icons';
 import { openAssistant } from './uiState';
+import { getLang, say, tr } from '../i18n';
 
 /** Id of the project on screen, so charts can hand a follow-up question to the assistant. */
 export const ProjectContext = createContext<string | null>(null);
@@ -109,7 +110,7 @@ export function NumberField({
 
 export function Tabs<T extends string>({ tabs, active, onChange }: { tabs: { id: T; label: string }[]; active: T; onChange: (t: T) => void }) {
   return (
-    <div className="tabs" role="tablist" aria-label="Project sections">
+    <div className="tabs" role="tablist" aria-label={say('Project sections')}>
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -121,14 +122,15 @@ export function Tabs<T extends string>({ tabs, active, onChange }: { tabs: { id:
           className="tab"
           onClick={() => onChange(t.id)}
           onKeyDown={(e) => {
-            const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            const forward = getLang() === 'ar' ? 'ArrowLeft' : 'ArrowRight';
+            const step = e.key === forward ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowRight' ? -1 : 0;
             if (!step) return;
             const next = tabs[(tabs.findIndex((x) => x.id === active) + step + tabs.length) % tabs.length].id;
             onChange(next);
             requestAnimationFrame(() => document.getElementById(`tab-${next}`)?.focus());
           }}
         >
-          {t.label}
+          {tr(t.label)}
         </button>
       ))}
     </div>
@@ -141,7 +143,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
     <div className="filter" role="group" aria-label={label} style={{ justifySelf: 'start' }}>
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}>
-          {o.label}
+          {tr(o.label)}
         </button>
       ))}
     </div>
@@ -209,15 +211,15 @@ export function Reveal({ children }: { children: ReactNode }) {
 
 export function FormulaPanel({ steps }: { steps: Step[] }) {
   return (
-    <div className="formula" aria-label="Formula steps">
+    <div className="formula" aria-label={say('Formula steps')}>
       {steps.map((s, i) => (
         <div className="formula-step" key={i}>
-          <div className="f-label">{s.label}</div>
-          <div>
-            <div className="f-eq">{s.formula}</div>
+          <div className="f-label">{tr(s.label)}</div>
+          <div dir="ltr">
+            <div className="f-eq">{tr(s.formula)}</div>
             <div className="f-sub">
-              = {s.substituted} = <strong className="num">{fmt(s.result, Math.abs(s.result) < 10 ? 3 : 2)}</strong>
-              {s.unit ? ` ${s.unit}` : ''}
+              = {tr(s.substituted)} = <strong className="num">{fmt(s.result, Math.abs(s.result) < 10 ? 3 : 2)}</strong>
+              {s.unit ? ` ${tr(s.unit)}` : ''}
             </div>
           </div>
         </div>
@@ -256,12 +258,12 @@ export function ChartCard({
           {extra}
           {steps && steps.length > 0 && (
             <button className="btn btn-ghost btn-sm" aria-expanded={showFormula} onClick={() => setShowFormula((v) => !v)}>
-              {showFormula ? 'Hide the formula' : 'Show the formula'}
+              {showFormula ? say('Hide the formula') : say('Show the formula')}
             </button>
           )}
           {explain && (
             <button className="btn btn-ai btn-sm" aria-expanded={showExplain} onClick={() => setShowExplain((v) => !v)}>
-              {showExplain ? 'Hide explanation' : 'Explain'}
+              {showExplain ? say('Hide explanation') : say('Explain')}
             </button>
           )}
         </div>
@@ -270,12 +272,10 @@ export function ChartCard({
       {showExplain && explain && (
         <Reveal>
           <div className="explain" role="status">
-            <AiLabel>In plain words</AiLabel>
+            <AiLabel>{say('In plain words')}</AiLabel>
             <p>{mockExplain(explain.topic, explain.context)}</p>
             {projectId && (
-              <button className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => openAssistant(projectId, `Tell me more about “${title}” for this project. What should we do about it?`)}>
-                Ask a follow-up
-              </button>
+              <button className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => openAssistant(projectId, say('Tell me more about “{0}” for this project. What should we do about it?', title))}>{say('Ask a follow-up')}</button>
             )}
           </div>
         </Reveal>

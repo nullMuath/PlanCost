@@ -41,7 +41,7 @@ const PROXY = '/api/github';
 export function formatReset(resetAt: Date, now = new Date()): string {
   const mins = Math.max(1, Math.ceil((resetAt.getTime() - now.getTime()) / 60000));
   const time = resetAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  return `at ${time} (in about ${mins} minute${mins === 1 ? '' : 's'})`;
+  return `at ${time} (in about ${mins} ${mins === 1 ? 'minute' : 'minutes'})`;
 }
 
 export class GitHubClient {
