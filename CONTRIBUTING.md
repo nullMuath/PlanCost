@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. This is a project about software engineering and software economics.
+Thanks for helping.
 
 ## Setup
 
@@ -25,7 +25,7 @@ Node 20 or newer.
 
 ## Commits
 
-Use [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`. Keep each commit focused.
+One plain line saying what changed, such as `added a risk map`. Keep each commit to one change.
 
 ## Pull requests
 

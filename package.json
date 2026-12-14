@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A project about software engineering and software economics.",
+  "description": "Estimate, plan and track software projects.",
   "engines": {
     "node": ">=20"
   },

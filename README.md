@@ -18,9 +18,9 @@ It estimates cost, schedule and team size from a project's requirements, using s
   - Works as an assistant on the open project. Ask "what if we shorten the deadline?" and it tests the idea, advises, offers a plan that works, and changes the project when you agree. Every change can be undone.
   - Without a key, built-in keyword rules are used instead and labelled as such.
 - **Reports:** a formal PDF for one project with health, progress, schedule, budget, risks and business case. You choose the sections. The AI can write the summary, and figures it did not get from the project are pointed out.
-- **Profiles:** name, role and defaults for new estimates, kept in the browser. Progress updates are signed. There are no accounts or passwords.
+- **Profiles:** name, role and defaults for new estimates, kept in the browser. Progress updates are signed.
+- **Accounts (optional):** sign in with email to sync your profile, projects and history between devices. Without Supabase set up, everything stays in the browser.
 - **Everyday use:** search with Ctrl K, edit, duplicate, import, download, undo, and light and dark themes.
-
 
 ## Screenshots
 
@@ -67,6 +67,11 @@ The app works without any setup, network or GitHub connection.
 To use Claude instead, leave the Gemini key empty and set `AI_API_KEY`, or `AI_USE_LOGIN=1` for the machine's Anthropic sign-in (`ant auth login`).
 
 The key is used only by the server. When the AI is on, requirements and project figures are sent to its provider. Check the provider's data terms, which can differ between free and paid keys. A profile can switch the AI off.
+
+### Accounts and sync (optional)
+
+1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env`, then restart.
 
 ### GitHub tracking (optional)
 
