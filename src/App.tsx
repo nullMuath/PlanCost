@@ -130,16 +130,13 @@ function Rail({ route }: { route: Route }) {
   );
   return (
     <div className="rail">
-      <a className="brand" href="#/" title="Back to Home">
+      <a className="brand" href="#/" title="Go to PlanCost Landing Page">
         <Mark />
         <Wordmark />
       </a>
       <nav aria-label="Main">
-        <a className="rail-link" href="#/">
-          <Icon name="home" /> Home
-        </a>
         <a className="rail-link" href="#/projects" aria-current={current(route.name === 'projects')}>
-          <Icon name="projects" /> Projects
+          <Icon name="projects" /> Dashboard
         </a>
         <a className="rail-link" href="#/new" aria-current={current(route.name === 'new')}>
           <Icon name="plus" /> New estimate
@@ -177,13 +174,11 @@ function TopBar({ route, projectName }: { route: Route; projectName?: string }) 
   const auth = useAuth();
   const id = routeProject(route);
 
-  const crumbs: { label: string; href?: string }[] = [{ label: 'Home', href: '#/' }];
-  if (route.name === 'projects') crumbs.push({ label: 'Projects' });
-  else if (route.name === 'project') {
-    crumbs.push({ label: 'Projects', href: '#/projects' });
+  const crumbs: { label: string; href?: string }[] =
+    route.name === 'projects' ? [{ label: 'Dashboard' }] : [{ label: 'Dashboard', href: '#/projects' }];
+  if (route.name === 'project') {
     crumbs.push({ label: projectName ?? 'Project' });
   } else if (route.name === 'edit') {
-    crumbs.push({ label: 'Projects', href: '#/projects' });
     crumbs.push({ label: projectName ?? 'Project', href: projectPath(route.id) });
     crumbs.push({ label: 'Edit estimate' });
   } else if (route.name === 'report') {
@@ -204,12 +199,12 @@ function TopBar({ route, projectName }: { route: Route; projectName?: string }) 
             {i > 0 && <span className="crumb-sep" aria-hidden="true">/</span>}
             {c.href ? (
               <a href={c.href} className={i === 0 ? 'crumb-home' : ''}>
-                {i === 0 && <Icon name="home" />}
+                {i === 0 && <Icon name="projects" />}
                 <span>{c.label}</span>
               </a>
             ) : (
               <span aria-current="page" className="crumb-current">
-                {c.label}
+                {i === 0 && <Icon name="projects" />} {c.label}
               </span>
             )}
           </span>
@@ -276,7 +271,7 @@ function ProfileMenu({ compact = false }: { compact?: boolean }) {
           Profile &amp; work history
         </MenuItem>
         <MenuItem icon="home" onClick={() => navigate('/')}>
-          Back to Home
+          Landing page
         </MenuItem>
         {active.id !== 'guest' && (
           <MenuItem
