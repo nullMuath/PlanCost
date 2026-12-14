@@ -28,8 +28,10 @@ import { AiTrace } from '../components/AiTrace';
 import { RiskRows } from '../components/RiskRows';
 import { useTween } from '../components/useTween';
 import sampleRequirements from '../../docs/sample-requirements.md?raw';
+import sampleRequirementsAr from '../../docs/sample-requirements.ar.md?raw';
+import { getLang, ltr, mark, say, sayx, textDir, tr } from '../i18n';
 
-const STEPS = ['Start', 'Requirements', 'Size', 'Conditions'];
+const STEPS = [mark('Start'), mark('Requirements'), mark('Size'), mark('Conditions')];
 const [START, REQUIREMENTS, SIZE, CONDITIONS] = [0, 1, 2, 3];
 
 /** Number the requirements FR-01, FR-02 and so on. */
@@ -37,11 +39,11 @@ const numbered = (lines: string[]) => lines.map((l, i) => `FR-${String(i + 1).pa
 
 /** Plain names first; the function-point term stays visible for estimators. */
 const COUNT_LABELS: Record<FpType, { name: string; hint: string }> = {
-  EI: { name: 'Things people enter or change', hint: 'Forms, edits, deletions. External inputs (EI).' },
-  EO: { name: 'Reports and messages produced', hint: 'Reports, emails, exports. External outputs (EO).' },
-  EQ: { name: 'Searches and views', hint: 'Lookups that change nothing. External inquiries (EQ).' },
-  ILF: { name: 'Groups of data you keep', hint: 'For example customers or orders. Internal files (ILF).' },
-  EIF: { name: 'Data from other systems', hint: 'For example a payment provider. External files (EIF).' },
+  EI: { name: mark('Things people enter or change'), hint: mark('Forms, edits, deletions. External inputs (EI).') },
+  EO: { name: mark('Reports and messages produced'), hint: mark('Reports, emails, exports. External outputs (EO).') },
+  EQ: { name: mark('Searches and views'), hint: mark('Lookups that change nothing. External inquiries (EQ).') },
+  ILF: { name: mark('Groups of data you keep'), hint: mark('For example customers or orders. Internal files (ILF).') },
+  EIF: { name: mark('Data from other systems'), hint: mark('For example a payment provider. External files (EIF).') },
 };
 
 export function NewEstimate() {
@@ -50,18 +52,18 @@ export function NewEstimate() {
   const sized = FP_TYPES.some((t) => initial.counts[t] > 0);
   return (
     <EstimateForm
-      title="New estimate"
+      title={say('New estimate')}
       initial={initial}
       startAt={sized ? SIZE : initial.requirements.trim() ? REQUIREMENTS : START}
       onChange={saveDraft}
-      submitLabel="Create estimate"
+      submitLabel={say('Create estimate')}
       toProject={(d, id) => draftToProject(d, id)}
       onSubmit={(d) => {
         const p = draftToProject(d, newProjectId(d.name));
         if (!p) return;
         addProject({ ...p, ownerId: active.id });
         saveDraft(null);
-        toast(`Created ${p.name}`);
+        toast(say('Created {0}', p.name));
         navigate(`/project/${encodeURIComponent(p.id)}`);
       }}
       onReset={() => saveDraft(null)}
@@ -75,28 +77,26 @@ export function EditEstimate({ id }: { id: string }) {
     return (
       <div className="page">
         <div className="card empty">
-          <h2>Project not found</h2>
-          <p>It may have been deleted.</p>
+          <h2>{say('Project not found')}</h2>
+          <p>{say('It may have been deleted.')}</p>
           <div className="row">
-            <a className="btn" href="#/projects">
-              Back to projects
-            </a>
+            <a className="btn" href="#/projects">{say('Back to projects')}</a>
           </div>
         </div>
       </div>
     );
   return (
     <EstimateForm
-      title={`Edit ${project.name}`}
+      title={say('Edit {0}', project.name)}
       initial={projectToDraft(project)}
       startAt={SIZE}
-      submitLabel="Save changes"
+      submitLabel={say('Save changes')}
       toProject={(d, pid) => draftToProject(d, pid, project)}
       projectId={id}
       onSubmit={(d) => {
         const next = draftToProject(d, id, getProject(id) ?? project);
         if (!next) return;
-        toast('Estimate saved', updateProject(id, next));
+        toast(say('Estimate saved'), updateProject(id, next));
         navigate(`/project/${encodeURIComponent(id)}`);
       }}
     />
@@ -180,7 +180,7 @@ function EstimateForm({
     const before = draft;
     setDraft((d) => ({ ...d, requirements, name: d.name || name || '' }));
     setStep(REQUIREMENTS);
-    if (before.requirements.trim() && before.requirements !== requirements) toast('Requirements replaced', () => setDraft((d) => ({ ...d, requirements: before.requirements })));
+    if (before.requirements.trim() && before.requirements !== requirements) toast(say('Requirements replaced'), () => setDraft((d) => ({ ...d, requirements: before.requirements })));
   }
 
   async function write(text: string) {
@@ -191,7 +191,7 @@ function EstimateForm({
       setDrafted(d);
       useRequirements(numbered([...d.value.requirements.map((x) => x.text), ...d.value.constraints]), d.value.name);
     } catch (e) {
-      setError(`${e instanceof Error ? e.message : 'The AI could not be reached.'} Your text is still here.`);
+      setError(say('{0} Your text is still here.', e instanceof Error ? tr(e.message) : say('The AI could not be reached.')));
     } finally {
       setBusy(false);
     }
@@ -205,7 +205,7 @@ function EstimateForm({
       setDrafted(null);
       useRequirements(text);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'This file could not be read.');
+      setError(e instanceof Error ? tr(e.message) : say('This file could not be read.'));
     } finally {
       setBusy(false);
     }
@@ -219,13 +219,13 @@ function EstimateForm({
   const reason = (s?: Suggestion<unknown>) =>
     s?.reason ? (
       <p className="reason">
-        {s.reason} {s.evidence && <q>{s.evidence}</q>}
+        <span dir={textDir(tr(s.reason))}>{tr(s.reason)}</span> {s.evidence && <q dir={textDir(s.evidence)}>{s.evidence}</q>}
       </p>
     ) : null;
   const sg = ai?.value;
   // The values as suggested, to tell them from the ones a person changed.
   const base = useMemo(() => (sg ? applySuggestion(emptyDraft(active), sg, active) : null), [sg, active]);
-  const by = ai?.source === 'model' ? (model?.name ?? 'AI') : 'Keyword rules';
+  const by = ai?.source === 'model' ? (model?.name ?? say('AI')) : say('Keyword rules');
   const skipped = draft.skipped ?? [];
 
   /** Says whether a box still holds its suggestion, and offers the way back when it does not. */
@@ -233,12 +233,10 @@ function EstimateForm({
     base && (
       <span className={`origin ${same ? '' : 'mine'}`}>
         {same ? (
-          'Suggested'
+          say('Suggested')
         ) : (
-          <>
-            Changed by you{' '}
-            <button type="button" className="link" onClick={onReset}>
-              Use {suggested}
+          <>{say('Changed by you')}{' '}
+            <button type="button" className="link" onClick={onReset}>{say('Use {0}', suggested)}
             </button>
           </>
         )}
@@ -264,8 +262,7 @@ function EstimateForm({
     });
   const prefilled = sg && (
     <p>
-      <strong>These boxes are already filled in for {draft.name.trim() || 'your project'}.</strong> They are suggestions. Change any of them to your liking, and the estimate follows.
-    </p>
+      {sayx('{0} They are suggestions. Change any of them to your liking, and the estimate follows.', <strong>{say('These boxes are already filled in for {0}.', draft.name.trim() || say('your project'))}</strong>)}</p>
   );
 
   return (
@@ -282,11 +279,9 @@ function EstimateForm({
               setIdea('');
               setStep(START);
               onReset();
-              toast('Draft cleared', () => setDraft(before));
+              toast(say('Draft cleared'), () => setDraft(before));
             }}
-          >
-            Start over
-          </button>
+          >{say('Start over')}</button>
         )}
       </div>
 
@@ -294,7 +289,7 @@ function EstimateForm({
         {STEPS.map((s, i) => (
           <li key={s}>
             <button type="button" className={i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined} disabled={i === CONDITIONS && !sized} onClick={() => setStep(i)}>
-              <b>{i + 1}</b> {s}
+              <b>{i + 1}</b> {tr(s)}
             </button>
           </li>
         ))}
@@ -316,7 +311,7 @@ function EstimateForm({
               onWriteMyself={() => (idea.trim() ? useRequirements(idea) : setStep(REQUIREMENTS))}
               onSample={() => {
                 setDrafted(null);
-                useRequirements(sampleRequirements, 'Library Management System');
+                useRequirements(getLang() === 'ar' ? sampleRequirementsAr : sampleRequirements, say('Library Management System'));
               }}
               onCounts={() => setStep(SIZE)}
             />
@@ -324,10 +319,8 @@ function EstimateForm({
 
           {step === REQUIREMENTS && (
             <Card>
-              <StepHeading ref={heading}>Is this what it should do?</StepHeading>
-              <p className="muted" style={{ marginTop: 4 }}>
-                The estimate is built from this text. Correct it now: each thing people can do adds to the size.
-              </p>
+              <StepHeading ref={heading}>{say('Is this what it should do?')}</StepHeading>
+              <p className="muted" style={{ marginTop: 4 }}>{say('The estimate is built from this text. Correct it now: each thing people can do adds to the size.')}</p>
               <div className="stack" style={{ marginTop: 14 }}>
                 {error && (
                   <p className="notice" role="alert">
@@ -336,37 +329,35 @@ function EstimateForm({
                 )}
                 {drafted && <Drafted draft={drafted.value} trace={drafted.trace} modelName={model?.name} onRemove={removeAssumed} />}
                 <div className="field">
-                  <label htmlFor="ne-name">Project name</label>
-                  <input id="ne-name" className="input" value={draft.name} onChange={(e) => set('name', e.target.value)} />
+                  <label htmlFor="ne-name">{say('Project name')}</label>
+                  <input id="ne-name" className="input" dir="auto" value={draft.name} onChange={(e) => set('name', e.target.value)} />
                 </div>
                 <div className="field">
-                  <label htmlFor="ne-desc">Requirements</label>
+                  <label htmlFor="ne-desc">{say('Requirements')}</label>
                   <div className={busy ? 'analysing' : ''}>
-                    <textarea id="ne-desc" className="input" rows={13} value={draft.requirements} readOnly={Boolean(busy)} onChange={(e) => set('requirements', e.target.value)} placeholder="Write or paste what the system must do, one requirement per line. Mention the deadline and the language if you know them." />
+                    <textarea id="ne-desc" className="input" dir={textDir(draft.requirements)} rows={13} value={draft.requirements} readOnly={Boolean(busy)} onChange={(e) => set('requirements', e.target.value)} placeholder={say('Write or paste what the system must do, one requirement per line. Mention the deadline and the language if you know them.')} />
                   </div>
                 </div>
                 <div className="row">
-                  <button className="btn btn-ghost" onClick={() => setStep(START)} disabled={Boolean(busy)}>
-                    Back
-                  </button>
+                  <button className="btn btn-ghost" onClick={() => setStep(START)} disabled={Boolean(busy)}>{say('Back')}</button>
                   <span style={{ flex: 1 }} />
                   {source === 'model' && !drafted && long && draft.requirements.length < 900 && (
                     <button className="btn btn-ai" onClick={() => void write(draft.requirements)} disabled={Boolean(busy)}>
-                      {busy === 'draft' ? 'Writing…' : 'Add what is missing'}
+                      {busy === 'draft' ? say('Writing…') : say('Add what is missing')}
                     </button>
                   )}
                   <button className="btn btn-primary" onClick={() => void analyse()} disabled={Boolean(busy) || !long}>
-                    {busy === 'size' ? (source === 'model' ? `${model!.name} is reading…` : 'Reading…') : 'Measure the size'}
+                    {busy === 'size' ? (source === 'model' ? say('{0} is reading…', model!.name) : say('Reading…')) : say('Measure the size')}
                   </button>
                 </div>
-                <p className="small muted">{source === 'model' ? `The text is sent to ${model!.name}, which suggests the inputs with quotes from it. You check every value.` : 'Built-in keyword rules read the text on this device. You check every value.'}</p>
+                <p className="small muted">{source === 'model' ? say('The text is sent to {0}, which suggests the inputs with quotes from it. You check every value.', model!.name) : say('Built-in keyword rules read the text on this device. You check every value.')}</p>
               </div>
             </Card>
           )}
 
           {step === SIZE && (
             <Card>
-              <StepHeading ref={heading}>How big is it?</StepHeading>
+              <StepHeading ref={heading}>{say('How big is it?')}</StepHeading>
               {ai?.note && (
                 <p className="notice" style={{ marginTop: 10 }}>
                   {ai.note}
@@ -374,12 +365,12 @@ function EstimateForm({
               )}
               {sg && (
                 <div className="explain" style={{ marginTop: 12 }}>
-                  <AiLabel>{ai!.source === 'model' ? `Suggested by ${by}` : 'Suggested from keywords'}</AiLabel>
+                  <AiLabel>{ai!.source === 'model' ? say('Suggested by {0}', by) : say('Suggested from keywords')}</AiLabel>
                   {prefilled}
                   {sg.clarifyingQuestions.length > 0 && (
                     <>
-                      <p style={{ marginTop: 8 }}>Answering these would make the estimate better:</p>
-                      <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+                      <p style={{ marginTop: 8 }}>{say('Answering these would make the estimate better:')}</p>
+                      <ul style={{ margin: '6px 0 0', paddingInlineStart: 20 }}>
                         {sg.clarifyingQuestions.map((q) => (
                           <li key={q}>{q}</li>
                         ))}
@@ -395,20 +386,20 @@ function EstimateForm({
                   return (
                     <div className="count-row" key={t}>
                       <label htmlFor={`count-${t}`}>
-                        <strong>{s?.label ?? COUNT_LABELS[t].name}</strong>
+                        <strong>{s?.label ?? tr(COUNT_LABELS[t].name)}</strong>
                         <span className="muted small" style={{ display: 'block' }}>
-                          {s?.label && `${COUNT_LABELS[t].name}. `}
-                          {COUNT_LABELS[t].hint}
+                          {s?.label && `${tr(COUNT_LABELS[t].name)}. `}
+                          {tr(COUNT_LABELS[t].hint)}
                         </span>
                       </label>
-                      <Stepper id={`count-${t}`} name={s?.label ?? COUNT_LABELS[t].name} value={draft.counts[t]} onChange={(v) => setCount(t, v)} />
+                      <Stepper id={`count-${t}`} name={s?.label ?? tr(COUNT_LABELS[t].name)} value={draft.counts[t]} onChange={(v) => setCount(t, v)} />
                       {base &&
                         status(draft.counts[t] === base.counts[t] && !skipped.some((x) => x.startsWith(`${t}:`)), String(base.counts[t]), () =>
                           setDraft((d) => ({ ...d, counts: { ...d.counts, [t]: base.counts[t] }, skipped: (d.skipped ?? []).filter((x) => !x.startsWith(`${t}:`)) })),
                         )}
                       {reason(s)}
                       {Boolean(s?.items?.length) && (
-                        <ul className="counted" aria-label="What was counted. Switch off what you do not need.">
+                        <ul className="counted" aria-label={say('What was counted. Switch off what you do not need.')}>
                           {s!.items!.map((item) => (
                             <li key={item}>
                               <button type="button" aria-pressed={!skipped.includes(`${t}:${item}`)} onClick={() => toggleItem(t, item)}>
@@ -423,18 +414,14 @@ function EstimateForm({
                 })}
               </div>
               <div style={{ marginTop: 16 }}>
-                <Slider label={boxTitle(sg?.sumFi, 'Demands on the system (sum of 14 characteristics, ΣFi)')} value={draft.sumFi} min={0} max={70} onChange={(v) => set('sumFi', v)} display={(v) => `${v} of 70`} />
-                <p className="small muted">Higher for speed, security, many sites or heavy traffic. Typical business systems are 30 to 45.</p>
+                <Slider label={boxTitle(sg?.sumFi, say('Demands on the system (sum of 14 characteristics, ΣFi)'))} value={draft.sumFi} min={0} max={70} onChange={(v) => set('sumFi', v)} display={(v) => say('{0} of 70', v)} />
+                <p className="small muted">{say('Higher for speed, security, many sites or heavy traffic. Typical business systems are 30 to 45.')}</p>
                 {fieldStatus('sumFi')}
                 {reason(sg?.sumFi)}
               </div>
               <div className="row spread" style={{ marginTop: 20 }}>
-                <button className="btn btn-ghost" onClick={() => setStep(REQUIREMENTS)}>
-                  Back
-                </button>
-                <button className="btn btn-primary" disabled={!sized} onClick={() => setStep(CONDITIONS)}>
-                  Continue
-                </button>
+                <button className="btn btn-ghost" onClick={() => setStep(REQUIREMENTS)}>{say('Back')}</button>
+                <button className="btn btn-primary" disabled={!sized} onClick={() => setStep(CONDITIONS)}>{say('Continue')}</button>
               </div>
             </Card>
           )}
@@ -442,47 +429,46 @@ function EstimateForm({
           {step === CONDITIONS && (
             <>
               <Card>
-                <StepHeading ref={heading}>Who builds it, and by when?</StepHeading>
+                <StepHeading ref={heading}>{say('Who builds it, and by when?')}</StepHeading>
                 {sg && (
                   <div className="explain" style={{ marginTop: 12 }}>
-                    <AiLabel>{ai!.source === 'model' ? `Suggested by ${by}` : 'Suggested from keywords'}</AiLabel>
+                    <AiLabel>{ai!.source === 'model' ? say('Suggested by {0}', by) : say('Suggested from keywords')}</AiLabel>
                     {prefilled}
                   </div>
                 )}
                 <div className={`grid grid-2 ${sg ? 'asked' : ''}`} style={{ marginTop: 14, gap: 18 }}>
                   <div>
-                    <NumberField label={boxTitle(sg?.deadline, 'Client deadline (months)')} value={draft.deadline} min={0.5} step={0.5} onChange={(v) => set('deadline', v)} />
+                    <NumberField label={boxTitle(sg?.deadline, say('Client deadline (months)'))} value={draft.deadline} min={0.5} step={0.5} onChange={(v) => set('deadline', v)} />
                     {fieldStatus('deadline')}
                     {reason(sg?.deadline)}
                   </div>
                   <div>
-                    <NumberField label={boxTitle(sg && { ...sg.rate, label: 'What does one person cost each month?' }, 'Labour rate ($ per person-month)')} value={draft.rate} min={1} step={500} onChange={(v) => set('rate', v)} />
+                    <NumberField label={boxTitle(sg && { ...sg.rate, label: say('What does one person cost each month?') }, say('Labour rate ($ per person-month)'))} value={draft.rate} min={1} step={500} onChange={(v) => set('rate', v)} />
                     {fieldStatus('rate', (v) => money(v))}
-                    {sg && <p className="reason">From your profile. Use what your own team costs.</p>}
+                    {sg && <p className="reason">{say('From your profile. Use what your own team costs.')}</p>}
                   </div>
                   <div className="field">
-                    <label htmlFor="ne-mode">{boxTitle(sg?.mode, 'Project type')}</label>
+                    <label htmlFor="ne-mode">{boxTitle(sg?.mode, say('Project type'))}</label>
                     <select id="ne-mode" className="input" value={draft.mode} onChange={(e) => set('mode', e.target.value as CocomoMode)}>
                       {Object.entries(COCOMO_MODE_LABELS).map(([k, v]) => (
                         <option key={k} value={k}>
-                          {v}
+                          {tr(v)}
                         </option>
                       ))}
                     </select>
-                    {fieldStatus('mode', (v) => COCOMO_MODE_LABELS[v])}
+                    {fieldStatus('mode', (v) => tr(COCOMO_MODE_LABELS[v]))}
                     {reason(sg?.mode)}
                   </div>
                   <div className="field">
-                    <label htmlFor="ne-lang">{boxTitle(sg?.language, 'Language')}</label>
+                    <label htmlFor="ne-lang">{boxTitle(sg?.language, say('Language'))}</label>
                     <select id="ne-lang" className="input" value={draft.language} onChange={(e) => set('language', e.target.value)}>
                       {Object.entries(LOC_PER_FP).map(([k, v]) => (
                         <option key={k} value={k}>
-                          {k} ({v} LOC/FP)
-                        </option>
+                          {say('{0} ({1} LOC/FP)', tr(k), v)}</option>
                       ))}
                     </select>
                     {fieldStatus('language')}
-                    {sg?.language.value === base?.language ? reason(sg?.language) : sg && <p className="reason">From your profile.</p>}
+                    {sg?.language.value === base?.language ? reason(sg?.language) : sg && <p className="reason">{say('From your profile.')}</p>}
                   </div>
                   {DRIVER_IDS.map((id) => {
                     const d = COST_DRIVERS.find((x) => x.id === id)!;
@@ -490,39 +476,35 @@ function EstimateForm({
                     return (
                       <div className="field" key={id}>
                         <label htmlFor={`ne-${id}`}>
-                          {boxTitle(sg?.drivers[id], `${d.name} (${id})`)}
+                          {boxTitle(sg?.drivers[id], `${tr(d.name)} (${id})`)}
                         </label>
                         <select id={`ne-${id}`} className="input" value={draft.drivers[id]} onChange={(e) => set('drivers', { ...draft.drivers, [id]: e.target.value as Rating })}>
                           {Object.entries(d.multipliers).map(([r, m]) => (
                             <option key={r} value={r}>
-                              {RATING_LABELS[r as Rating]} (× {m})
+                              {`${tr(RATING_LABELS[r as Rating])} ${ltr(`(× ${m})`)}`}
                             </option>
                           ))}
                         </select>
-                        {base && status(draft.drivers[id] === base.drivers[id], RATING_LABELS[base.drivers[id]].toLowerCase(), () => set('drivers', { ...draft.drivers, [id]: base.drivers[id] }))}
-                        {sg && (fromProfile ? <p className="reason">From the team experience in your profile.</p> : reason(sg.drivers[id]))}
+                        {base && status(draft.drivers[id] === base.drivers[id], tr(RATING_LABELS[base.drivers[id]]).toLowerCase(), () => set('drivers', { ...draft.drivers, [id]: base.drivers[id] }))}
+                        {sg && (fromProfile ? <p className="reason">{say('From the team experience in your profile.')}</p> : reason(sg.drivers[id]))}
                       </div>
                     );
                   })}
                 </div>
               </Card>
               <Card>
-                <h2>What could go wrong?</h2>
-                <p className="muted small" style={{ marginTop: 4 }}>
-                  Risks widen the budget range. Probability times cost gives each one its weight.
-                </p>
+                <h2>{say('What could go wrong?')}</h2>
+                <p className="muted small" style={{ marginTop: 4 }}>{say('Risks widen the budget range. Probability times cost gives each one its weight.')}</p>
                 <RiskRows risks={draft.risks} suggested={sg?.risks} onChange={(r) => set('risks', r)} />
               </Card>
               <Card>
                 <div className="field">
-                  <label htmlFor="ne-name-final">Project name</label>
-                  <input id="ne-name-final" className="input" value={draft.name} onChange={(e) => set('name', e.target.value)} />
-                  {!draft.name.trim() && <p className="small muted">Give it a name to finish.</p>}
+                  <label htmlFor="ne-name-final">{say('Project name')}</label>
+                  <input id="ne-name-final" className="input" dir="auto" value={draft.name} onChange={(e) => set('name', e.target.value)} />
+                  {!draft.name.trim() && <p className="small muted">{say('Give it a name to finish.')}</p>}
                 </div>
                 <div className="row spread" style={{ marginTop: 18 }}>
-                  <button className="btn btn-ghost" onClick={() => setStep(SIZE)}>
-                    Back
-                  </button>
+                  <button className="btn btn-ghost" onClick={() => setStep(SIZE)}>{say('Back')}</button>
                   <button className="btn btn-primary" disabled={!draft.name.trim() || !estimate} onClick={() => onSubmit(draft)}>
                     {submitLabel}
                   </button>
@@ -532,7 +514,7 @@ function EstimateForm({
           )}
         </div>
 
-        {step !== START && <aside aria-label="Live estimate">{estimate ? <LiveEstimate estimate={estimate} deadline={draft.deadline} /> : <Waiting />}</aside>}
+        {step !== START && <aside aria-label={say('Live estimate')}>{estimate ? <LiveEstimate estimate={estimate} deadline={draft.deadline} /> : <Waiting />}</aside>}
       </div>
     </div>
   );
@@ -557,7 +539,7 @@ function Start(props: {
   const [dropping, setDropping] = useState(false);
   return (
     <>
-      <StepHeading ref={props.headingRef}>What do you have so far?</StepHeading>
+      <StepHeading ref={props.headingRef}>{say('What do you have so far?')}</StepHeading>
       {props.error && (
         <p className="notice" role="alert">
           {props.error}
@@ -565,8 +547,8 @@ function Start(props: {
       )}
       <div className="start">
         <section className="card" aria-labelledby="start-doc">
-          <h3 id="start-doc">A requirements document</h3>
-          <p className="muted">An FRS, SRS, brief or user stories. The text is read here, and you check it before anything is estimated.</p>
+          <h3 id="start-doc">{say('A requirements document')}</h3>
+          <p className="muted">{say('An FRS, SRS, brief or user stories. The text is read here, and you check it before anything is estimated.')}</p>
           <label
             className={`dropzone ${dropping ? 'over' : ''} ${busy === 'file' ? 'analysing' : ''}`}
             onDragOver={(e) => {
@@ -583,8 +565,8 @@ function Start(props: {
             }}
           >
             <Icon name="report" />
-            <strong>{busy === 'file' ? 'Reading the document…' : 'Drop it here, or choose a file'}</strong>
-            <span className="small muted">PDF, Word or text</span>
+            <strong>{busy === 'file' ? say('Reading the document…') : say('Drop it here, or choose a file')}</strong>
+            <span className="small muted">{say('PDF, Word or text')}</span>
             <input
               type="file"
               accept={DOCUMENT_TYPES}
@@ -598,34 +580,27 @@ function Start(props: {
             />
           </label>
           <div className="row">
-            <button className="btn btn-ghost btn-sm" onClick={props.onSample} disabled={Boolean(busy)}>
-              Try a sample document
-            </button>
+            <button className="btn btn-ghost btn-sm" onClick={props.onSample} disabled={Boolean(busy)}>{say('Try a sample document')}</button>
           </div>
         </section>
         <section className="card" aria-labelledby="start-idea">
-          <h3 id="start-idea">Just an idea</h3>
-          <p className="muted">{canDraft ? `Say it in a sentence or two. ${props.modelName} writes the requirements, and marks what it assumed.` : 'Write what it should do. Turning an idea into full requirements needs an AI key on the server.'}</p>
+          <h3 id="start-idea">{say('Just an idea')}</h3>
+          <p className="muted">{canDraft ? say('Say it in a sentence or two. {0} writes the requirements, and marks what it assumed.', props.modelName) : say('Write what it should do. Turning an idea into full requirements needs an AI key on the server.')}</p>
           <div className={busy === 'draft' ? 'analysing' : ''}>
-            <textarea className="input" rows={5} aria-labelledby="start-idea" value={idea} readOnly={Boolean(busy)} onChange={(e) => props.setIdea(e.target.value)} placeholder="Neighbours lend and borrow tools. They reserve one, pick it up and rate each other. We want it in 5 months." />
+            <textarea className="input" dir={textDir(idea)} rows={5} aria-labelledby="start-idea" value={idea} readOnly={Boolean(busy)} onChange={(e) => props.setIdea(e.target.value)} placeholder={say('Neighbours lend and borrow tools. They reserve one, pick it up and rate each other. We want it in 5 months.')} />
           </div>
           <div className="row">
             {canDraft && (
               <button className="btn btn-primary" onClick={props.onDraft} disabled={Boolean(busy) || idea.trim().length < 10}>
-                {busy === 'draft' ? 'Writing the requirements…' : 'Write the requirements'}
+                {busy === 'draft' ? say('Writing the requirements…') : say('Write the requirements')}
               </button>
             )}
-            <button className={`btn ${canDraft ? 'btn-ghost' : 'btn-primary'}`} onClick={props.onWriteMyself} disabled={Boolean(busy)}>
-              I will write them
-            </button>
+            <button className={`btn ${canDraft ? 'btn-ghost' : 'btn-primary'}`} onClick={props.onWriteMyself} disabled={Boolean(busy)}>{say('I will write them')}</button>
           </div>
         </section>
       </div>
-      <p className="muted">
-        Already counted the function points?{' '}
-        <button className="link" onClick={props.onCounts}>
-          Enter the counts
-        </button>
+      <p className="muted">{say('Already counted the function points?')}{' '}
+        <button className="link" onClick={props.onCounts}>{say('Enter the counts')}</button>
       </p>
     </>
   );
@@ -636,14 +611,14 @@ function Drafted({ draft, trace, modelName, onRemove }: { draft: RequirementsDra
   const assumed = draft.requirements.filter((x) => x.assumed);
   return (
     <div className="explain" style={{ margin: 0 }}>
-      <AiLabel>Written by {modelName ?? 'AI'}</AiLabel>
-      <p>{assumed.length ? `${assumed.length} of these ${draft.requirements.length} requirements were not in your text. Remove the ones you do not need.` : 'Every requirement comes from your text.'}</p>
+      <AiLabel>{say('Written by {0}', modelName ?? say('AI'))}</AiLabel>
+      <p>{assumed.length ? say('{0} of these {1} requirements were not in your text. Remove the ones you do not need.', assumed.length, draft.requirements.length) : say('Every requirement comes from your text.')}</p>
       {assumed.length > 0 && (
         <ul className="assumed">
           {assumed.map((x) => (
             <li key={x.text}>
               <span>{x.text}</span>
-              <button className="btn btn-ghost btn-icon" aria-label={`Remove: ${x.text}`} onClick={() => onRemove(x.text)}>
+              <button className="btn btn-ghost btn-icon" aria-label={say('Remove: {0}', x.text)} onClick={() => onRemove(x.text)}>
                 <Icon name="close" />
               </button>
             </li>
@@ -652,8 +627,8 @@ function Drafted({ draft, trace, modelName, onRemove }: { draft: RequirementsDra
       )}
       {draft.questions.length > 0 && (
         <>
-          <p style={{ marginTop: 8 }}>Worth asking the client:</p>
-          <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>
+          <p style={{ marginTop: 8 }}>{say('Worth asking the client:')}</p>
+          <ul style={{ margin: '4px 0 0', paddingInlineStart: 20 }}>
             {draft.questions.map((q) => (
               <li key={q}>{q}</li>
             ))}
@@ -661,8 +636,7 @@ function Drafted({ draft, trace, modelName, onRemove }: { draft: RequirementsDra
         </>
       )}
       <p className="small muted" style={{ marginTop: 8 }}>
-        {trace.model}, {num(trace.inputTokens, 0)} tokens read and {num(trace.outputTokens, 0)} written.
-      </p>
+        {say('{0}, {1} tokens read and {2} written.', trace.model, num(trace.inputTokens, 0), num(trace.outputTokens, 0))}</p>
     </div>
   );
 }
@@ -680,10 +654,8 @@ function StepHeading({ children, ref }: { children: ReactNode; ref: React.Ref<HT
 function Waiting() {
   return (
     <div className="card">
-      <h2>Live estimate</h2>
-      <p className="muted" style={{ marginTop: 6 }}>
-        The forecast appears here as soon as the project has a size.
-      </p>
+      <h2>{say('Live estimate')}</h2>
+      <p className="muted" style={{ marginTop: 6 }}>{say('The forecast appears here as soon as the project has a size.')}</p>
     </div>
   );
 }
@@ -693,21 +665,21 @@ function LiveEstimate({ estimate: e, deadline }: { estimate: ProjectEstimate; de
   return (
     <div className="card">
       <div className="row spread">
-        <h2>Live estimate</h2>
-        <StatusBadge tone={feasibilityTone(e.feasibility)}>{e.feasibility}</StatusBadge>
+        <h2>{say('Live estimate')}</h2>
+        <StatusBadge tone={feasibilityTone(e.feasibility)}>{tr(e.feasibility)}</StatusBadge>
       </div>
       <div className="kpi" style={{ margin: '12px 0 4px' }}>
-        <div className="label">Most likely cost</div>
+        <div className="label">{say('Most likely cost')}</div>
         <div className="value num">{money(p50)}</div>
       </div>
       <ForecastFan simulation={e.simulation} duration={e.duration} deadline={deadline} height={200} />
       <div className="facts" style={{ marginTop: 8 }}>
-        <Fact k="80% sure under" v={money(p80)} />
-        <Fact k="Effort" v={`${num(effort)} person-months`} />
-        <Fact k="Duration" v={`${num(duration)} months`} />
-        <Fact k="Team" v={people(team)} />
-        <Fact k="Function points" v={num(e.fp.value.fp, 0)} />
-        <Fact k="Methods agree" v={pct(e.final.value.agreement)} />
+        <Fact k={say('80% sure under')} v={money(p80)} />
+        <Fact k={say('Effort')} v={say('{0} person-months', num(effort))} />
+        <Fact k={say('Duration')} v={say('{0} months', num(duration))} />
+        <Fact k={say('Team')} v={people(team)} />
+        <Fact k={say('Function points')} v={num(e.fp.value.fp, 0)} />
+        <Fact k={say('Methods agree')} v={pct(e.final.value.agreement)} />
       </div>
     </div>
   );
@@ -726,11 +698,11 @@ function Stepper({ id, name, value, onChange }: { id: string; name: string; valu
   const clean = (v: number) => onChange(Math.min(5000, Math.max(0, Math.round(v) || 0)));
   return (
     <div className="stepper">
-      <button type="button" aria-label={`Fewer: ${name}`} onClick={() => clean(value - 1)}>
+      <button type="button" aria-label={say('Fewer: {0}', name)} onClick={() => clean(value - 1)}>
         −
       </button>
       <input id={id} className="num" type="number" min={0} value={value} onChange={(e) => clean(Number(e.target.value))} />
-      <button type="button" aria-label={`More: ${name}`} onClick={() => clean(value + 1)}>
+      <button type="button" aria-label={say('More: {0}', name)} onClick={() => clean(value + 1)}>
         +
       </button>
     </div>

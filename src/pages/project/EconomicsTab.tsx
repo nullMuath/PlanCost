@@ -6,6 +6,7 @@ import { toast, useChangedView } from '../../components/uiState';
 import { NpvWidget } from '../../components/widgets';
 import { DecisionTreeChart } from '../../components/charts/DecisionTreeChart';
 import { money } from '../../components/format';
+import { mark, say, tr } from '../../i18n';
 
 interface Props {
   project: StoredProject;
@@ -18,24 +19,24 @@ const round = (v: number) => Math.round(v / 1000) * 1000;
 export function decisionOptions(p50: number, p80: number): DecisionOption[] {
   return [
     {
-      name: 'Build',
+      name: mark('Build'),
       outcomes: [
-        { label: 'Goes as estimated', probability: 0.3, cost: round(p50) },
-        { label: 'Harder than expected', probability: 0.7, cost: round(p80) },
+        { label: say('Goes as estimated'), probability: 0.3, cost: round(p50) },
+        { label: say('Harder than expected'), probability: 0.7, cost: round(p80) },
       ],
     },
     {
-      name: 'Buy',
+      name: mark('Buy'),
       outcomes: [
-        { label: 'Fits with small changes', probability: 0.6, cost: round(p50 * 0.7) },
-        { label: 'Needs heavy customisation', probability: 0.4, cost: round(p50 * 1.15) },
+        { label: say('Fits with small changes'), probability: 0.6, cost: round(p50 * 0.7) },
+        { label: say('Needs heavy customisation'), probability: 0.4, cost: round(p50 * 1.15) },
       ],
     },
     {
-      name: 'Reuse',
+      name: mark('Reuse'),
       outcomes: [
-        { label: 'Components fit', probability: 0.5, cost: round(p50 * 0.6) },
-        { label: 'Major rework', probability: 0.5, cost: round(p50 * 1.25) },
+        { label: say('Components fit'), probability: 0.5, cost: round(p50 * 0.6) },
+        { label: say('Major rework'), probability: 0.5, cost: round(p50 * 1.25) },
       ],
     },
   ];
@@ -49,28 +50,28 @@ export function EconomicsTab({ project, estimate }: Props) {
   const d = decide(options);
   const tco = totalCostOfOwnership(
     [
-      { name: 'Build', upfront: round(p50), annual: project.economics.annualOperating },
-      { name: 'Buy (licence)', upfront: round(p50 * 0.35), annual: round(p50 * 0.18) },
+      { name: mark('Build'), upfront: round(p50), annual: project.economics.annualOperating },
+      { name: mark('Buy (licence)'), upfront: round(p50 * 0.35), annual: round(p50 * 0.18) },
     ],
     project.economics.years,
   );
   return (
     <>
       <Segmented
-        label="Economics view"
+        label={say('Economics view')}
         value={view}
         onChange={setView}
         options={[
-          { id: 'return', label: 'Is it worth it?' },
-          { id: 'options', label: 'Build, buy or reuse' },
-          { id: 'ownership', label: 'Cost over time' },
+          { id: 'return', label: say('Is it worth it?') },
+          { id: 'options', label: say('Build, buy or reuse') },
+          { id: 'ownership', label: say('Cost over time') },
         ]}
       />
       {view === 'return' && (
       <div data-field="economics">
       <NpvWidget
         key={project.updatedAt}
-        onSave={(economics) => toast('Economics saved', updateProject(project.id, { economics }))}
+        onSave={(economics) => toast(say('Economics saved'), updateProject(project.id, { economics }))}
         initialCost={p50}
         annualBenefit={project.economics.annualBenefit}
         annualOperating={project.economics.annualOperating}
@@ -81,8 +82,8 @@ export function EconomicsTab({ project, estimate }: Props) {
       )}
       {view === 'options' && (
       <ChartCard
-        title="Build, buy or reuse?"
-        subtitle="Expected cost = Σ probability × cost for each option (illustrative figures scaled from the estimate)."
+        title={say('Build, buy or reuse?')}
+        subtitle={say('Expected cost = Σ probability × cost for each option (illustrative figures scaled from the estimate).')}
         steps={options.flatMap((o) => expectedCost(o).steps)}
         explain={{ topic: 'decision', context: { best: d.best } }}
       >
@@ -90,15 +91,14 @@ export function EconomicsTab({ project, estimate }: Props) {
       </ChartCard>
       )}
       {view === 'ownership' && (
-      <ChartCard title="Total cost of ownership" subtitle={`Cumulative cost over ${project.economics.years} years.`}>
+      <ChartCard title={say('Total cost of ownership')} subtitle={say('Cumulative cost over {0} years.', project.economics.years)}>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Option</th>
+                <th>{say('Option')}</th>
                 {tco.results[0].cumulative.map((_, y) => (
-                  <th key={y} className="num">
-                    Year {y}
+                  <th key={y} className="num">{say('Year {0}', y)}
                   </th>
                 ))}
               </tr>
@@ -107,8 +107,8 @@ export function EconomicsTab({ project, estimate }: Props) {
               {tco.results.map((r) => (
                 <tr key={r.name}>
                   <td>
-                    {r.name}
-                    {r.name === tco.cheapest && <span className="muted small"> (cheapest)</span>}
+                    {tr(r.name)}
+                    {r.name === tco.cheapest && <span className="muted small">{' '}{say('(cheapest)')}</span>}
                   </td>
                   {r.cumulative.map((v, y) => (
                     <td key={y} className="num">

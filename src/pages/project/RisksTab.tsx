@@ -9,6 +9,7 @@ import { RiskRows } from '../../components/RiskRows';
 import { Icon } from '../../components/icons';
 import { money, pct } from '../../components/format';
 import { toast } from '../../components/uiState';
+import { say, textDir, tr } from '../../i18n';
 
 export function RisksTab({ project, estimate }: { project: StoredProject; estimate: ProjectEstimate }) {
   const [draft, setDraft] = useState<Risk[] | null>(null);
@@ -21,7 +22,7 @@ export function RisksTab({ project, estimate }: { project: StoredProject; estima
 
   const add = (idea: Suggestion<RiskIdea>) => {
     const risks = [...project.risks, { id: `r${Date.now().toString(36)}`, ...idea.value }];
-    toast('Risk added', updateProject(project.id, { risks }));
+    toast(say('Risk added'), updateProject(project.id, { risks }));
     setIdeas((x) => x && { ...x, value: x.value.filter((i) => i !== idea) });
   };
 
@@ -37,15 +38,14 @@ export function RisksTab({ project, estimate }: { project: StoredProject; estima
   return (
     <>
       <ChartCard
-        title="Risk register"
-        subtitle={`Total exposure ${money(total)}. That is a reasonable reserve to keep aside.`}
-        steps={rows.map((r) => ({ ...riskExposure(r.probability, r.cost).steps[0], label: r.name || 'Unnamed risk' }))}
+        title={say('Risk register')}
+        subtitle={say('Total exposure {0}. That is a reasonable reserve to keep aside.', money(total))}
+        steps={rows.map((r) => ({ ...riskExposure(r.probability, r.cost).steps[0], label: r.name || say('Unnamed risk') }))}
         explain={rows.length ? { topic: 'risks', context: { total } } : undefined}
         extra={
           !draft && (
             <button className="btn btn-sm" onClick={() => setDraft(project.risks.map((r) => ({ ...r })))}>
-              <Icon name="edit" /> Edit risks
-            </button>
+              <Icon name="edit" />{' '}{say('Edit risks')}</button>
           )
         }
       >
@@ -53,31 +53,27 @@ export function RisksTab({ project, estimate }: { project: StoredProject; estima
           <>
             <RiskRows risks={draft} onChange={setDraft} />
             <div className="row" style={{ marginTop: 18, justifyContent: 'flex-end' }}>
-              <button className="btn btn-ghost" onClick={() => setDraft(null)}>
-                Cancel
-              </button>
+              <button className="btn btn-ghost" onClick={() => setDraft(null)}>{say('Cancel')}</button>
               <button
                 className="btn btn-primary"
                 onClick={() => {
-                  toast('Risks saved', updateProject(project.id, { risks: draft.filter((r) => r.name.trim()) }));
+                  toast(say('Risks saved'), updateProject(project.id, { risks: draft.filter((r) => r.name.trim()) }));
                   setDraft(null);
                 }}
-              >
-                Save risks
-              </button>
+              >{say('Save risks')}</button>
             </div>
           </>
         ) : rows.length === 0 ? (
-          <p className="muted">No risks yet. Suggest some below, or add your own with “Edit risks”.</p>
+          <p className="muted">{say('No risks yet. Suggest some below, or add your own with “Edit risks”.')}</p>
         ) : (
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Risk</th>
-                  <th className="num">Probability</th>
-                  <th className="num">Cost if it happens</th>
-                  <th className="num">Exposure</th>
+                  <th>{say('Risk')}</th>
+                  <th className="num">{say('Probability')}</th>
+                  <th className="num">{say('Cost if it happens')}</th>
+                  <th className="num">{say('Exposure')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -101,18 +97,18 @@ export function RisksTab({ project, estimate }: { project: StoredProject; estima
         <section className="explain" style={{ margin: 0, padding: 20 }} aria-live="polite">
           <div className="row spread">
             <div>
-              <AiLabel>Risk ideas</AiLabel>
-              <p>{ideas ? (ideas.value.length ? 'Add the ones that apply. You can change the numbers afterwards.' : 'No further ideas for this project.') : 'Look for risks this project may have missed, based on its description.'}</p>
+              <AiLabel>{say('Risk ideas')}</AiLabel>
+              <p>{ideas ? (ideas.value.length ? say('Add the ones that apply. You can change the numbers afterwards.') : say('No further ideas for this project.')) : say('Look for risks this project may have missed, based on its description.')}</p>
             </div>
             {!ideas && (
               <button className="btn" onClick={() => void suggest()} disabled={busy}>
-                {busy ? 'Looking…' : 'Suggest risks'}
+                {busy ? say('Looking…') : say('Suggest risks')}
               </button>
             )}
           </div>
           {ideas?.note && (
             <p className="notice" style={{ marginTop: 12 }}>
-              {ideas.note}
+              {tr(ideas.note)}
             </p>
           )}
           {ideas && ideas.value.length > 0 && (
@@ -122,15 +118,13 @@ export function RisksTab({ project, estimate }: { project: StoredProject; estima
                   <div>
                     <strong>{i.value.name}</strong>
                     <p className="reason">
-                      {i.reason} {i.evidence && <q>{i.evidence}</q>}
+                      <span dir={textDir(tr(i.reason))}>{tr(i.reason)}</span> {i.evidence && <q dir={textDir(i.evidence)}>{i.evidence}</q>}
                     </p>
                     <p className="small num">
-                      {pct(i.value.probability)} likely, {money(i.value.cost)} if it happens
-                    </p>
+                      {say('{0} likely, {1} if it happens', pct(i.value.probability), money(i.value.cost))}</p>
                   </div>
-                  <button className="btn btn-sm" onClick={() => add(i)} aria-label={`Add ${i.value.name}`}>
-                    <Icon name="plus" /> Add
-                  </button>
+                  <button className="btn btn-sm" onClick={() => add(i)} aria-label={say('Add {0}', i.value.name)}>
+                    <Icon name="plus" />{' '}{say('Add')}</button>
                 </div>
               ))}
             </div>

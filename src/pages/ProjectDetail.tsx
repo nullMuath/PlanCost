@@ -18,6 +18,7 @@ import { PlanTab } from './project/PlanTab';
 import { ReliabilityTab } from './project/ReliabilityTab';
 import { EconomicsTab } from './project/EconomicsTab';
 import { RisksTab } from './project/RisksTab';
+import { say, tr } from '../i18n';
 
 const STATUSES: ProjectStatus[] = ['Draft', 'In review', 'Final'];
 
@@ -50,12 +51,10 @@ export function ProjectDetail({ id, tab: requested }: { id: string; tab?: string
     return (
       <div className="page">
         <div className="card empty">
-          <h2>Project not found</h2>
-          <p>It may have been deleted, or the link belongs to another browser.</p>
+          <h2>{say('Project not found')}</h2>
+          <p>{say('It may have been deleted, or the link belongs to another browser.')}</p>
           <div className="row">
-            <a className="btn" href="#/projects">
-              Back to projects
-            </a>
+            <a className="btn" href="#/projects">{say('Back to projects')}</a>
           </div>
         </div>
       </div>
@@ -73,59 +72,48 @@ export function ProjectDetail({ id, tab: requested }: { id: string; tab?: string
           <div style={{ flex: '1 1 380px' }}>
             <h1 style={titleTransition(id)} data-field="name">{project.name}</h1>
             <p className="muted" data-field="setup">
-              {project.description} {COCOMO_MODE_LABELS[project.mode]} project in {project.language}.
-            </p>
+              {`${project.description} ${say('{0} project in {1}.', tr(COCOMO_MODE_LABELS[project.mode]), tr(project.language))}`}</p>
           </div>
           <div className="row" style={{ gap: 8 }}>
             <select
               className="input"
-              aria-label="Status"
+              aria-label={say('Status')}
               data-field="status"
               style={{ width: 'auto' }}
               value={project.status}
-              onChange={(e) => toast(`Status set to ${e.target.value}`, updateProject(id, { status: e.target.value as ProjectStatus }))}
+              onChange={(e) => toast(say('Status set to {0}', tr(e.target.value)), updateProject(id, { status: e.target.value as ProjectStatus }))}
             >
               {STATUSES.map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>{tr(s)}</option>
               ))}
             </select>
             <a className="btn" href={`#/project/${encodeURIComponent(id)}/edit`}>
-              <Icon name="edit" /> Edit
-            </a>
+              <Icon name="edit" />{' '}{say('Edit')}</a>
             <button className="btn btn-ai" onClick={() => openAssistant(id)}>
-              <Icon name="assistant" /> Ask
-            </button>
-            <Menu label="More actions" trigger={<Icon name="more" />}>
-              <MenuItem icon="report" onClick={() => go('report')}>
-                Create a report
-              </MenuItem>
+              <Icon name="assistant" />{' '}{say('Ask')}</button>
+            <Menu label={say('More actions')} trigger={<Icon name="more" />}>
+              <MenuItem icon="report" onClick={() => go('report')}>{say('Create a report')}</MenuItem>
               <MenuItem icon="link" onClick={() => setDialogOpen(true)}>
-                {connected ? 'Tracking settings' : 'Connect GitHub'}
+                {connected ? say('Tracking settings') : say('Connect GitHub')}
               </MenuItem>
               <MenuItem
                 icon="copy"
                 onClick={() => {
                   const copy = duplicateProject(id, active.id);
                   if (copy) navigate(`/project/${encodeURIComponent(copy)}`);
-                  toast(`Copied ${project.name}`);
+                  toast(say('Copied {0}', project.name));
                 }}
-              >
-                Duplicate
-              </MenuItem>
-              <MenuItem icon="download" onClick={() => downloadProject(project)}>
-                Download
-              </MenuItem>
+              >{say('Duplicate')}</MenuItem>
+              <MenuItem icon="download" onClick={() => downloadProject(project)}>{say('Download')}</MenuItem>
               <hr />
               <MenuItem
                 icon="trash"
                 danger
                 onClick={() => {
-                  toast(`Deleted ${project.name}`, removeProject(id));
+                  toast(say('Deleted {0}', project.name), removeProject(id));
                   navigate('/projects');
                 }}
-              >
-                Delete
-              </MenuItem>
+              >{say('Delete')}</MenuItem>
             </Menu>
           </div>
         </div>

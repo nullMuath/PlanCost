@@ -15,14 +15,15 @@ import { money, num, people } from '../components/format';
 import { TrackingChip } from '../components/github';
 import { toast } from '../components/uiState';
 import { verdict } from '../components/verdict';
+import { getLang, mark, say, sayx, textDir, tr } from '../i18n';
 
 const FILTERS: { id: 'All' | ProjectStatus; label: string }[] = [
-  { id: 'All', label: 'All' },
-  { id: 'Draft', label: 'Draft' },
-  { id: 'In review', label: 'In review' },
-  { id: 'Final', label: 'Final' },
+  { id: 'All', label: mark('All') },
+  { id: 'Draft', label: mark('Draft') },
+  { id: 'In review', label: mark('In review') },
+  { id: 'Final', label: mark('Final') },
 ];
-const SORTS = { recent: 'Recent first', attention: 'Needs attention first', cost: 'Highest cost first', name: 'Name' } as const;
+const SORTS = { recent: mark('Recent first'), attention: mark('Needs attention first'), cost: mark('Highest cost first'), name: mark('Name') } as const;
 const TONE_ORDER = ['bad', 'warn', 'neutral', 'good'];
 
 export function Projects() {
@@ -45,7 +46,7 @@ export function Projects() {
       }),
     // trackingVersion: repository data lives outside the projects list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [projects, trackingVersion],
+    [projects, trackingVersion, getLang()],
   );
   const shown = computed.filter(({ p }) => (filter === 'All' || p.status === filter) && (!mine || p.ownerId === active.id) && `${p.name} ${p.description}`.toLowerCase().includes(query.trim().toLowerCase()));
   if (sort === 'attention') shown.sort((a, b) => TONE_ORDER.indexOf(a.v.tone) - TONE_ORDER.indexOf(b.v.tone));
@@ -59,10 +60,10 @@ export function Projects() {
     try {
       const p = parseProjectFile(await f.text());
       addProject({ ...p, ownerId: active.id });
-      toast(`Imported ${p.name}`);
+      toast(say('Imported {0}', p.name));
       navigate(`/project/${encodeURIComponent(p.id)}`);
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'This file could not be read.');
+      toast(e instanceof Error ? tr(e.message) : say('This file could not be read.'));
     }
   }
 
@@ -71,17 +72,19 @@ export function Projects() {
       <Hero />
       <div className="page-head" style={{ marginTop: 14 }}>
         <div>
-          <h2 style={{ fontSize: '1.5rem', fontStretch: '112%' }}>Projects</h2>
+          <h2 style={{ fontSize: '1.5rem', fontStretch: '112%' }}>{say('Projects')}</h2>
           <p className="muted">
             {computed.length === 0
-              ? 'Nothing here yet.'
-              : `${computed.length} ${computed.length === 1 ? 'project' : 'projects'} worth ${money(totalP50, true)} at the most likely cost. ${troubled === 0 ? 'None need attention.' : `${troubled} ${troubled === 1 ? 'needs' : 'need'} attention.`}`}
+              ? say('Nothing here yet.')
+              : [
+                  computed.length === 1 ? say('1 project worth {0} at the most likely cost.', money(totalP50, true)) : say('{0} projects worth {1} at the most likely cost.', computed.length, money(totalP50, true)),
+                  troubled === 0 ? say('None need attention.') : troubled === 1 ? say('1 needs attention.') : say('{0} need attention.', troubled),
+                ].join(' ')}
           </p>
         </div>
         <div className="row">
           <button className="btn" onClick={() => file.current?.click()}>
-            <Icon name="upload" /> Import
-          </button>
+            <Icon name="upload" />{' '}{say('Import')}</button>
           <input
             ref={file}
             type="file"
@@ -94,24 +97,22 @@ export function Projects() {
             }}
           />
           <a className="btn btn-primary" href="#/new">
-            <Icon name="plus" /> New estimate
-          </a>
+            <Icon name="plus" />{' '}{say('New estimate')}</a>
         </div>
       </div>
 
       {computed.length > 0 && (
         <div className="row">
-          <Segmented label="Filter by status" options={FILTERS} value={filter} onChange={setFilter} />
+          <Segmented label={say('Filter by status')} options={FILTERS} value={filter} onChange={setFilter} />
           {active.id !== 'guest' && (
             <label className="row small" style={{ gap: 8 }}>
-              <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> Only mine
-            </label>
+              <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />{' '}{say('Only mine')}</label>
           )}
-          <input className="input" type="search" aria-label="Search projects" placeholder="Search projects" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: 200, marginLeft: 'auto' }} />
-          <select className="input" aria-label="Sort projects" value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)} style={{ width: 'auto' }}>
+          <input className="input" type="search" aria-label={say('Search projects')} placeholder={say('Search projects')} value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: 200, marginInlineStart: 'auto' }} />
+          <select className="input" aria-label={say('Sort projects')} value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)} style={{ width: 'auto' }}>
             {Object.entries(SORTS).map(([k, v]) => (
               <option key={k} value={k}>
-                {v}
+                {tr(v)}
               </option>
             ))}
           </select>
@@ -126,8 +127,8 @@ export function Projects() {
         </div>
       ) : (
         <div className="card empty">
-          <h2>{computed.length ? 'No projects match' : 'Start with your first estimate'}</h2>
-          <p>{computed.length ? 'Change the filter or the search words.' : 'Describe what you are building, or bring back the sample projects to look around.'}</p>
+          <h2>{computed.length ? say('No projects match') : say('Start with your first estimate')}</h2>
+          <p>{computed.length ? say('Change the filter or the search words.') : say('Describe what you are building, or bring back the sample projects to look around.')}</p>
           <div className="row">
             {computed.length ? (
               <button
@@ -137,18 +138,12 @@ export function Projects() {
                   setMine(false);
                   setQuery('');
                 }}
-              >
-                Show all projects
-              </button>
+              >{say('Show all projects')}</button>
             ) : (
-              <a className="btn btn-primary" href="#/new">
-                New estimate
-              </a>
+              <a className="btn btn-primary" href="#/new">{say('New estimate')}</a>
             )}
             {computed.length === 0 && hiddenSampleCount() > 0 && (
-              <button className="btn" onClick={restoreSamples}>
-                Restore sample projects
-              </button>
+              <button className="btn" onClick={restoreSamples}>{say('Restore sample projects')}</button>
             )}
           </div>
         </div>
@@ -157,16 +152,17 @@ export function Projects() {
   );
 }
 
-const EXAMPLE = `Members register and book fitness classes online.
+const EXAMPLE = mark(`Members register and book fitness classes online.
 They pay by card and can cancel a booking.
 Trainers view their schedule on a phone.
 The system emails reminders and a monthly attendance report.
-We need it in 5 months.`;
+We need it in 5 months.`);
 
 /** Describe a system and watch the range of outcomes open up as you type. */
 function Hero() {
   const { active } = useProfiles();
-  const [text, setText] = useState(EXAMPLE);
+  const [typed, setText] = useState<string | null>(null);
+  const text = typed ?? tr(EXAMPLE);
   const deferred = useDeferredValue(text);
   const project = useMemo(() => {
     if (deferred.trim().length < 10) return null;
@@ -176,11 +172,11 @@ function Hero() {
 
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">Know what it will take before you start</h1>
+      <h1 id="hero-title">{say('Know what it will take before you start')}</h1>
       <div className="hero-form">
         <div className="field" style={{ flex: 1 }}>
-          <label htmlFor="quick">What are you building?</label>
-          <textarea id="quick" className="input" value={text} onChange={(e) => setText(e.target.value)} onFocus={(e) => text === EXAMPLE && e.target.select()} placeholder="One requirement per line works best." />
+          <label htmlFor="quick">{say('What are you building?')}</label>
+          <textarea id="quick" className="input" dir={textDir(text)} value={text} onChange={(e) => setText(e.target.value)} onFocus={(e) => typed === null && e.target.select()} placeholder={say('One requirement per line works best.')} />
         </div>
         <div className="row">
           <button
@@ -190,24 +186,19 @@ function Hero() {
               saveDraft({ ...emptyDraft(active), requirements: text });
               navigate('/new');
             }}
-          >
-            Build this estimate
-          </button>
-          <a className="small" href="#/new">
-            Upload a document instead
-          </a>
+          >{say('Build this estimate')}</button>
+          <a className="small" href="#/new">{say('Upload a document instead')}</a>
         </div>
       </div>
       <div className="hero-result">
         {project ? (
           <>
-            <p className="hero-line">
-              About <strong className="num">{num(project.e.duration)} months</strong> with <strong className="num">{people(project.e.team)}</strong>, most likely <strong className="num">{money(project.e.simulation.p50, true)}</strong>
+            <p className="hero-line">{sayx('About {0} with {1}, most likely {2}', <strong className="num">{say('{0} months', num(project.e.duration))}</strong>, <strong className="num">{people(project.e.team)}</strong>, <strong className="num">{money(project.e.simulation.p50, true)}</strong>)}
             </p>
             <ForecastFan simulation={project.e.simulation} duration={project.e.duration} deadline={project.p.deadline} height={230} />
           </>
         ) : (
-          <p className="muted">Write at least a sentence to see a forecast.</p>
+          <p className="muted">{say('Write at least a sentence to see a forecast.')}</p>
         )}
       </div>
     </section>
@@ -222,28 +213,20 @@ function ProjectCard({ p, e, v, ownerId }: { p: StoredProject; e: ProjectEstimat
           <h3 style={titleTransition(p.id)}>
             <a href={projectPath(p.id)}>{p.name}</a>
           </h3>
-          <p className="muted small">{p.status}</p>
+          <p className="muted small">{tr(p.status)}</p>
         </div>
-        <Menu label={`Actions for ${p.name}`} trigger={<Icon name="more" />}>
-          <MenuItem icon="edit" onClick={() => navigate(`/project/${encodeURIComponent(p.id)}/edit`)}>
-            Edit estimate
-          </MenuItem>
-          <MenuItem icon="copy" onClick={() => duplicateProject(p.id, ownerId) && toast(`Copied ${p.name}`)}>
-            Duplicate
-          </MenuItem>
-          <MenuItem icon="download" onClick={() => downloadProject(p)}>
-            Download
-          </MenuItem>
+        <Menu label={say('Actions for {0}', p.name)} trigger={<Icon name="more" />}>
+          <MenuItem icon="edit" onClick={() => navigate(`/project/${encodeURIComponent(p.id)}/edit`)}>{say('Edit estimate')}</MenuItem>
+          <MenuItem icon="copy" onClick={() => duplicateProject(p.id, ownerId) && toast(say('Copied {0}', p.name))}>{say('Duplicate')}</MenuItem>
+          <MenuItem icon="download" onClick={() => downloadProject(p)}>{say('Download')}</MenuItem>
           <hr />
-          <MenuItem icon="trash" danger onClick={() => toast(`Deleted ${p.name}`, removeProject(p.id))}>
-            Delete
-          </MenuItem>
+          <MenuItem icon="trash" danger onClick={() => toast(say('Deleted {0}', p.name), removeProject(p.id))}>{say('Delete')}</MenuItem>
         </Menu>
       </div>
       <div className="row spread" style={{ alignItems: 'flex-end' }}>
         <div>
           <div className="price num">{money(e.simulation.p50, true)}</div>
-          <div className="muted small num">80% sure under {money(e.simulation.p80, true)}</div>
+          <div className="muted small num">{say('80% sure under {0}', money(e.simulation.p80, true))}</div>
         </div>
         <StatusBadge tone={v.tone}>{v.badge}</StatusBadge>
       </div>

@@ -8,6 +8,7 @@ import { Gantt } from '../../components/charts/Gantt';
 import { Gauge } from '../../components/charts/Gauge';
 import { NetworkGraph } from '../../components/charts/NetworkGraph';
 import { num, pct } from '../../components/format';
+import { arrow, say, sayx, tr } from '../../i18n';
 
 interface Props {
   project: StoredProject;
@@ -22,13 +23,13 @@ export function PlanTab({ project, estimate }: Props) {
   return (
     <>
       <Segmented
-        label="Plan view"
+        label={say('Plan view')}
         value={view}
         onChange={setView}
         options={[
-          { id: 'deadline', label: 'Deadline' },
-          { id: 'schedule', label: 'Schedule' },
-          { id: 'team', label: 'Team size' },
+          { id: 'deadline', label: say('Deadline') },
+          { id: 'schedule', label: say('Schedule') },
+          { id: 'team', label: say('Team size') },
         ]}
       />
       {view === 'deadline' && <DeadlineView key={project.deadline} project={project} estimate={estimate} />}
@@ -55,43 +56,39 @@ function DeadlineView({ project, estimate }: Props) {
       <section className="card" data-field="deadline">
         <div className="row" style={{ gap: 24, alignItems: 'flex-end' }}>
           <div style={{ flex: '1 1 300px' }}>
-            <Slider label="Deadline to test" value={deadline} min={1} max={Math.ceil(Math.max(to * 1.2, project.deadline))} step={0.5} onChange={setDeadline} display={(v) => `${v} months`} />
+            <Slider label={say('Deadline to test')} value={deadline} min={1} max={Math.ceil(Math.max(to * 1.2, project.deadline))} step={0.5} onChange={setDeadline} display={(v) => say('{0} months', v)} />
           </div>
-          <button className="btn btn-primary" disabled={deadline === project.deadline} onClick={() => toast('Deadline saved', updateProject(project.id, { deadline }))}>
-            Save as the deadline
-          </button>
+          <button className="btn btn-primary" disabled={deadline === project.deadline} onClick={() => toast(say('Deadline saved'), updateProject(project.id, { deadline }))}>{say('Save as the deadline')}</button>
         </div>
         <p className="muted" style={{ marginTop: 8 }}>
           {r.value.feasibility === 'On track'
-            ? `No compression needed: the work takes about ${num(nominal)} months.`
+            ? say('No compression needed: the work takes about {0} months.', num(nominal))
             : r.value.feasibility === 'Compressed'
-              ? `Possible with ${num(r.value.extraEffortPercent, 0)}% more effort (${num(r.value.effort, 0)} person-months instead of ${num(E, 0)}).`
-              : `Below ${pct(IMPOSSIBLE_RATIO)} of the ${num(nominal)} months the work needs. No amount of people makes this realistic.`}
+              ? say('Possible with {0}% more effort ({1} person-months instead of {2}).', num(r.value.extraEffortPercent, 0), num(r.value.effort, 0), num(E, 0))
+              : say('Below {0} of the {1} months the work needs. No amount of people makes this realistic.', pct(IMPOSSIBLE_RATIO), num(nominal))}
         </p>
       </section>
       <div className="grid grid-2">
         <ChartCard
-          title="What a shorter schedule costs"
-          subtitle={`The normal schedule is ${num(nominal)} months. Shorter costs more effort.`}
+          title={say('What a shorter schedule costs')}
+          subtitle={say('The normal schedule is {0} months. Shorter costs more effort.', num(nominal))}
           steps={r.steps}
           explain={{ topic: 'compression', context: { nominal, deadline, feasibility: r.value.feasibility } }}
-          extra={<StatusBadge tone={feasibilityTone(r.value.feasibility)}>{r.value.feasibility}</StatusBadge>}
+          extra={<StatusBadge tone={feasibilityTone(r.value.feasibility)}>{tr(r.value.feasibility)}</StatusBadge>}
         >
           <LineCurve
             points={curve.map((c) => ({ x: c.t, y: c.effort }))}
-            marker={{ x: Math.min(Math.max(deadline, from), to), y: r.value.effort, label: r.value.feasibility === 'Impossible' ? `${num(deadline)} mo, not realistic` : `${num(deadline)} mo, ${num(r.value.effort, 0)} PM` }}
-            zones={[{ from, to: Math.max(from, nominal * IMPOSSIBLE_RATIO), label: 'Impossible zone', color: 'color-mix(in srgb, var(--bad) 12%, transparent)' }]}
-            xLabel="Schedule (months)"
-            yLabel="Effort (PM)"
+            marker={{ x: Math.min(Math.max(deadline, from), to), y: r.value.effort, label: r.value.feasibility === 'Impossible' ? say('{0} mo, not realistic', num(deadline)) : say('{0} mo, {1} PM', num(deadline), num(r.value.effort, 0)) }}
+            zones={[{ from, to: Math.max(from, nominal * IMPOSSIBLE_RATIO), label: say('Impossible zone'), color: 'color-mix(in srgb, var(--bad) 12%, transparent)' }]}
+            xLabel={say('Schedule (months)')}
+            yLabel={say('Effort (PM)')}
             yMax={E * 3.2}
-            ariaLabel={`Effort versus schedule. At ${num(deadline)} months: ${r.value.feasibility}${r.value.feasibility === 'Impossible' ? '' : `, ${num(r.value.effort, 0)} person-months`}`}
+            ariaLabel={r.value.feasibility === 'Impossible' ? say('Effort versus schedule. At {0} months: {1}', num(deadline), tr(r.value.feasibility)) : say('Effort versus schedule. At {0} months: {1}, {2} person-months', num(deadline), tr(r.value.feasibility), num(r.value.effort, 0))}
           />
         </ChartCard>
-        <ChartCard title="Chance of meeting it (PERT)" subtitle="Each critical task: O = 0.8 × plan, M = plan, P = 1.6 × plan." steps={chance.steps}>
-          <Gauge value={p.probability} label={`Finish by month ${deadline}`} />
-          <p className="small muted num" style={{ textAlign: 'center' }}>
-            Expected {num(p.expected)} months, σ {num(p.sigma, 2)}.
-          </p>
+        <ChartCard title={say('Chance of meeting it (PERT)')} subtitle={say('Each critical task: O = 0.8 × plan, M = plan, P = 1.6 × plan.')} steps={chance.steps}>
+          <Gauge value={p.probability} label={say('Finish by month {0}', deadline)} />
+          <p className="small muted num" style={{ textAlign: 'center' }}>{say('Expected {0} months, σ {1}.', num(p.expected), num(p.sigma, 2))}</p>
         </ChartCard>
       </div>
     </>
@@ -100,39 +97,39 @@ function DeadlineView({ project, estimate }: Props) {
 
 function ScheduleView({ project, estimate }: Props) {
   const p = estimate.deadlineProbability.value;
-  const critical = estimate.cpm.tasks.filter((t) => t.critical).map((t) => t.name);
+  const critical = estimate.cpm.tasks.filter((t) => t.critical).map((t) => tr(t.name));
   return (
     <ChartCard
-      title="Schedule (Gantt) with critical path"
-      subtitle={`Months from start. Critical path: ${critical.join(' → ')}.`}
+      title={say('Schedule (Gantt) with critical path')}
+      subtitle={say('Months from start. Critical path: {0}.', critical.join(` ${arrow()} `))}
       explain={{ topic: 'gantt', context: { duration: estimate.cpm.duration, probability: p.probability * 100 } }}
     >
       <Gantt tasks={estimate.cpm.tasks} deadline={project.deadline} />
       <div className="legend">
-        <span><i style={{ background: 'var(--chart-1)' }} /> Critical (no slack)</span>
-        <span><i style={{ background: 'var(--chart-grey)' }} /> Has slack</span>
-        <span><i style={{ background: 'var(--track)' }} /> Slack available</span>
-        <span><i style={{ background: 'var(--bad)' }} /> Deadline</span>
+        <span>{sayx('{0} Critical (no slack)', <i style={{ background: 'var(--chart-1)' }} />)}</span>
+        <span>{sayx('{0} Has slack', <i style={{ background: 'var(--chart-grey)' }} />)}</span>
+        <span>{sayx('{0} Slack available', <i style={{ background: 'var(--track)' }} />)}</span>
+        <span>{sayx('{0} Deadline', <i style={{ background: 'var(--bad)' }} />)}</span>
       </div>
       <div className="table-wrap" style={{ marginTop: 12 }}>
         <table>
           <thead>
             <tr>
-              <th>Task</th>
-              <th className="num">Duration</th>
-              <th className="num">ES</th>
-              <th className="num">EF</th>
-              <th className="num">LS</th>
-              <th className="num">LF</th>
-              <th className="num">Slack</th>
+              <th>{say('Task')}</th>
+              <th className="num">{say('Duration')}</th>
+              <th className="num">{say('ES')}</th>
+              <th className="num">{say('EF')}</th>
+              <th className="num">{say('LS')}</th>
+              <th className="num">{say('LF')}</th>
+              <th className="num">{say('Slack')}</th>
             </tr>
           </thead>
           <tbody>
             {estimate.cpm.tasks.map((t) => (
               <tr key={t.id}>
                 <td>
-                  {t.critical ? <strong>{t.name}</strong> : t.name}
-                  {t.critical && <span className="muted small"> (critical)</span>}
+                  {t.critical ? <strong>{tr(t.name)}</strong> : tr(t.name)}
+                  {t.critical && <span className="muted small">{' '}{say('(critical)')}</span>}
                 </td>
                 {[t.duration, t.es, t.ef, t.ls, t.lf, t.slack].map((v, i) => (
                   <td key={i} className="num">
@@ -154,13 +151,13 @@ function TeamView({ estimate }: Props) {
   const channels = communicationChannels(team);
   return (
     <ChartCard
-      title="Team size and communication"
-      subtitle={`Nominal team ≈ ${nominalTeam}. Every pair of people is a channel.`}
+      title={say('Team size and communication')}
+      subtitle={say('Nominal team ≈ {0}. Every pair of people is a channel.', nominalTeam)}
       steps={channels.steps}
       explain={{ topic: 'team', context: { n: team, channels: channels.value } }}
     >
       <NetworkGraph n={team} />
-      <Slider label="Team size" value={team} min={1} max={Math.max(20, nominalTeam * 2)} onChange={setTeam} display={(v) => `${v} people, ${communicationChannels(v).value} channels`} />
+      <Slider label={say('Team size')} value={team} min={1} max={Math.max(20, nominalTeam * 2)} onChange={setTeam} display={(v) => v === 1 ? say('1 person, no channels') : v === 2 ? say('2 people, 1 channel') : say('{0} people, {1} channels', v, communicationChannels(v).value)} />
     </ChartCard>
   );
 }
