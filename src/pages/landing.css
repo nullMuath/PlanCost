@@ -568,6 +568,9 @@
   }
 }
 @media (max-width: 640px) {
+  /* Both buttons are repeated right below, in the hero. */
+  .landing-nav-actions .wide-only { display: none; }
+  .landing-nav-actions .btn { white-space: nowrap; }
   .landing-inner, .landing-nav-inner, .lp-footer-inner {
     padding-inline: 16px;
   }
