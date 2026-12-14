@@ -85,10 +85,20 @@ export async function pushProfileToCloud(profile: Profile) {
   }
 }
 
+function errMsg(e: unknown, fallback: string): string {
+  if (e instanceof Error && e.message) return e.message;
+  if (e && typeof e === 'object' && 'message' in e && typeof (e as { message: unknown }).message === 'string') {
+    const m = (e as { message: string; details?: string; hint?: string }).message;
+    const h = (e as { hint?: string }).hint;
+    return h ? `${m} (${h})` : m;
+  }
+  return fallback;
+}
+
 export async function pushProjectToCloud(project: StoredProject) {
   if (!supabase || !state.user) return;
   try {
-    await supabase.from('projects').upsert(
+    const { error } = await supabase.from('projects').upsert(
       {
         id: project.id,
         user_id: state.user.id,
@@ -100,9 +110,10 @@ export async function pushProjectToCloud(project: StoredProject) {
       },
       { onConflict: 'user_id,id' },
     );
+    if (error) throw error;
     emit({ syncStatus: 'synced', lastSyncedAt: new Date().toISOString(), syncError: null });
   } catch (e) {
-    emit({ syncStatus: 'error', syncError: e instanceof Error ? e.message : 'Could not sync project' });
+    emit({ syncStatus: 'error', syncError: errMsg(e, 'Could not sync project') });
   }
 }
 
@@ -176,7 +187,7 @@ export async function syncCloudNow(): Promise<{ ok: boolean; error?: string }> {
     emit({ syncStatus: 'synced', lastSyncedAt: new Date().toISOString(), syncError: null });
     return { ok: true };
   } catch (e) {
-    const message = e instanceof Error ? e.message : 'Sync failed. Make sure supabase/schema.sql has been run.';
+    const message = errMsg(e, 'Sync failed. Make sure supabase/schema.sql has been run.');
     emit({ syncStatus: 'error', syncError: message });
     return { ok: false, error: message };
   }

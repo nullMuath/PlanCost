@@ -6,6 +6,7 @@ import { useAuth } from '../data/auth';
 import { applySuggestion, draftToProject, emptyDraft, saveDraft } from '../data/draft';
 import { useProfiles } from '../data/profiles';
 import { navigate } from '../router';
+import { Avatar } from '../components/Avatar';
 import { ForecastFan } from '../components/charts/ForecastFan';
 import { money, num, people } from '../components/format';
 import { Icon } from '../components/icons';
@@ -71,15 +72,22 @@ export function Landing() {
             <a href="#/validation">Validation</a>
           </nav>
           <div className="landing-nav-actions">
-            <a className="btn btn-ghost btn-sm" href={auth.user ? '#/profile' : '#/login'}>
-              {auth.user ? active.name : 'Sign In'}
-            </a>
             <a className="btn btn-sm" href="#/projects">
               Open Workspace
             </a>
             <a className="btn btn-primary btn-sm btn-sheen" href="#/new">
               New Estimate
             </a>
+            {auth.user ? (
+              <a className="profile-trigger" href="#/profile" style={{ textDecoration: 'none' }}>
+                <Avatar profile={active} size="sm" />
+                <span className="profile-trigger-name">{active.name}</span>
+              </a>
+            ) : (
+              <a className="btn btn-ghost btn-sm" href="#/login">
+                Sign In
+              </a>
+            )}
           </div>
         </div>
       </header>

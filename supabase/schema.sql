@@ -47,7 +47,12 @@ create table if not exists public.work_history (
 create index if not exists idx_projects_user_updated on public.projects (user_id, updated_at desc);
 create index if not exists idx_work_history_user_created on public.work_history (user_id, created_at desc);
 
--- 4. Row Level Security (every user only accesses their own data)
+-- 4. Permissions & Row Level Security (every user only accesses their own data)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
+grant select, insert, update, delete on public.projects to authenticated;
+grant select, insert, update, delete on public.work_history to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.projects enable row level security;
 alter table public.work_history enable row level security;

@@ -84,6 +84,51 @@ main:focus { outline: none; }
 
 /* ---------- Shell ---------- */
 .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.shell-content { min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  position: sticky; top: 0; z-index: 18; height: 56px; padding: 0 28px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.88rem; }
+.crumb { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.crumb a {
+  display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); text-decoration: none; font-weight: 560;
+  padding: 4px 6px; border-radius: 6px; transition: background 0.16s, color 0.16s;
+}
+.crumb a:hover { background: var(--surface-2); color: var(--text); }
+.crumb a .icon { width: 15px; height: 15px; }
+.crumb-sep { color: var(--text-3); user-select: none; }
+.crumb-current { font-weight: 660; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.topbar-search {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 0.86rem; font-weight: 560; cursor: pointer;
+  transition: border-color 0.18s, color 0.18s;
+}
+.topbar-search:hover { border-color: var(--border-strong); color: var(--text); }
+.topbar-search .icon { width: 15px; height: 15px; }
+.topbar-search kbd { font: 600 0.72rem var(--mono); color: var(--text-3); background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; }
+.sync-pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 620; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+}
+.sync-pill:hover { border-color: var(--border-strong); color: var(--text); }
+.sync-pill .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--maybe); }
+.sync-pill.good .sync-dot { background: var(--good); }
+.sync-pill.bad .sync-dot { background: var(--bad); }
+.topbar-profile { position: relative; }
+.profile-trigger {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 3px 10px 3px 4px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 620; font-size: 0.88rem; cursor: pointer;
+  transition: border-color 0.18s, background 0.18s;
+}
+.profile-trigger:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.profile-trigger.compact { padding: 3px; height: 34px; border-color: #2e3442; background: #21252d; }
+.profile-trigger-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-account-head { padding: 6px 10px 4px; display: grid; gap: 1px; }
+.menu-account-head strong { font-size: 0.92rem; color: var(--text); }
+.menu-account-head small { font-size: 0.78rem; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; }
 .rail {
   position: sticky; top: 0; height: 100vh; background: var(--rail); color: var(--rail-text);
   display: flex; flex-direction: column; gap: 22px; padding: 20px 14px 14px; view-transition-name: rail;
@@ -524,7 +569,7 @@ main { container: page / inline-size; min-width: 0; }
 }
 @media (max-width: 860px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
-  .rail { display: none; }
+  .rail, .topbar { display: none; }
   .mobile-bar {
     display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 15; background: var(--rail); color: #ffffff; padding: 8px 12px; view-transition-name: mobile-bar;
   }
@@ -609,7 +654,7 @@ main { container: page / inline-size; min-width: 0; }
 }
 @media print {
   :root { color-scheme: light; --bg: #fff; }
-  .rail, .mobile-bar, .mobile-nav, .assistant, .toasts, .no-print { display: none !important; }
+  .rail, .topbar, .mobile-bar, .mobile-nav, .assistant, .toasts, .no-print { display: none !important; }
   .shell { display: block; }
   .page { padding: 0; max-width: none; }
 }

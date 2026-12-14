@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { APP_NAME } from './config/app';
 import { computeProject } from './engine';
 import { useAuth, signOut } from './data/auth';
-import { useProfiles, switchProfile } from './data/profiles';
+import { useProfiles, switchProfile, updateProfile } from './data/profiles';
 import { useProjects } from './data/store';
 import { useTrackingVersion, withLiveProgress } from './github/tracking';
 import { navigate, projectPath, useRoute, type Route } from './router';
@@ -48,7 +48,8 @@ export function App() {
   const ui = useUi();
   const projects = useProjects();
   const id = routeProject(route);
-  const title = pageTitle(route, projects.find((p) => p.id === id)?.name);
+  const projectName = projects.find((p) => p.id === id)?.name;
+  const title = pageTitle(route, projectName);
 
   useEffect(() => {
     document.title = title;
@@ -86,16 +87,19 @@ export function App() {
           <div className={`shell ${ui.assistant.open ? 'with-assistant' : ''}`}>
             <MobileBar />
             <Rail route={route} />
-            <main id="main" tabIndex={-1}>
-              {route.name === 'projects' && <Projects />}
-              {route.name === 'project' && <ProjectDetail key={route.id} id={route.id} tab={route.tab} />}
-              {route.name === 'report' && <Report id={route.id} />}
-              {route.name === 'edit' && <EditEstimate key={route.id} id={route.id} />}
-              {route.name === 'new' && <NewEstimate />}
-              {route.name === 'tools' && <Tools tool={route.tool} />}
-              {route.name === 'validation' && <Validation />}
-              {route.name === 'profile' && <ProfilePage />}
-            </main>
+            <div className="shell-content">
+              <TopBar route={route} projectName={projectName} />
+              <main id="main" tabIndex={-1}>
+                {route.name === 'projects' && <Projects />}
+                {route.name === 'project' && <ProjectDetail key={route.id} id={route.id} tab={route.tab} />}
+                {route.name === 'report' && <Report id={route.id} />}
+                {route.name === 'edit' && <EditEstimate key={route.id} id={route.id} />}
+                {route.name === 'new' && <NewEstimate />}
+                {route.name === 'tools' && <Tools tool={route.tool} />}
+                {route.name === 'validation' && <Validation />}
+                {route.name === 'profile' && <ProfilePage />}
+              </main>
+            </div>
           </div>
           <MobileNav route={route} />
           {ui.assistant.open && <Assistant />}
@@ -113,7 +117,6 @@ const toggleAssistant = (open: boolean, id: string | null) => (open ? closeAssis
 function Rail({ route }: { route: Route }) {
   const projects = useProjects();
   const tracking = useTrackingVersion();
-  const { assistant } = useUi();
   const id = routeProject(route);
   const tones = useMemo(
     () =>
@@ -127,11 +130,14 @@ function Rail({ route }: { route: Route }) {
   );
   return (
     <div className="rail">
-      <a className="brand" href="#/">
+      <a className="brand" href="#/" title="Back to Home">
         <Mark />
         <Wordmark />
       </a>
       <nav aria-label="Main">
+        <a className="rail-link" href="#/">
+          <Icon name="home" /> Home
+        </a>
         <a className="rail-link" href="#/projects" aria-current={current(route.name === 'projects')}>
           <Icon name="projects" /> Projects
         </a>
@@ -147,12 +153,6 @@ function Rail({ route }: { route: Route }) {
         <a className="rail-link" href="#/validation" aria-current={current(route.name === 'validation')}>
           <Icon name="check" /> Validation
         </a>
-        <button className="rail-link" onClick={() => setPalette(true)}>
-          <Icon name="search" /> Search <kbd>Ctrl K</kbd>
-        </button>
-        <button className="rail-link" aria-expanded={assistant.open} onClick={() => toggleAssistant(assistant.open, id)}>
-          <Icon name="assistant" /> Assistant
-        </button>
       </nav>
       <nav className="rail-projects" aria-label="Your projects">
         <h2>Open a project</h2>
@@ -167,38 +167,129 @@ function Rail({ route }: { route: Route }) {
           ))}
         </ul>
       </nav>
-      <ProfileMenu />
     </div>
   );
 }
 
-function ProfileMenu() {
+/** Sticky workspace top bar: breadcrumbs (with 1-click Home), quick search, assistant, and top-right profile menu. */
+function TopBar({ route, projectName }: { route: Route; projectName?: string }) {
+  const { assistant } = useUi();
+  const auth = useAuth();
+  const id = routeProject(route);
+
+  const crumbs: { label: string; href?: string }[] = [{ label: 'Home', href: '#/' }];
+  if (route.name === 'projects') crumbs.push({ label: 'Projects' });
+  else if (route.name === 'project') {
+    crumbs.push({ label: 'Projects', href: '#/projects' });
+    crumbs.push({ label: projectName ?? 'Project' });
+  } else if (route.name === 'edit') {
+    crumbs.push({ label: 'Projects', href: '#/projects' });
+    crumbs.push({ label: projectName ?? 'Project', href: projectPath(route.id) });
+    crumbs.push({ label: 'Edit estimate' });
+  } else if (route.name === 'report') {
+    crumbs.push({ label: 'Reports', href: route.id ? '#/reports' : undefined });
+    if (projectName) crumbs.push({ label: projectName });
+  } else if (route.name === 'new') crumbs.push({ label: 'New estimate' });
+  else if (route.name === 'tools') crumbs.push({ label: 'Tools' });
+  else if (route.name === 'validation') crumbs.push({ label: 'Validation' });
+  else if (route.name === 'profile') crumbs.push({ label: 'Profile & Work History' });
+
+  const syncTone = auth.syncStatus === 'synced' ? 'good' : auth.syncStatus === 'error' ? 'bad' : 'warn';
+
+  return (
+    <header className="topbar no-print" aria-label="Workspace bar">
+      <nav className="crumbs" aria-label="Breadcrumb">
+        {crumbs.map((c, i) => (
+          <span key={`${c.label}-${i}`} className="crumb">
+            {i > 0 && <span className="crumb-sep" aria-hidden="true">/</span>}
+            {c.href ? (
+              <a href={c.href} className={i === 0 ? 'crumb-home' : ''}>
+                {i === 0 && <Icon name="home" />}
+                <span>{c.label}</span>
+              </a>
+            ) : (
+              <span aria-current="page" className="crumb-current">
+                {c.label}
+              </span>
+            )}
+          </span>
+        ))}
+      </nav>
+
+      <div className="topbar-actions">
+        <button type="button" className="topbar-search" onClick={() => setPalette(true)}>
+          <Icon name="search" />
+          <span>Search</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          aria-expanded={assistant.open}
+          aria-pressed={assistant.open}
+          onClick={() => toggleAssistant(assistant.open, id)}
+        >
+          <Icon name="assistant" /> Assistant
+        </button>
+
+        {auth.user ? (
+          <a href="#/profile" className={`sync-pill ${syncTone}`} title={auth.syncError ?? 'Cloud sync status'}>
+            <span className="sync-dot" aria-hidden="true" />
+            <span>{auth.syncStatus === 'syncing' ? 'Syncing…' : auth.syncStatus === 'error' ? 'Sync issue' : 'Synced'}</span>
+          </a>
+        ) : (
+          <a className="btn btn-sm" href="#/login">
+            Sign in
+          </a>
+        )}
+
+        <ProfileMenu />
+      </div>
+    </header>
+  );
+}
+
+function ProfileMenu({ compact = false }: { compact?: boolean }) {
   const { profiles, active } = useProfiles();
   const auth = useAuth();
+  const isDark = active.theme === 'dark';
+
   return (
-    <div className="profile-button">
+    <div className="topbar-profile">
       <Menu
-        label={`Profile: ${active.name}`}
-        className="up"
-        buttonClass="rail-link"
+        label={`Account menu: ${active.name}`}
+        buttonClass={compact ? 'profile-trigger compact' : 'profile-trigger'}
         trigger={
           <>
-            <Avatar profile={active} />
-            <span className="who">
-              <span className="clip" style={{ display: 'block' }}>{active.name}</span>
-              <small>{auth.user ? (auth.syncStatus === 'synced' ? 'Cloud synced' : auth.user.email) : active.role || 'Sign in or set profile'}</small>
-            </span>
+            <Avatar profile={active} size="sm" />
+            {!compact && <span className="profile-trigger-name">{active.name}</span>}
           </>
         }
       >
-        {!auth.user && (
-          <MenuItem icon="user" onClick={() => navigate('/login')}>
-            Sign in with Supabase
+        <div className="menu-account-head">
+          <strong>{active.name}</strong>
+          <small>{auth.user?.email ?? (active.role || 'Local guest profile')}</small>
+        </div>
+        <hr />
+        <MenuItem icon="user" onClick={() => navigate('/profile')}>
+          Profile &amp; work history
+        </MenuItem>
+        <MenuItem icon="home" onClick={() => navigate('/')}>
+          Back to Home
+        </MenuItem>
+        {active.id !== 'guest' && (
+          <MenuItem
+            icon="moon"
+            onClick={() => {
+              const next = isDark ? 'light' : 'dark';
+              updateProfile(active.id, { theme: next });
+              toast(`Switched to ${next} mode`);
+            }}
+          >
+            {isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           </MenuItem>
         )}
-        <MenuItem icon="user" onClick={() => navigate('/profile')}>
-          {profiles.length || auth.user ? 'Profile & work history' : 'Create local profile'}
-        </MenuItem>
         {profiles.filter((p) => p.id !== active.id).length > 0 && <hr />}
         {profiles
           .filter((p) => p.id !== active.id)
@@ -214,20 +305,22 @@ function ProfileMenu() {
               <Avatar profile={p} size="sm" /> Switch to {p.name}
             </button>
           ))}
-        {auth.user && (
-          <>
-            <hr />
-            <MenuItem
-              icon="trash"
-              danger
-              onClick={async () => {
-                await signOut();
-                toast('Signed out');
-              }}
-            >
-              Sign out
-            </MenuItem>
-          </>
+        <hr />
+        {auth.user ? (
+          <MenuItem
+            icon="logout"
+            danger
+            onClick={async () => {
+              await signOut();
+              toast('Signed out');
+            }}
+          >
+            Sign out
+          </MenuItem>
+        ) : (
+          <MenuItem icon="user" onClick={() => navigate('/login')}>
+            Sign in with Supabase
+          </MenuItem>
         )}
       </Menu>
     </div>
@@ -235,20 +328,17 @@ function ProfileMenu() {
 }
 
 function MobileBar() {
-  const { active } = useProfiles();
   return (
     <div className="mobile-bar">
-      <a className="brand" href="#/">
+      <a className="brand" href="#/" title="Back to Home">
         <Mark />
         <Wordmark />
       </a>
-      <div className="row" style={{ gap: 4 }}>
+      <div className="row" style={{ gap: 6 }}>
         <button className="btn btn-ghost btn-icon" aria-label="Search" onClick={() => setPalette(true)}>
           <Icon name="search" />
         </button>
-        <a href="#/profile" aria-label={`Profile: ${active.name}`} style={{ display: 'inline-flex', padding: 4 }}>
-          <Avatar profile={active} />
-        </a>
+        <ProfileMenu compact />
       </div>
     </div>
   );

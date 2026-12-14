@@ -1,7 +1,7 @@
 /* The report builder, and the printed report itself. Sheets are always light: they are paper. */
-.page.report { --bar: 73px; padding-top: 0; gap: 26px; }
+.page.report { --bar: 129px; padding-top: 0; gap: 26px; }
 .report-bar {
-  position: sticky; top: 0; z-index: 12; margin: 0 -32px; padding: 16px 32px; background: var(--bg); border-bottom: 1px solid var(--border);
+  position: sticky; top: 56px; z-index: 12; margin: 0 -32px; padding: 16px 32px; background: var(--bg); border-bottom: 1px solid var(--border);
   display: flex; align-items: center; gap: 10px;
 }
 .report-bar h1 { font-size: 1.5rem; line-height: 1.6; }

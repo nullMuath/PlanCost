@@ -18,6 +18,8 @@ const PATHS = {
   send: 'M4 12l16-7-6 15-3-6z',
   moon: 'M19 14.5A7.5 7.5 0 1 1 10 5a6 6 0 0 0 9 9.5z',
   link: 'M10 14l4-4M9 8l2-2a4 4 0 0 1 6 6l-2 2M15 16l-2 2a4 4 0 0 1-6-6l2-2',
+  home: 'M3 11.5L12 4l9 7.5M5 10v10h5v-6h4v6h5V10',
+  logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
 } as const;
 
 export type IconName = keyof typeof PATHS;
