@@ -171,6 +171,19 @@ describe('AI routes with Gemini', () => {
     expect(lines.map((l) => l.type)).toEqual(['open', 'text', 'trace']);
     expect(lines[0].tab).toBe('risks');
   });
+  it('asks for Arabic only when the app is in Arabic', async () => {
+    const body = { project, turns: [{ role: 'user', text: 'مرحبا' }] };
+    const instructions = async (path: string, extra: object) => {
+      seen.length = 0;
+      script = [[{ text: 'ok' }], [{ text: 'ok' }], [{ text: 'ok' }]];
+      await (await post(path, { ...body, idea: 'A library where members borrow books', requirements: 'Members borrow books every day', ...extra })).text();
+      return seen[0].body.systemInstruction.parts[0].text as string;
+    };
+    for (const path of ['chat', 'draft', 'sizing', 'risks', 'summary']) {
+      expect(await instructions(path, { lang: 'ar' }), path).toContain('Modern Standard Arabic');
+      expect(await instructions(path, {}), path).not.toContain('Modern Standard Arabic');
+    }
+  });
   it('drafts requirements and marks what it assumed', async () => {
     script = [[{ text: JSON.stringify({ name: 'Tools', requirements: [{ text: 'FR-01: Members can add a tool.', assumed: false }, { text: 'Members can search.', assumed: true }, { text: ' ' }], constraints: ['Needed in 5 months.'], questions: [] }) }]];
     const { value } = (await (await post('draft', { idea: 'Neighbours lend tools' })).json()) as { value: object };

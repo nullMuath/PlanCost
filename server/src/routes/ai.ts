@@ -7,7 +7,7 @@ import { cleanPatch, findWorkable, ignoredParts, patchToInputs, runWhatIf } from
 import { waysOut } from '../../../src/report/report.ts';
 import { TABS } from '../../../src/pages/project/tabs.ts';
 import { UserError } from '../ai/errors.ts';
-import { CHAT_PROMPT, DRAFT_PROMPT, KINDS, RISKS_PROMPT, SIZING_PROMPT, SUMMARY_PROMPT, TOOLS } from '../ai/prompts.ts';
+import { CHAT_PROMPT, DRAFT_PROMPT, KINDS, RISKS_PROMPT, SIZING_PROMPT, SUMMARY_PROMPT, TOOLS, inLanguage } from '../ai/prompts.ts';
 import { provider, type Provider } from '../ai/provider.ts';
 
 /**
@@ -50,6 +50,8 @@ function abortOnClose(res: Response): AbortSignal {
 }
 
 interface ChatBody {
+  /** The language of the app: 'ar' for Arabic. */
+  lang?: unknown;
   project?: unknown;
   turns?: { role: string; text: string }[];
   role?: unknown;
@@ -104,13 +106,13 @@ export function aiRouter(): Router {
     });
 
   json('/draft', async (body, ai, signal) => {
-    const { raw, trace } = await ai.structured(DRAFT_PROMPT, DRAFT_SCHEMA, `<idea>\n${readText(body.idea)}\n</idea>`, signal);
+    const { raw, trace } = await ai.structured(inLanguage(DRAFT_PROMPT, body.lang), DRAFT_SCHEMA, `<idea>\n${readText(body.idea)}\n</idea>`, signal);
     return { value: normalizeDraft(raw), trace };
   });
 
   json('/sizing', async (body, ai, signal) => {
     const requirements = readText(body.requirements);
-    const { raw, trace } = await ai.structured(SIZING_PROMPT, SIZING_SCHEMA, `<requirements>\n${requirements}\n</requirements>`, signal);
+    const { raw, trace } = await ai.structured(inLanguage(SIZING_PROMPT, body.lang), SIZING_SCHEMA, `<requirements>\n${requirements}\n</requirements>`, signal);
     return { value: normalizeSizing(raw, requirements), trace };
   });
 
@@ -118,7 +120,7 @@ export function aiRouter(): Router {
     const project = readProject(body.project);
     const text = typeof body.text === 'string' ? body.text : project.description;
     if (text.length > MAX_REQUIREMENTS_CHARS) throw new UserError(413, 'The project text is too long.');
-    const { raw, trace } = await ai.structured(RISKS_PROMPT, RISKS_SCHEMA, `<project_facts>\n${projectFacts(project)}\n</project_facts>\n<project_text>\n${text}\n</project_text>`, signal);
+    const { raw, trace } = await ai.structured(inLanguage(RISKS_PROMPT, body.lang), RISKS_SCHEMA, `<project_facts>\n${projectFacts(project)}\n</project_facts>\n<project_text>\n${text}\n</project_text>`, signal);
     const known = new Set(project.risks.map((r) => r.name.toLowerCase()));
     return { value: normalizeRisks((raw as { risks?: unknown }).risks, text).filter((r) => !known.has(r.value.name.toLowerCase())), trace };
   });
@@ -129,7 +131,7 @@ export function aiRouter(): Router {
     const options = waysOut(project, estimate);
     const catchUp = estimate.timeline.status.kind === 'behind' ? ' These assume the late work catches up with the plan, which must be said.' : '';
     const facts = [projectFacts(project), options.length && `Options that would probably meet the deadline: ${options.join(' Or: ')}${catchUp}`].filter(Boolean).join('\n');
-    const { raw, trace } = await ai.structured(SUMMARY_PROMPT, SUMMARY_SCHEMA, `<project_facts>\n${facts}\n</project_facts>`, signal);
+    const { raw, trace } = await ai.structured(inLanguage(SUMMARY_PROMPT, body.lang), SUMMARY_SCHEMA, `<project_facts>\n${facts}\n</project_facts>`, signal);
     const list = (raw as { paragraphs?: unknown } | null)?.paragraphs;
     const paragraphs = (Array.isArray(list) ? list : [])
       .filter((p): p is string => typeof p === 'string' && Boolean(p.trim()))
@@ -190,7 +192,7 @@ export function aiRouter(): Router {
           },
         };
       };
-      const trace = await provider()!.chat({ system: `${CHAT_PROMPT}\n\n${chatContext(body, project)}`, turns, tools: TOOLS, runTool, onText: (text) => send({ type: 'text', text }), signal });
+      const trace = await provider()!.chat({ system: `${inLanguage(CHAT_PROMPT, body.lang)}\n\n${chatContext(body, project)}`, turns, tools: TOOLS, runTool, onText: (text) => send({ type: 'text', text }), signal });
       send({ type: 'trace', trace: { ...trace, engineCalls } });
       res.end();
     } catch (e) {
