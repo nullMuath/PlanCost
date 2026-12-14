@@ -7,9 +7,9 @@ import { useSyncExternalStore } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { DEFAULT_LABOUR_RATE } from '../config/app';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { mergeCloudHistory, onHistoryRecorded, type WorkHistoryEntry } from './history';
-import { activeProfile, onProfileUpdated, switchProfile, upsertCloudProfile, type Profile, type TeamSkill, type Theme } from './profiles';
-import { getSavedProjects, mergeCloudProjects, onProjectDeleted, onProjectSaved, type StoredProject } from './store';
+import { clearLocalHistory, mergeCloudHistory, onHistoryRecorded, type WorkHistoryEntry } from './history';
+import { activeProfile, deleteProfile, onProfileUpdated, switchProfile, upsertCloudProfile, type Profile, type TeamSkill, type Theme } from './profiles';
+import { clearOwnerProjects, getSavedProjects, mergeCloudProjects, onProjectDeleted, onProjectSaved, type StoredProject } from './store';
 
 export type SyncStatus = 'offline' | 'idle' | 'syncing' | 'synced' | 'error';
 
@@ -129,16 +129,19 @@ export async function deleteProjectFromCloud(projectId: string) {
 export async function pushHistoryToCloud(entry: WorkHistoryEntry) {
   if (!supabase || !state.user) return;
   try {
-    await supabase.from('work_history').upsert({
-      id: entry.id,
-      user_id: state.user.id,
-      project_id: entry.projectId ?? null,
-      project_name: entry.projectName,
-      action: entry.action,
-      summary: entry.summary,
-      snapshot: entry.snapshot ?? null,
-      created_at: entry.createdAt,
-    });
+    await supabase.from('work_history').upsert(
+      {
+        id: entry.id,
+        user_id: state.user.id,
+        project_id: entry.projectId ?? null,
+        project_name: entry.projectName,
+        action: entry.action,
+        summary: entry.summary,
+        snapshot: entry.snapshot ?? null,
+        created_at: entry.createdAt,
+      },
+      { onConflict: 'user_id,id' },
+    );
   } catch {
     /* ignore */
   }
@@ -268,7 +271,13 @@ export async function sendPasswordReset(email: string) {
 }
 
 export async function signOut() {
+  const uid = state.user?.id;
   if (supabase) await supabase.auth.signOut();
+  if (uid) {
+    clearOwnerProjects(uid);
+    clearLocalHistory();
+    deleteProfile(uid);
+  }
   const current = activeProfile();
   if (current.cloudBacked) switchProfile(null);
   emit({ user: null, session: null, syncStatus: isSupabaseConfigured ? 'idle' : 'offline', lastSyncedAt: null, syncError: null });

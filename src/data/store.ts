@@ -48,6 +48,11 @@ export function getSavedProjects(): StoredProject[] {
   return saved;
 }
 
+/** Remove projects belonging to a signed-out cloud user so shared devices never leak data. */
+export function clearOwnerProjects(ownerId: string) {
+  commit(saved.filter((p) => p.ownerId !== ownerId));
+}
+
 /** Merge cloud-saved projects into local storage (newest updatedAt wins). */
 export function mergeCloudProjects(remote: StoredProject[]) {
   const byId = new Map<string, StoredProject>();

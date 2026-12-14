@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { GITHUB_API, PASS_HEADERS, isAllowedPath, rewriteLink, upstreamHeaders } from './githubProxy.ts';
+import { rateLimit, safeGithubQuery, sameOriginOnly } from '../security.ts';
 
 /**
  * Read-only proxy for GitHub's REST API.
@@ -9,6 +10,8 @@ import { GITHUB_API, PASS_HEADERS, isAllowedPath, rewriteLink, upstreamHeaders }
 export function githubRouter(): Router {
   const router = Router();
   const token = () => process.env.GITHUB_TOKEN?.trim() || undefined;
+  router.use(sameOriginOnly);
+  router.use(rateLimit({ max: 60, windowMs: 60_000 }));
 
   router.get('/status', (_req: Request, res: Response) => {
     res.json({ ok: true, tokenAvailable: Boolean(token()) });
@@ -21,10 +24,11 @@ export function githubRouter(): Router {
       res.status(400).json({ message: 'Only read-only repository endpoints are available.' });
       return;
     }
-    const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+    const query = safeGithubQuery(req.originalUrl);
     try {
       const upstream = await fetch(`${GITHUB_API}/${path}${query}`, {
         headers: upstreamHeaders(token(), req.header('if-none-match') ?? undefined),
+        signal: AbortSignal.timeout(15_000),
       });
       for (const h of PASS_HEADERS) {
         const v = h === 'link' ? rewriteLink(upstream.headers.get(h)) : upstream.headers.get(h);

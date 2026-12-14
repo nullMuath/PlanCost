@@ -9,6 +9,7 @@ import { TABS } from '../../../src/pages/project/tabs.ts';
 import { UserError } from '../ai/errors.ts';
 import { CHAT_PROMPT, DRAFT_PROMPT, KINDS, RISKS_PROMPT, SIZING_PROMPT, SUMMARY_PROMPT, TOOLS, inLanguage } from '../ai/prompts.ts';
 import { provider, type Provider } from '../ai/provider.ts';
+import { rateLimit, sameOriginOnly } from '../security.ts';
 
 /**
  * AI routes. The key stays on the server. The model proposes inputs and explains
@@ -81,7 +82,8 @@ function chatContext(body: ChatBody, project: ProjectInput): string {
 
 export function aiRouter(): Router {
   const router = Router();
-  router.use(express.json({ limit: '1mb' }));
+  router.use(sameOriginOnly);
+  router.use(express.json({ limit: '256kb' }));
 
   router.get('/status', (_req: Request, res: Response) => {
     const p = provider();
@@ -90,8 +92,10 @@ export function aiRouter(): Router {
 
   router.use((_req, res, next) => {
     if (provider()) next();
-    else res.status(503).json({ message: 'No AI key is set on the server.' });
+    else res.status(503).json({ message: 'AI features are not enabled on this server.' });
   });
+
+  router.use(rateLimit({ max: 20, windowMs: 60_000 }));
 
   /** A route that answers with one checked JSON value. */
   const json = (path: string, run: (body: Record<string, unknown>, ai: Provider, signal: AbortSignal) => Promise<object>) =>
@@ -147,9 +151,9 @@ export function aiRouter(): Router {
     try {
       const body = (req.body ?? {}) as ChatBody;
       let project = readProject(body.project);
-      const turns = (Array.isArray(body.turns) ? body.turns : []).filter(
-        (t): t is { role: 'user' | 'assistant'; text: string } => (t?.role === 'user' || t?.role === 'assistant') && typeof t.text === 'string' && Boolean(t.text.trim()),
-      );
+      const turns = (Array.isArray(body.turns) ? body.turns : [])
+        .filter((t): t is { role: 'user' | 'assistant'; text: string } => (t?.role === 'user' || t?.role === 'assistant') && typeof t.text === 'string' && Boolean(t.text.trim()))
+        .slice(-24);
       while (turns.length && turns[0].role !== 'user') turns.shift();
       if (turns.length === 0 || turns[turns.length - 1].role !== 'user') throw new UserError(400, 'Ask a question first.');
       if (turns.some((t) => t.text.length > 8000)) throw new UserError(413, 'The question is too long.');

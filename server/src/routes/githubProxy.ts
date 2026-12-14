@@ -36,7 +36,7 @@ export function upstreamHeaders(token: string | undefined, ifNoneMatch: string |
   const h: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'living-estimate-server',
+    'User-Agent': 'plancost-server',
   };
   if (token) h.Authorization = `Bearer ${token}`;
   if (ifNoneMatch) h['If-None-Match'] = ifNoneMatch;

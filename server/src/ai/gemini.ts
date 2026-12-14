@@ -60,8 +60,8 @@ async function call(method: string, body: object, signal: AbortSignal): Promise<
       if (!signal.aborted) continue;
     }
     console.error(`[ai] Gemini error ${res.status} ${detail.slice(0, 300)}`);
-    if (res.status === 401 || res.status === 403 || /api key/i.test(detail)) throw new UserError(502, 'The Gemini key on the server was rejected.');
-    if (res.status === 404) throw new UserError(502, `Gemini has no model called ${model()}. Check GEMINI_MODEL.`);
+    if (res.status === 401 || res.status === 403 || /api key/i.test(detail)) throw new UserError(502, 'The AI service rejected the server credentials.');
+    if (res.status === 404) throw new UserError(502, 'The configured AI model is currently unavailable.');
     if (res.status === 429) throw new UserError(429, /per day/i.test(detail) ? 'The Gemini limit for today is used up.' : `Too many Gemini requests this minute. Try again in ${seconds} seconds.`);
     if (res.status === 503) throw new UserError(503, 'Gemini is busy right now. Try again in a minute.');
     throw new UserError(502, 'Gemini could not answer this request.');
