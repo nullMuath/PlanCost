@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { COCOMO_MODE_LABELS, COST_DRIVERS, RATING_LABELS, fanRange, hashSeed, pathProbability, type ProjectEstimate } from '../engine';
 import { APP_NAME } from '../config/app';
+import { noteText } from '../data/applyChanges';
+import { GUEST } from '../data/profiles';
 import type { StoredProject } from '../data/store';
 import type { GithubView } from '../github/tracking';
 import { statusUpdate } from '../ai/localAssistant';
@@ -17,6 +19,7 @@ import { Mark, Wordmark } from '../components/Logo';
 import { money, num, pct, people } from '../components/format';
 import { attention, verdict } from '../components/verdict';
 import { HEALTH_RULES, SECTIONS, businessReturn, deadlinesToCompare, health, isStarted, longDate, milestones, moment, paragraphs, waysOut, type ReportDetails, type SectionId } from './report';
+import { say, textDir, tr } from '../i18n';
 
 export interface ReportData {
   project: StoredProject;
@@ -95,15 +98,15 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
     const text = details.summary.trim() || statusUpdate(p).split('\n\n').slice(1).join('\n');
     open(
       'summary',
-      'Summary',
+      say('Summary'),
       null,
       <>
         <p className={`r-verdict ${v.tone}`}>{v.headline}</p>
         <div className="r-prose">
           {paragraphs(text).map((x, i) => (
-            <p key={i}>{x}</p>
+            <p key={i} dir={textDir(x)}>{x}</p>
           ))}
-          {details.summary && details.model && <p className="r-note">Summary drafted with {details.model}.</p>}
+          {details.summary && details.model && <p className="r-note">{say('Summary drafted with {0}.', details.model)}</p>}
         </div>
       </>,
     );
@@ -126,9 +129,9 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
       'summary',
       'figures',
       <div className="r-stats">
-        <Stat strong label={spending ? 'Expected final cost' : 'Most likely cost'} value={money(spending ? eva.eac : e.simulation.p50, true)} note={spending ? `At today's spending rate. Plan: ${money(e.budget, true)}` : `80% sure to stay under ${money(e.simulation.p80, true)}`} />
-        <Stat strong label={started ? 'Forecast finish' : 'Time needed'} value={started ? when(t.forecastFinish) : `${num(e.duration)} months`} note={`Deadline: ${when(p.deadline)}`} />
-        <Stat strong label="Team" value={people(e.team)} note={`${num(e.final.value.effort)} person-months of work`} />
+        <Stat strong label={spending ? say('Expected final cost') : say('Most likely cost')} value={money(spending ? eva.eac : e.simulation.p50, true)} note={spending ? say('At today\'s spending rate. Plan: {0}', money(e.budget, true)) : say('80% sure to stay under {0}', money(e.simulation.p80, true))} />
+        <Stat strong label={started ? say('Forecast finish') : say('Time needed')} value={started ? when(t.forecastFinish) : say('{0} months', num(e.duration))} note={say('Deadline: {0}', when(p.deadline))} />
+        <Stat strong label={say('Team')} value={people(e.team)} note={say('{0} person-months of work', num(e.final.value.effort))} />
       </div>,
     );
     const todo = attention(p, e);
@@ -137,7 +140,7 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
         'summary',
         'attention',
         <>
-          <h3>Needs attention</h3>
+          <h3>{say('Needs attention')}</h3>
           <ul className="r-attention">
             {todo.map((a) => (
               <li key={a.text}>
@@ -155,36 +158,36 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
       'summary',
       'options',
       <div className="r-options">
-        <h3>What could be done</h3>
+        <h3>{say('What could be done')}</h3>
         <ul>
           {options.map((o) => (
             <li key={o}>{o}</li>
           ))}
         </ul>
-        <p className="r-note">This gives the plan at least an even chance{started && e.timeline.status.kind === 'behind' ? ', if the work catches up from being behind today.' : ' of meeting its deadline.'}</p>
+        <p className="r-note">{started && e.timeline.status.kind === 'behind' ? say('This gives the plan at least an even chance, if the work catches up from being behind today.') : say('This gives the plan at least an even chance of meeting its deadline.')}</p>
       </div>,
     );
 
   if (has('progress')) {
-    if (!started) open('progress', 'Progress', 'Work has not started, so there is no progress to compare with the plan yet.');
+    if (!started) open('progress', say('Progress'), say('Work has not started, so there is no progress to compare with the plan yet.'));
     else {
       const bars = [
-        { label: 'Time used', value: t.elapsed / e.duration, note: `${num(t.elapsed)} of ${num(e.duration)} months`, color: 'var(--chart-grey)' },
-        { label: 'Work done', value: eva.percentComplete, note: `${money(eva.ev, true)} worth of the plan`, color: 'var(--chart-1)' },
-        { label: 'Money spent', value: eva.ac / e.budget, note: `${money(eva.ac, true)} of ${money(e.budget, true)}`, color: 'var(--forecast)' },
+        { label: say('Time used'), value: t.elapsed / e.duration, note: say('{0} of {1} months', num(t.elapsed), num(e.duration)), color: 'var(--chart-grey)' },
+        { label: say('Work done'), value: eva.percentComplete, note: say('{0} worth of the plan', money(eva.ev, true)), color: 'var(--chart-1)' },
+        { label: say('Money spent'), value: eva.ac / e.budget, note: say('{0} of {1}', money(eva.ac, true), money(e.budget, true)), color: 'var(--forecast)' },
       ];
       const most = Math.max(1, ...bars.map((b) => b.value));
       open(
         'progress',
-        'Progress',
-        'A project is ahead of its plan when the work done is ahead of the time used and the money spent.',
+        say('Progress'),
+        say('A project is ahead of its plan when the work done is ahead of the time used and the money spent.'),
         <div className="r-bars">
           {bars.map((b) => (
             <div key={b.label}>
               <b>{b.label}</b>
               <div>
                 <i style={{ width: `${(b.value / most) * 100}%`, background: b.color }} />
-                {most > 1 && <u style={{ left: `${100 / most}%` }} />}
+                {most > 1 && <u style={{ insetInlineStart: `${100 / most}%` }} />}
               </div>
               <strong className="num">{pct(b.value)}</strong>
               <small>{b.note}</small>
@@ -195,7 +198,7 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
       add(
         'progress',
         'timeline',
-        <Figure title={`Plan against reality: ${t.status.label.toLowerCase()}.`}>
+        <Figure title={say('Plan against reality: {0}.', tr(t.status.label).toLowerCase())}>
           <Timeline model={t} />
         </Figure>,
       );
@@ -203,19 +206,17 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
         'progress',
         'value',
         <div className="r-stats four">
-          <Stat label="Pace (SPI)" value={num(eva.spi, 2)} note={eva.spi >= 1 ? 'At or ahead of plan' : 'Behind plan'} />
-          <Stat label="Value for money (CPI)" value={spending ? num(eva.cpi, 2) : 'None yet'} note={spending ? (eva.cpi >= 1 ? 'Under budget' : 'Over budget') : 'No spending recorded'} />
-          <Stat label="Value of work done" value={money(eva.ev, true)} note={`${money(eva.ac, true)} spent to get it`} />
-          <Stat label="Cost at completion" value={money(spending ? eva.eac : e.budget, true)} note={`Plan: ${money(e.budget, true)}`} />
+          <Stat label={say('Pace (SPI)')} value={num(eva.spi, 2)} note={eva.spi >= 1 ? say('At or ahead of plan') : say('Behind plan')} />
+          <Stat label={say('Value for money (CPI)')} value={spending ? num(eva.cpi, 2) : say('None yet')} note={spending ? (eva.cpi >= 1 ? say('Under budget') : say('Over budget')) : say('No spending recorded')} />
+          <Stat label={say('Value of work done')} value={money(eva.ev, true)} note={say('{0} spent to get it', money(eva.ac, true))} />
+          <Stat label={say('Cost at completion')} value={money(spending ? eva.eac : e.budget, true)} note={say('Plan: {0}', money(e.budget, true))} />
         </div>,
       );
       if (github)
         add(
           'progress',
           'source',
-          <p className="r-note">
-            Progress is read from the GitHub repository {github.cache.snapshot.repo.fullName}, last synced {longDate(new Date(github.cache.syncedAt))}. Spending is an approximation from weekly activity.
-            {github.cache.mode === 'offline' && ' This is demo data.'}
+          <p className="r-note">{[say('Progress is read from the GitHub repository {0}, last synced {1}. Spending is an approximation from weekly activity.', github.cache.snapshot.repo.fullName, longDate(new Date(github.cache.syncedAt))), github.cache.mode === 'offline' && say('This is demo data.')].filter(Boolean).join(' ')}
           </p>,
           12,
         );
@@ -224,27 +225,27 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
           'progress',
           'log',
           <>
-            <h3>Latest updates</h3>
+            <h3>{say('Latest updates')}</h3>
             <table>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>By</th>
-                  <th className="num">Month</th>
-                  <th className="num">Done</th>
-                  <th className="num">Spent</th>
-                  <th>Note</th>
+                  <th>{say('Date')}</th>
+                  <th>{say('By')}</th>
+                  <th className="num">{say('Month')}</th>
+                  <th className="num">{say('Done')}</th>
+                  <th className="num">{say('Spent')}</th>
+                  <th>{say('Note')}</th>
                 </tr>
               </thead>
               <tbody>
                 {p.checkins.slice(0, 8).map((c) => (
                   <tr key={c.id}>
                     <td>{longDate(new Date(c.at))}</td>
-                    <td>{c.by}</td>
+                    <td>{c.by === GUEST.name ? tr(c.by) : c.by}</td>
                     <td className="num">{num(c.elapsed)}</td>
                     <td className="num">{pct(c.percentComplete)}</td>
                     <td className="num">{money(c.actualCost, true)}</td>
-                    <td>{c.note ?? ''}</td>
+                    <td>{noteText(c.note)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -255,33 +256,33 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
   }
 
   if (has('schedule')) {
-    const dated = !when(0).startsWith('Month');
+    const dated = moment(0, details.start) !== moment(0, '');
     open(
       'schedule',
-      'Schedule',
-      `The plan takes ${num(e.duration)} months with about ${people(e.team)}. The deadline is ${dated ? when(p.deadline) : `month ${num(p.deadline)}`}.`,
+      say('Schedule'),
+      say('The plan takes {0} months with about {1}. The deadline is {2}.', num(e.duration), people(e.team), dated ? when(p.deadline) : say('month {0}', num(p.deadline))),
       <table>
         <thead>
           <tr>
-            <th>Phase</th>
-            <th>Starts</th>
-            <th>Ends</th>
-            <th className="num">Effort</th>
-            <th className="num">Planned cost</th>
-            <th style={{ width: 160, paddingLeft: 22 }}>Done</th>
+            <th>{say('Phase')}</th>
+            <th>{say('Starts')}</th>
+            <th>{say('Ends')}</th>
+            <th className="num">{say('Effort')}</th>
+            <th className="num">{say('Planned cost')}</th>
+            <th style={{ width: 160, paddingInlineStart: 22 }}>{say('Done')}</th>
           </tr>
         </thead>
         <tbody>
           {milestones(e).map((m) => (
             <tr key={m.id}>
               <td>
-                <b>{m.label}</b>
+                <b>{tr(m.label)}</b>
               </td>
               <td>{when(m.start)}</td>
               <td>{when(m.end)}</td>
-              <td className="num">{num(m.effort)} PM</td>
+              <td className="num">{say('{0} PM', num(m.effort))}</td>
               <td className="num">{money(m.effort * p.rate, true)}</td>
-              <td style={{ paddingLeft: 22 }}>
+              <td style={{ paddingInlineStart: 22 }}>
                 <span className="r-done">
                   <span>
                     <i style={{ width: `${m.done * 100}%` }} />
@@ -294,11 +295,11 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
         </tbody>
       </table>,
     );
-    add('schedule', 'note', <p className="r-note">PM means person-month: one person working for one month. Done assumes phases follow one another.{!dated && ' Months count from the start of the project.'}</p>, 10);
+    add('schedule', 'note', <p className="r-note">{[say('PM means person-month: one person working for one month. Done assumes phases follow one another.'), !dated && say('Months count from the start of the project.')].filter(Boolean).join(' ')}</p>, 10);
     add(
       'schedule',
       'gantt',
-      <Figure title="Tasks." note="Purple tasks decide the finish date: a delay in one delays the project. Grey tasks have some slack. Months from the start.">
+      <Figure title={say('Tasks.')} note={say('Purple tasks decide the finish date: a delay in one delays the project. Grey tasks have some slack. Months from the start.')}>
         <Gantt tasks={e.cpm.tasks} deadline={p.deadline} />
       </Figure>,
     );
@@ -307,16 +308,16 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
       'schedule',
       'chance',
       <div className="r-split">
-        <Figure title="Chance the plan meets the deadline." width={230}>
-          <Gauge value={e.deadlineProbability.value.probability} label={`By month ${num(p.deadline)}`} />
+        <Figure title={say('Chance the plan meets the deadline.')} width={230}>
+          <Gauge value={e.deadlineProbability.value.probability} label={say('By month {0}', num(p.deadline))} />
         </Figure>
         <div>
-          <h3>If the deadline moved</h3>
+          <h3>{say('If the deadline moved')}</h3>
           <table>
             <thead>
               <tr>
-                <th>Deadline</th>
-                <th className="num">Chance</th>
+                <th>{say('Deadline')}</th>
+                <th className="num">{say('Chance')}</th>
               </tr>
             </thead>
             <tbody>
@@ -330,7 +331,7 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
               ))}
             </tbody>
           </table>
-          <p className="r-note">Based on the original plan, before any progress is counted.</p>
+          <p className="r-note">{say('Based on the original plan, before any progress is counted.')}</p>
         </div>
       </div>,
     );
@@ -340,9 +341,9 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
     const r = fanRange(e.simulation);
     open(
       'budget',
-      'Budget',
-      `A single number would hide the uncertainty, so the plan was simulated 2,000 times. Half of the outcomes cost less than ${money(r.mid)}, and 80% cost less than ${money(r.high)}.${spending && eva.eac > r.high ? ` Spending so far points higher, to ${money(eva.eac)}.` : ''}`,
-      <Figure title={started ? 'What the plan expected.' : 'Where the cost may land.'} note="Dots are dense where a cost is likely.">
+      say('Budget'),
+      [say('A single number would hide the uncertainty, so the plan was simulated 2,000 times. Half of the outcomes cost less than {0}, and 80% cost less than {1}.', money(r.mid), money(r.high)), spending && eva.eac > r.high && say('Spending so far points higher, to {0}.', money(eva.eac))].filter(Boolean).join(' '),
+      <Figure title={started ? say('What the plan expected.') : say('Where the cost may land.')} note={say('Dots are dense where a cost is likely.')}>
         <ForecastFan simulation={e.simulation} duration={e.duration} deadline={p.deadline} spent={started ? { elapsed: t.elapsed, cost: eva.ac } : undefined} height={250} />
       </Figure>,
     );
@@ -350,16 +351,16 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
       'budget',
       'range',
       <div className="r-stats four">
-        <Stat label="Optimistic (P10)" value={money(r.low, true)} />
-        <Stat label="Most likely (P50)" value={money(r.mid, true)} />
-        <Stat strong label="Safe budget (P80)" value={money(r.high, true)} />
-        <Stat label="Pessimistic (P90)" value={money(r.top, true)} />
+        <Stat label={say('Optimistic (P10)')} value={money(r.low, true)} />
+        <Stat label={say('Most likely (P50)')} value={money(r.mid, true)} />
+        <Stat strong label={say('Safe budget (P80)')} value={money(r.high, true)} />
+        <Stat label={say('Pessimistic (P90)')} value={money(r.top, true)} />
       </div>,
     );
     add(
       'budget',
       'drivers',
-      <Figure title="What moves the cost most." note="Each bar shows the cost if only that factor were at its best or its worst." width={560}>
+      <Figure title={say('What moves the cost most.')} note={say('Each bar shows the cost if only that factor were at its best or its worst.')} width={560}>
         <RangeBars data={e.costDrivers.map((d) => ({ label: d.name, low: d.low, high: d.high, current: d.current }))} format={(x) => money(x, true)} />
       </Figure>,
     );
@@ -367,13 +368,13 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
 
   if (has('risks')) {
     const { rows, total } = e.riskRegister;
-    if (!rows.length) open('risks', 'Risks', 'No risks are recorded, so the cost range is too optimistic. Record the main risks before relying on it.');
+    if (!rows.length) open('risks', say('Risks'), say('No risks are recorded, so the cost range is too optimistic. Record the main risks before relying on it.'));
     else {
       open(
         'risks',
-        'Risks',
-        `${rows.length === 1 ? 'One risk is' : `${rows.length} risks are`} recorded. ${rows.length === 1 ? 'It is' : 'Together they are'} worth ${money(total)}, which is a sensible reserve to keep aside.`,
-        <Figure title="Likelihood and cost." note="Numbers match the table. Bigger halos mean more money at risk.">
+        say('Risks'),
+        rows.length === 1 ? say('One risk is recorded. It is worth {0}, which is a sensible reserve to keep aside.', money(total)) : say('{0} risks are recorded. Together they are worth {1}, which is a sensible reserve to keep aside.', rows.length, money(total)),
+        <Figure title={say('Likelihood and cost.')} note={say('Numbers match the table. Bigger halos mean more money at risk.')}>
           <RiskMap rows={rows} budget={e.budget} />
         </Figure>,
       );
@@ -384,11 +385,11 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
           <table>
             <thead>
               <tr>
-                <th style={{ width: 34 }}>No.</th>
-                <th>Risk</th>
-                <th className="num">Likely</th>
-                <th className="num">Cost if it happens</th>
-                <th className="num">Worth</th>
+                <th style={{ width: 34 }}>{say('No.')}</th>
+                <th>{say('Risk')}</th>
+                <th className="num">{say('Likely')}</th>
+                <th className="num">{say('Cost if it happens')}</th>
+                <th className="num">{say('Worth')}</th>
               </tr>
             </thead>
             <tbody>
@@ -413,23 +414,23 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
   if (has('return')) {
     const { annualBenefit, annualOperating, years, discountRate } = p.economics;
     const r = businessReturn(p, e);
-    if (!r) open('return', 'Business case', 'No yearly benefit has been entered, so the return cannot be judged.');
+    if (!r) open('return', say('Business case'), say('No yearly benefit has been entered, so the return cannot be judged.'));
     else {
       const { cost: c0, npv: value, payback: back, roi: gain } = r;
       open(
         'return',
-        'Business case',
-        `The project is expected to bring in ${money(annualBenefit)} a year and cost ${money(annualOperating)} a year to run. Over ${years} years it ${value >= 0 ? 'is worth doing' : 'loses money'} in today's money.`,
+        say('Business case'),
+        value >= 0 ? say('The project is expected to bring in {0} a year and cost {1} a year to run. Over {2} years it is worth doing in today\'s money.', money(annualBenefit), money(annualOperating), years) : say('The project is expected to bring in {0} a year and cost {1} a year to run. Over {2} years it loses money in today\'s money.', money(annualBenefit), money(annualOperating), years),
         <div className="r-stats">
-          <Stat strong label="Value in today's money (NPV)" value={money(value, true)} note={`At a ${pct(discountRate)} discount rate`} />
-          <Stat strong label="Return on cost (ROI)" value={`${num(gain, 0)}%`} note={`Over ${years} years`} />
-          <Stat strong label="Pays for itself in" value={back.fractional === null ? 'Never' : `${num(back.fractional)} years`} note="After delivery" />
+          <Stat strong label={say('Value in today\'s money (NPV)')} value={money(value, true)} note={say('At a {0} discount rate', pct(discountRate))} />
+          <Stat strong label={say('Return on cost (ROI)')} value={pct(gain / 100)} note={say('Over {0} years', years)} />
+          <Stat strong label={say('Pays for itself in')} value={back.fractional === null ? say('Never') : say('{0} years', num(back.fractional))} note={say('After delivery')} />
         </div>,
       );
       add(
         'return',
         'flow',
-        <Figure title="Money in and out." note={`Bars are each year. The line adds them up. Year 0 is the most likely cost in the plan, ${money(c0, true)}.`} width={560}>
+        <Figure title={say('Money in and out.')} note={say('Bars are each year. The line adds them up. Year 0 is the most likely cost in the plan, {0}.', money(c0, true))} width={560}>
           <CashflowChart flows={r.flows} cumulative={back.cumulative} />
         </Figure>,
       );
@@ -439,62 +440,61 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
   if (has('method')) {
     open(
       'method',
-      'How it was estimated',
-      `The system measures ${num(e.fp.value.fp, 0)} function points, a size counted from what people can do with it. That is about ${num(e.loc.value, 0)} lines of ${p.language}. Five methods turned the size into effort, and their average was used.`,
-      <Figure title="Effort by method." width={560}>
-        <Bars data={e.methods.map((m) => ({ label: m.method, value: m.effort, muted: !m.include, note: m.note }))} format={(x) => `${num(x)} PM`} reference={e.final.value.effort} referenceLabel="Average" />
+      say('How it was estimated'),
+      say('The system measures {0} function points, a size counted from what people can do with it. That is about {1} lines of {2}. Five methods turned the size into effort, and their average was used.', num(e.fp.value.fp, 0), num(e.loc.value, 0), tr(p.language)),
+      <Figure title={say('Effort by method.')} width={560}>
+        <Bars data={e.methods.map((m) => ({ label: m.method, value: m.effort, muted: !m.include, note: m.note }))} format={(x) => say('{0} PM', num(x))} reference={e.final.value.effort} referenceLabel={say('Average')} />
       </Figure>,
     );
-    const ratings = Object.entries(p.drivers).map(([id, r]) => `${COST_DRIVERS.find((d) => d.id === id)?.name ?? id}: ${RATING_LABELS[r].toLowerCase()}`);
+    const ratings = Object.entries(p.drivers).map(([id, r]) => `${tr(COST_DRIVERS.find((d) => d.id === id)?.name ?? id)}: ${tr(RATING_LABELS[r]).toLowerCase()}`);
     add(
       'method',
       'assumptions',
       <>
-        <h3>Assumptions</h3>
+        <h3>{say('Assumptions')}</h3>
         <dl className="r-facts">
-          <dt>Project type</dt>
-          <dd>{COCOMO_MODE_LABELS[p.mode]}</dd>
-          <dt>Labour rate</dt>
-          <dd>{money(p.rate)} per person-month</dd>
-          <dt>Size counts</dt>
+          <dt>{say('Project type')}</dt>
+          <dd>{tr(COCOMO_MODE_LABELS[p.mode])}</dd>
+          <dt>{say('Labour rate')}</dt>
+          <dd>{say('{0} per person-month', money(p.rate))}</dd>
+          <dt>{say('Size counts')}</dt>
           <dd>
-            {p.counts.EI} inputs, {p.counts.EO} outputs, {p.counts.EQ} searches, {p.counts.ILF} groups of data, {p.counts.EIF} outside systems
-          </dd>
+            {say('{0} inputs, {1} outputs, {2} searches, {3} groups of data, {4} outside systems', p.counts.EI, p.counts.EO, p.counts.EQ, p.counts.ILF, p.counts.EIF)}</dd>
           {ratings.length > 0 && (
             <>
-              <dt>Ratings</dt>
+              <dt>{say('Ratings')}</dt>
               <dd>{ratings.join('. ')}.</dd>
             </>
           )}
-          <dt>Phases</dt>
-          <dd>40% analysis and design, 20% coding, 40% testing and deployment</dd>
-          <dt>Health ratings</dt>
-          <dd>{HEALTH_RULES}</dd>
+          <dt>{say('Phases')}</dt>
+          <dd>{say('40% analysis and design, 20% coding, 40% testing and deployment')}</dd>
+          <dt>{say('Health ratings')}</dt>
+          <dd>{tr(HEALTH_RULES)}</dd>
         </dl>
       </>,
     );
-    add('method', 'limits', <p className="r-note">These figures are a forecast, not a quote. They use typical productivity values until the team's own past projects are entered.</p>, 12);
+    add('method', 'limits', <p className="r-note">{say('These figures are a forecast, not a quote. They use typical productivity values until the team\'s own past projects are entered.')}</p>, 12);
   }
 
   if (has('requirements')) {
     const text = (p.requirements || p.description).trim();
     const shown = text.slice(0, APPENDIX_CHARS);
     const [first, ...rest] = paragraphs(shown);
-    open('requirements', 'Requirements', null, <p className="r-line">{first ?? 'No requirements are saved with this project.'}</p>);
-    rest.forEach((line, i) => add('requirements', `l${i}`, <p className="r-line">{line}</p>, 7));
-    if (text.length > shown.length) add('requirements', 'more', <p className="r-note">The text is longer than this report shows. The full version is saved with the project in {APP_NAME}.</p>);
+    open('requirements', say('Requirements'), null, <p className="r-line" dir={textDir(first ?? '')}>{first ?? say('No requirements are saved with this project.')}</p>);
+    rest.forEach((line, i) => add('requirements', `l${i}`, <p className="r-line" dir={textDir(line)}>{line}</p>, 7));
+    if (text.length > shown.length) add('requirements', 'more', <p className="r-note">{say('The text is longer than this report shows. The full version is saved with the project in {0}.', APP_NAME)}</p>);
   }
 
   if (has('signoff'))
     open(
       'signoff',
-      'Sign-off',
-      `Signing confirms that this report, dated ${longDate(date)}, was reviewed.`,
+      say('Sign-off'),
+      say('Signing confirms that this report, dated {0}, was reviewed.', longDate(date)),
       <div className="r-sign">
-        {['Prepared by', 'Approved by'].map((who) => (
+        {[say('Prepared by'), say('Approved by')].map((who) => (
           <div key={who}>
             <b>{who}</b>
-            {['Name', 'Signature', 'Date'].map((x) => (
+            {[say('Name'), say('Signature'), say('Date')].map((x) => (
               <p key={x}>
                 {x} <span />
               </p>
@@ -509,13 +509,13 @@ export function reportBlocks({ project: p, estimate: e, github, details, date, s
 
 export function Contents({ sections, pageOf }: { sections: SectionId[]; pageOf: (id: SectionId) => number | undefined }) {
   return (
-    <nav className="r-contents" aria-label="Contents of the report">
-      <h2>Contents</h2>
+    <nav className="r-contents" aria-label={say('Contents of the report')}>
+      <h2>{say('Contents')}</h2>
       <ol>
         {numbered(sections).map((s, i) => (
           <li key={s.id}>
             <span className="num">{i + 1}</span>
-            <span>{s.label}</span>
+            <span>{tr(s.label)}</span>
             <i aria-hidden="true" />
             <span className="num">{pageOf(s.id) ?? ''}</span>
           </li>
@@ -533,10 +533,10 @@ export function Cover({ project: p, estimate: e, details, author, date }: Report
           <Mark />
           <Wordmark />
         </span>
-        <span>{p.status}</span>
+        <span>{tr(p.status)}</span>
       </div>
       <div className="r-cover-title">
-        <p>Project report</p>
+        <p>{say('Project report')}</p>
         <h1 style={{ fontSize: p.name.length > 34 ? 40 : p.name.length > 20 ? 52 : 66 }}>{p.name}</h1>
       </div>
       <ForecastArt estimate={e} seed={hashSeed(p.id)} />
@@ -544,23 +544,23 @@ export function Cover({ project: p, estimate: e, details, author, date }: Report
         <p className="r-cover-verdict">{verdict(p, e).headline}</p>
         <dl>
           <div>
-            <dt>Prepared by</dt>
+            <dt>{say('Prepared by')}</dt>
             <dd>{author.name}</dd>
             {author.role && <dd className="quiet">{author.role}</dd>}
           </div>
           {details.preparedFor && (
             <div>
-              <dt>Prepared for</dt>
+              <dt>{say('Prepared for')}</dt>
               <dd>{details.preparedFor}</dd>
             </div>
           )}
           <div>
-            <dt>Date</dt>
+            <dt>{say('Date')}</dt>
             <dd>{longDate(date)}</dd>
           </div>
           <div>
-            <dt>Stage</dt>
-            <dd>{isStarted(e) ? `Month ${num(e.timeline.elapsed)} of ${num(e.duration)}` : 'Before the start'}</dd>
+            <dt>{say('Stage')}</dt>
+            <dd>{isStarted(e) ? say('Month {0} of {1}', num(e.timeline.elapsed), num(e.duration)) : say('Before the start')}</dd>
           </div>
         </dl>
       </div>

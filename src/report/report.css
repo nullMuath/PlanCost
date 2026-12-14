@@ -6,7 +6,7 @@
 }
 .report-bar h1 { font-size: 1.5rem; line-height: 1.6; }
 .report-bar select {
-  font: inherit; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.01em; color: var(--text); background: none; border: 0; border-radius: 8px; padding: 2px 4px; margin-right: auto;
+  font: inherit; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.01em; color: var(--text); background: none; border: 0; border-radius: 8px; padding: 2px 4px; margin-inline-end: auto;
   min-width: 0; max-width: 100%; field-sizing: content; text-overflow: ellipsis; cursor: pointer;
 }
 .report-bar select:hover { background: var(--track); }
@@ -22,7 +22,7 @@
 .report-outline input { margin: 0; width: 18px; height: 18px; cursor: pointer; }
 .report-outline li button {
   display: flex; justify-content: space-between; gap: 10px; align-items: center; min-height: 33px; padding: 4px 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 0.94rem;
-  text-align: left; color: var(--text-2); cursor: pointer;
+  text-align: start; color: var(--text-2); cursor: pointer;
 }
 .report-outline li.on button { color: var(--text); font-weight: 600; }
 .report-outline li button:hover { background: var(--track); }
@@ -43,13 +43,13 @@
 .sheet-open:hover { box-shadow: 0 0 0 3px var(--accent); }
 .sheet-open span { position: absolute; top: calc(100% + 7px); inset-inline: 0; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--text-2); }
 /* Buttons on the paper keep their real size however small the paper is drawn. */
-.sheet .sheet-edit { position: absolute; top: 0; right: 0; scale: var(--zoom, 1); transform-origin: 100% 0; }
-.sheet .sheet-edit.on-cover { top: auto; bottom: 168px; right: 68px; transform-origin: 100% 100%; background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.5); color: #fff; }
+.sheet .sheet-edit { position: absolute; top: 0; inset-inline-end: 0; scale: var(--zoom, 1); transform-origin: 100% 0; }
+.sheet .sheet-edit.on-cover { top: auto; bottom: 168px; inset-inline-end: 68px; transform-origin: 100% 100%; background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.5); color: #fff; }
 .sheet .sheet-edit.on-cover:hover { background: rgb(255 255 255 / 0.26); }
 .report-desk.all .sheet-edit { visibility: hidden; }
 
 .report-drawer {
-  position: fixed; inset: 0 auto 0 0; width: min(480px, 100vw); height: 100dvh; max-height: none; max-width: none; margin: 0; padding: 0; border: 0; overflow-y: auto; background: var(--surface); color: var(--text);
+  position: fixed; inset-block: 0; inset-inline: 0 auto; width: min(480px, 100vw); height: 100dvh; max-height: none; max-width: none; margin: 0; padding: 0; border: 0; overflow-y: auto; background: var(--surface); color: var(--text);
   box-shadow: 0 0 60px rgb(30 20 32 / 0.35); transition: translate 0.3s var(--ease);
 }
 .report-drawer > div { display: grid; gap: 22px; padding: 22px 26px 30px; }
@@ -67,9 +67,9 @@
   .report-outline { position: static; }
   .report-outline .filter { width: auto; }
   .report-outline ul { display: flex; flex-wrap: wrap; gap: 7px; }
-  .report-outline li { display: flex; gap: 0; padding-left: 10px; border: 1px solid var(--border-strong); border-radius: 9px; }
+  .report-outline li { display: flex; gap: 0; padding-inline-start: 10px; border: 1px solid var(--border-strong); border-radius: 9px; }
   .report-outline li.on { background: var(--accent-soft); border-color: transparent; }
-  .report-outline li button { min-height: 38px; padding: 4px 11px 4px 8px; }
+  .report-outline li button { min-height: 38px; padding-block: 4px; padding-inline: 8px 11px; }
   .report-outline li .num { display: none; }
 }
 @media (max-width: 860px) {
@@ -81,7 +81,7 @@
   .report-bar h1, .report-bar .wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .report-bar select { font-size: 1.08rem; font-weight: 650; min-height: 40px; }
   .report-bar .btn { padding-inline: 11px; }
-  .report-drawer { inset: auto 0 0; width: 100vw; height: 82dvh; border-radius: 18px 18px 0 0; }
+  .report-drawer { inset-block: auto 0; inset-inline: 0; width: 100vw; height: 82dvh; border-radius: 18px 18px 0 0; }
   @starting-style { .report-drawer[open] { translate: 0 100%; } }
 }
 
@@ -110,7 +110,7 @@
 .r-note { font-size: 12px; color: var(--text-2); max-width: 88ch; }
 .r-body table { font-size: 12.5px; }
 .r-body th { font-size: 12px; }
-.r-body th, .r-body td { padding: 8px 12px 8px 0; }
+.r-body th, .r-body td { padding-block: 8px; padding-inline: 0 12px; }
 .r-body thead th { border-bottom: 1.5px solid var(--text); }
 
 .r-health { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 10px; overflow: hidden; gap: 3px; }
@@ -142,16 +142,16 @@
 
 
 .r-options { background: var(--accent-soft); border-radius: 10px; padding: 11px 18px 12px; }
-.r-options ul { margin: 0 0 5px; padding-left: 18px; font-size: 14px; display: grid; gap: 3px; }
+.r-options ul { margin: 0 0 5px; padding-inline-start: 18px; font-size: 14px; display: grid; gap: 3px; }
 .r-attention li:last-child { border-bottom: 0; }
 .r-bars { display: grid; gap: 13px; }
 .r-bars > div { display: grid; grid-template-columns: 96px minmax(0, 1fr) 56px 148px; gap: 14px; align-items: center; }
 .r-bars > div > div { position: relative; height: 24px; background: var(--track); border-radius: 5px; }
-.r-bars i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; }
+.r-bars i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 5px; }
 .r-bars u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
-.r-bars strong { font-size: 17px; text-align: right; }
+.r-bars strong { font-size: 17px; text-align: end; }
 .r-bars small { font-size: 12px; color: var(--text-2); }
-.r-done { display: grid; grid-template-columns: minmax(0, 1fr) 38px; gap: 8px; align-items: center; text-align: right; }
+.r-done { display: grid; grid-template-columns: minmax(0, 1fr) 38px; gap: 8px; align-items: center; text-align: end; }
 .r-done > span:first-child { height: 9px; border-radius: 5px; background: var(--track); overflow: hidden; }
 .r-done i { display: block; height: 100%; background: var(--chart-1); }
 
@@ -211,3 +211,11 @@
   .sheet-frame:last-child { break-after: auto; }
   .sheet { scale: none !important; box-shadow: none; }
 }
+
+/* ---------- Arabic, right to left ---------- */
+:root[dir='rtl'] .sheet { transform-origin: 100% 0; }
+:root[dir='rtl'] .sheet .sheet-edit { transform-origin: 0 0; }
+:root[dir='rtl'] .sheet .sheet-edit.on-cover { transform-origin: 0 100%; }
+:root[lang='ar'] .r-cover-title h1 { line-height: 1.3; }
+@starting-style { :root[dir='rtl'] .report-drawer[open] { translate: 100% 0; } }
+@media (max-width: 640px) { @starting-style { :root[dir='rtl'] .report-drawer[open] { translate: 0 100%; } } }

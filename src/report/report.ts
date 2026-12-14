@@ -3,26 +3,27 @@ import { DAYS_PER_MONTH, npv, payback, roi, type ProjectEstimate, type ProjectIn
 import { findWorkable } from '../ai/whatIf';
 import type { Tone } from '../components/verdict';
 import { money, num, pct } from '../components/format';
+import { getLang, locale, mark, say } from '../i18n';
 
 export const SECTIONS = [
-  { id: 'cover', label: 'Cover', hint: 'Title, author and the forecast as artwork' },
-  { id: 'contents', label: 'Contents', hint: 'Sections with page numbers' },
-  { id: 'summary', label: 'Summary', hint: 'The answer, health and key figures' },
-  { id: 'progress', label: 'Progress', hint: 'Work done against time and money' },
-  { id: 'schedule', label: 'Schedule', hint: 'Phases, dates and chance of finishing' },
-  { id: 'budget', label: 'Budget', hint: 'Cost range and what drives it' },
-  { id: 'risks', label: 'Risks', hint: 'Risk map and register' },
-  { id: 'return', label: 'Business case', hint: 'Return, payback and cash flow' },
-  { id: 'method', label: 'How it was estimated', hint: 'Size, methods and assumptions' },
-  { id: 'requirements', label: 'Requirements', hint: 'The text the estimate is based on' },
-  { id: 'signoff', label: 'Sign-off', hint: 'Space for names and signatures' },
+  { id: 'cover', label: mark('Cover'), hint: mark('Title, author and the forecast as artwork') },
+  { id: 'contents', label: mark('Contents'), hint: mark('Sections with page numbers') },
+  { id: 'summary', label: mark('Summary'), hint: mark('The answer, health and key figures') },
+  { id: 'progress', label: mark('Progress'), hint: mark('Work done against time and money') },
+  { id: 'schedule', label: mark('Schedule'), hint: mark('Phases, dates and chance of finishing') },
+  { id: 'budget', label: mark('Budget'), hint: mark('Cost range and what drives it') },
+  { id: 'risks', label: mark('Risks'), hint: mark('Risk map and register') },
+  { id: 'return', label: mark('Business case'), hint: mark('Return, payback and cash flow') },
+  { id: 'method', label: mark('How it was estimated'), hint: mark('Size, methods and assumptions') },
+  { id: 'requirements', label: mark('Requirements'), hint: mark('The text the estimate is based on') },
+  { id: 'signoff', label: mark('Sign-off'), hint: mark('Space for names and signatures') },
 ] as const;
 export type SectionId = (typeof SECTIONS)[number]['id'];
 
 export const PRESETS: Record<'short' | 'manager' | 'full', { label: string; sections: SectionId[] }> = {
-  short: { label: 'Short', sections: ['summary', 'progress'] },
-  manager: { label: 'Manager', sections: ['cover', 'contents', 'summary', 'progress', 'schedule', 'budget', 'risks', 'return', 'signoff'] },
-  full: { label: 'Everything', sections: SECTIONS.map((s) => s.id) },
+  short: { label: mark('Short'), sections: ['summary', 'progress'] },
+  manager: { label: mark('Manager'), sections: ['cover', 'contents', 'summary', 'progress', 'schedule', 'budget', 'risks', 'return', 'signoff'] },
+  full: { label: mark('Everything'), sections: SECTIONS.map((s) => s.id) },
 };
 
 /** What a person typed for one project's report. */
@@ -65,17 +66,18 @@ export function saveReport(s: Saved) {
 
 export const isStarted = (e: ProjectEstimate) => e.timeline.status.kind !== 'not-started';
 
-export const longDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+export const longDate = (d: Date) => d.toLocaleDateString(getLang() === 'ar' ? locale() : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** A moment in the project: a date when the start is known, otherwise "Month 3.4". */
 export function moment(month: number, start: string): string {
-  if (!Number.isFinite(month)) return 'Not known';
+  if (!Number.isFinite(month)) return say('Not known');
   const from = start ? new Date(`${start}T12:00:00`) : null;
-  if (!from || Number.isNaN(from.getTime())) return `Month ${num(month)}`;
+  if (!from || Number.isNaN(from.getTime())) return say('Month {0}', num(month));
   return longDate(new Date(from.getTime() + month * DAYS_PER_MONTH * 86_400_000));
 }
 
 export interface Health {
+  id: 'time' | 'cost' | 'risk' | 'estimate';
   area: string;
   tone: Tone;
   word: string;
@@ -94,27 +96,27 @@ export function health(p: ProjectInput, e: ProjectEstimate): Health[] {
   const agree = e.final.value.agreement;
 
   const time = (): Reading => {
-    if (t.status.kind === 'finished') return { tone: 'good', word: 'Finished' };
-    if (!started) return e.feasibility === 'On track' ? { tone: 'good', word: 'Fits' } : e.feasibility === 'Compressed' ? { tone: 'warn', word: 'Tight' } : { tone: 'bad', word: 'Too short' };
-    if (!Number.isFinite(finish) || finish - p.deadline > 0.1) return { tone: 'bad', word: 'Late' };
-    return t.status.kind === 'behind' ? { tone: 'warn', word: 'Behind plan' } : { tone: 'good', word: 'On time' };
+    if (t.status.kind === 'finished') return { tone: 'good', word: say('Finished') };
+    if (!started) return e.feasibility === 'On track' ? { tone: 'good', word: say('Fits') } : e.feasibility === 'Compressed' ? { tone: 'warn', word: say('Tight') } : { tone: 'bad', word: say('Too short') };
+    if (!Number.isFinite(finish) || finish - p.deadline > 0.1) return { tone: 'bad', word: say('Late') };
+    return t.status.kind === 'behind' ? { tone: 'warn', word: say('Behind plan') } : { tone: 'good', word: say('On time') };
   };
   const cost = (): Reading => {
-    if (!spending) return { tone: 'neutral', word: 'No spending yet' };
-    if (eva.eac > e.simulation.p80) return { tone: 'bad', word: 'Over budget' };
-    return eva.eac > e.budget * 1.05 ? { tone: 'warn', word: 'Above plan' } : { tone: 'good', word: 'On budget' };
+    if (!spending) return { tone: 'neutral', word: say('No spending yet') };
+    if (eva.eac > e.simulation.p80) return { tone: 'bad', word: say('Over budget') };
+    return eva.eac > e.budget * 1.05 ? { tone: 'warn', word: say('Above plan') } : { tone: 'good', word: say('On budget') };
   };
   const risk = (): Reading => {
-    if (p.risks.length === 0) return { tone: 'warn', word: 'None recorded' };
-    return share > 0.15 ? { tone: 'bad', word: 'High' } : share > 0.05 ? { tone: 'warn', word: 'Medium' } : { tone: 'good', word: 'Low' };
+    if (p.risks.length === 0) return { tone: 'warn', word: say('None recorded') };
+    return share > 0.15 ? { tone: 'bad', word: say('High') } : share > 0.05 ? { tone: 'warn', word: say('Medium') } : { tone: 'good', word: say('Low') };
   };
-  const estimate = (): Reading => (agree >= 0.7 ? { tone: 'good', word: 'Solid' } : agree >= 0.5 ? { tone: 'warn', word: 'Fair' } : { tone: 'bad', word: 'Uncertain' });
+  const estimate = (): Reading => (agree >= 0.7 ? { tone: 'good', word: say('Solid') } : agree >= 0.5 ? { tone: 'warn', word: say('Fair') } : { tone: 'bad', word: say('Uncertain') });
 
   return [
-    { area: 'Time', ...time(), detail: `${started ? 'Finish' : 'Needs'} ${started ? 'month ' : ''}${num(finish)}${started ? '' : ' months'}, deadline month ${num(p.deadline)}` },
-    { area: 'Cost', ...cost(), detail: spending ? `${money(eva.eac, true)} expected, ${money(e.budget, true)} planned` : `${money(e.budget, true)} planned` },
-    { area: 'Risk', ...risk(), detail: p.risks.length ? `Exposure is ${pct(share)} of the budget` : 'The cost range is too optimistic' },
-    { area: 'Estimate', ...estimate(), detail: `Lowest method is ${pct(agree)} of the highest` },
+    { id: 'time', area: say('Time'), ...time(), detail: started ? say('Finish month {0}, deadline month {1}', num(finish), num(p.deadline)) : say('Needs {0} months, deadline month {1}', num(finish), num(p.deadline)) },
+    { id: 'cost', area: say('Cost'), ...cost(), detail: spending ? say('{0} expected, {1} planned', money(eva.eac, true), money(e.budget, true)) : say('{0} planned', money(e.budget, true)) },
+    { id: 'risk', area: say('Risk'), ...risk(), detail: p.risks.length ? say('Exposure is {0} of the budget', pct(share)) : say('The cost range is too optimistic') },
+    { id: 'estimate', area: say('Estimate'), ...estimate(), detail: say('Lowest method is {0} of the highest', pct(agree)) },
   ];
 }
 
@@ -123,8 +125,8 @@ export function waysOut(p: ProjectInput, e: ProjectEstimate): string[] {
   if (e.timeline.status.kind === 'finished') return [];
   const w = findWorkable(p, {});
   const out: string[] = [];
-  if (w?.deadlineAtThisScope) out.push(`Keep all features and move the deadline from month ${num(p.deadline)} to month ${num(w.deadlineAtThisScope)}.`);
-  if (w?.scopePercentForThisDeadline) out.push(`Keep the deadline and cut ${-w.scopePercentForThisDeadline}% of the features.`);
+  if (w?.deadlineAtThisScope) out.push(say('Keep all features and move the deadline from month {0} to month {1}.', num(p.deadline), num(w.deadlineAtThisScope)));
+  if (w?.scopePercentForThisDeadline) out.push(say('Keep the deadline and cut {0}% of the features.', -w.scopePercentForThisDeadline));
   return out;
 }
 
@@ -150,8 +152,9 @@ export function businessReturn(p: ProjectInput, e: ProjectEstimate) {
   };
 }
 
-export const HEALTH_RULES =
-  'Time is late when the forecast finish passes the deadline. Cost is above plan over 105% of the budget, and over budget past the 80% line of the forecast. Risk is medium over 5% of the budget and high over 15%. The estimate is solid when the lowest method is at least 70% of the highest, and fair from 50%.';
+export const HEALTH_RULES = mark(
+  'Time is late when the forecast finish passes the deadline. Cost is above plan over 105% of the budget, and over budget past the 80% line of the forecast. Risk is medium over 5% of the budget and high over 15%. The estimate is solid when the lowest method is at least 70% of the highest, and fair from 50%.',
+);
 
 export interface Milestone {
   id: string;

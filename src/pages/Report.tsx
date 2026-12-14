@@ -4,7 +4,7 @@ import { projectFacts } from '../ai/facts';
 import { statusUpdate } from '../ai/localAssistant';
 import { useAiSource, writeSummary } from '../ai/client';
 import { recordWorkHistory } from '../data/history';
-import { useProfiles } from '../data/profiles';
+import { profileName, useProfiles } from '../data/profiles';
 import { useProjects, type StoredProject } from '../data/store';
 import { getCache, getTracking, githubView, useTrackingVersion, withLiveProgress } from '../github/tracking';
 import { navigate, projectPath, withTransition } from '../router';
@@ -14,6 +14,7 @@ import { toast } from '../components/uiState';
 import { Contents, Cover, reportBlocks, type Block, type ReportData } from '../report/blocks';
 import { NO_DETAILS, PRESETS, SECTIONS, loadReport, longDate, paginate, saveReport, type ReportDetails, type SectionId } from '../report/report';
 import '../report/report.css';
+import { getLang, list, say, stripMarks, tr } from '../i18n';
 
 /** A4 at 96 pixels per inch. ROOM is the height left between the header and the footer. */
 const SHEET = { width: 794, height: 1123 };
@@ -27,10 +28,10 @@ export function Report({ id }: { id?: string }) {
     return (
       <div className="page">
         <div className="card empty">
-          <h2>{id ? 'Project not found' : 'No projects to report on'}</h2>
+          <h2>{id ? say('Project not found') : say('No projects to report on')}</h2>
           <div className="row">
             <a className="btn" href={id ? '#/projects' : '#/new'}>
-              {id ? 'Back to projects' : 'Estimate a project'}
+              {id ? say('Back to projects') : say('Estimate a project')}
             </a>
           </div>
         </div>
@@ -84,9 +85,9 @@ function Builder({ stored, projects }: { stored: StoredProject; projects: Stored
     try {
       const { value, trace } = await writeSummary(data.project);
       edit({ summary: value.paragraphs.join('\n\n'), basis, model: trace.model });
-      if (value.unsupported.length) setProblem(`Check these figures. They are not among the project's results: ${value.unsupported.join(', ')}.`);
+      if (value.unsupported.length) setProblem(say('Check these figures. They are not among the project\'s results: {0}.', value.unsupported.join(', ')));
     } catch (e) {
-      setProblem(e instanceof Error ? e.message : 'The AI could not be reached.');
+      setProblem(e instanceof Error ? tr(e.message) : say('The AI could not be reached.'));
     } finally {
       setBusy(false);
     }
@@ -96,17 +97,17 @@ function Builder({ stored, projects }: { stored: StoredProject; projects: Stored
     const { summary, basis: was, model: by } = details;
     setProblem('');
     edit({ summary: '', basis: undefined, model: undefined });
-    toast('Standard text restored', () => edit({ summary, basis: was, model: by }));
+    toast(say('Standard text restored'), () => edit({ summary, basis: was, model: by }));
   }
 
   const report: ReportData = useMemo(
-    () => ({ project: data.project, estimate: data.estimate, github: data.github, details, author: active, date, sections }),
+    () => ({ project: data.project, estimate: data.estimate, github: data.github, details, author: { name: profileName(active), role: tr(active.role) }, date, sections }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, saved, active, date, sections],
+    [data, saved, active, date, sections, getLang()],
   );
 
   // Browsers name the PDF after the page title.
-  const file = `${stored.name.replace(/[\\/:*?"<>|]+/g, ' ').trim()} report ${date.toISOString().slice(0, 10)}`;
+  const file = stripMarks(say('{0} report {1}', stored.name.replace(/[\\/:*?"<>|]+/g, ' ').trim(), date.toISOString().slice(0, 10)));
   useEffect(() => {
     let title = '';
     const before = () => {
@@ -128,7 +129,7 @@ function Builder({ stored, projects }: { stored: StoredProject; projects: Stored
     <div className="page report">
       <header className="report-bar no-print">
         <h1>
-          <label htmlFor="rp-project">Report</label>
+          <label htmlFor="rp-project">{say('Report')}</label>
         </h1>
         <select id="rp-project" value={stored.id} onChange={(e) => navigate(projectPath(e.target.value, 'report').slice(1))}>
           {projects.map((p) => (
@@ -138,7 +139,7 @@ function Builder({ stored, projects }: { stored: StoredProject; projects: Stored
           ))}
         </select>
         <button className="btn" onClick={() => setEditing('details')}>
-          <Icon name="edit" /> <span className="wide">Edit</span>
+          <Icon name="edit" /> <span className="wide">{say('Edit')}</span>
         </button>
         <button
           className="btn btn-primary"
@@ -161,28 +162,26 @@ function Builder({ stored, projects }: { stored: StoredProject; projects: Stored
         >
           <Icon name="download" />{' '}
           <span>
-            <span className="wide">Save as </span>PDF
-          </span>
+            <span className="wide">{say('Save as')}{' '}</span>PDF</span>
         </button>
       </header>
       <Workspace report={report} setSections={setSections} onEdit={setEditing}>
         {stale && sections.includes('summary') && (
           <div className="notice report-notice no-print" role="status">
-            <span>The project changed after the summary was written, so its figures may be out of date.</span>
-            <button className="btn btn-sm" onClick={() => setEditing('summary')}>
-              Review it
-            </button>
+            <span>{say('The project changed after the summary was written, so its figures may be out of date.')}</span>
+            <button className="btn btn-sm" onClick={() => setEditing('summary')}>{say('Review it')}</button>
           </div>
         )}
       </Workspace>
       {editing && (
         <Drawer focus={editing} onClose={() => setEditing(null)}>
           <div className="field">
-            <label htmlFor="rp-summary">Summary</label>
-            {details.summary && details.model && <AiLabel>Written by {details.model}</AiLabel>}
+            <label htmlFor="rp-summary">{say('Summary')}</label>
+            {details.summary && details.model && <AiLabel>{say('Written by {0}', details.model)}</AiLabel>}
             <div className={busy ? 'analysing' : ''}>
               <textarea
                 id="rp-summary"
+                dir="auto"
                 className="input"
                 rows={8}
                 maxLength={2400}
@@ -191,11 +190,9 @@ function Builder({ stored, projects }: { stored: StoredProject; projects: Stored
                 onChange={(e) => edit({ summary: e.target.value, basis })}
               />
             </div>
-            {!sections.includes('summary') && <p className="small muted">The summary is not in this report. Switch it on in the outline.</p>}
+            {!sections.includes('summary') && <p className="small muted">{say('The summary is not in this report. Switch it on in the outline.')}</p>}
             {stale && (
-              <p className="notice" role="status">
-                The project changed after this was written, so its figures may be out of date.
-              </p>
+              <p className="notice" role="status">{say('The project changed after this was written, so its figures may be out of date.')}</p>
             )}
             {problem && (
               <p className="notice" role="alert">
@@ -205,34 +202,31 @@ function Builder({ stored, projects }: { stored: StoredProject; projects: Stored
             <div className="row" style={{ gap: 8 }}>
               {source === 'model' && (
                 <button className="btn btn-ai btn-sm" disabled={busy} onClick={() => void write()}>
-                  {busy ? 'Writing…' : `Write ${details.summary ? 'again ' : ''}with ${model!.name}`}
+                  {busy ? say('Writing…') : details.summary ? say('Write again with {0}', model!.name) : say('Write with {0}', model!.name)}
                 </button>
               )}
               {details.summary && !busy && (
-                <button className="btn btn-ghost btn-sm" onClick={restore}>
-                  Use the standard text
-                </button>
+                <button className="btn btn-ghost btn-sm" onClick={restore}>{say('Use the standard text')}</button>
               )}
             </div>
           </div>
           <div className="report-pair">
             <div className="field">
-              <label htmlFor="rp-for">Prepared for</label>
-              <input id="rp-for" className="input" maxLength={80} value={details.preparedFor} placeholder="Name or team" onChange={(e) => edit({ preparedFor: e.target.value })} />
+              <label htmlFor="rp-for">{say('Prepared for')}</label>
+              <input id="rp-for" className="input" dir="auto" maxLength={80} value={details.preparedFor} placeholder={say('Name or team')} onChange={(e) => edit({ preparedFor: e.target.value })} />
             </div>
             <div className="field">
-              <label htmlFor="rp-start">Project start</label>
+              <label htmlFor="rp-start">{say('Project start')}</label>
               <input id="rp-start" className="input" type="date" value={details.start} onChange={(e) => edit({ start: e.target.value })} />
             </div>
-            <p className="small muted">With a start date, the report shows calendar dates.</p>
+            <p className="small muted">{say('With a start date, the report shows calendar dates.')}</p>
           </div>
           <div className="field">
-            <span className="label">Prepared by</span>
+            <span className="label">{say('Prepared by')}</span>
             <p>
-              {active.name}
-              {active.role && `, ${active.role}`}{' '}
+              {list([profileName(active), tr(active.role)].filter(Boolean))}{' '}
               <a className="small" href="#/profile">
-                {active.id === 'guest' ? 'Add your name' : 'Change'}
+                {active.id === 'guest' ? say('Add your name') : say('Change')}
               </a>
             </p>
           </div>
@@ -256,13 +250,11 @@ function Drawer({ focus, onClose, children }: { focus: Editing; onClose: () => v
     <dialog ref={ref} className="report-drawer no-print" aria-labelledby="rp-drawer" onClose={onClose} onClick={(e) => e.target === ref.current && ref.current?.close()}>
       <div>
         <header>
-          <h2 id="rp-drawer">Edit the report</h2>
-          <button className="btn btn-primary btn-sm" onClick={() => ref.current?.close()}>
-            Done
-          </button>
+          <h2 id="rp-drawer">{say('Edit the report')}</h2>
+          <button className="btn btn-primary btn-sm" onClick={() => ref.current?.close()}>{say('Done')}</button>
         </header>
         {children}
-        <p className="small muted">Changes are saved as you type.</p>
+        <p className="small muted">{say('Changes are saved as you type.')}</p>
       </div>
     </dialog>
   );
@@ -280,7 +272,7 @@ function Workspace({ report, setSections, onEdit, children }: { report: ReportDa
     // The page numbers are filled in on the page; here the contents only need their height.
     if (sections.includes('contents') && list.length) list.unshift({ key: 'contents', section: 'contents', gap: 0, node: <Contents sections={sections} pageOf={() => 0} /> });
     return list;
-  }, [report, sections]);
+  }, [report, sections, getLang()]);
 
   const measure = useRef<HTMLDivElement>(null);
   const [heights, setHeights] = useState<Record<string, number>>({});
@@ -391,15 +383,15 @@ function Workspace({ report, setSections, onEdit, children }: { report: ReportDa
   const open = (page: number) =>
     view === 'all' && (
       <button className="sheet-open no-print" onClick={() => go(`.sheet-frame[data-page='${page}']`)}>
-        <span>Page {page}</span>
+        <span>{say('Page {0}', page)}</span>
       </button>
     );
 
   return (
     <div className="report-layout">
-      <aside className="report-outline no-print" aria-label="Outline">
+      <aside className="report-outline no-print" aria-label={say('Outline')}>
         <Segmented
-          label="Report length"
+          label={say('Report length')}
           value={preset}
           onChange={(k) => setSections(PRESETS[k as keyof typeof PRESETS].sections)}
           options={Object.entries(PRESETS).map(([id, p]) => ({ id, label: p.label }))}
@@ -408,23 +400,23 @@ function Workspace({ report, setSections, onEdit, children }: { report: ReportDa
           {SECTIONS.map((s) => {
             const on = sections.includes(s.id);
             return (
-              <li key={s.id} className={on ? 'on' : ''} title={s.hint}>
-                <input type="checkbox" aria-label={`Include ${s.label}`} checked={on} onChange={(e) => toggle(s.id, e.target.checked)} />
-                <button aria-current={on && view === 'read' && here === s.id ? 'location' : undefined} aria-label={on ? `Go to ${s.label}, page ${pageOf(s.id)}` : `Add ${s.label}`} onClick={() => (on ? goTo(s.id) : toggle(s.id, true))}>
-                  <span>{s.label}</span>
-                  <span className="num">{on ? pageOf(s.id) : 'Add'}</span>
+              <li key={s.id} className={on ? 'on' : ''} title={tr(s.hint)}>
+                <input type="checkbox" aria-label={say('Include {0}', tr(s.label))} checked={on} onChange={(e) => toggle(s.id, e.target.checked)} />
+                <button aria-current={on && view === 'read' && here === s.id ? 'location' : undefined} aria-label={on ? say('Go to {0}, page {1}', tr(s.label), pageOf(s.id)) : say('Add {0}', tr(s.label))} onClick={() => (on ? goTo(s.id) : toggle(s.id, true))}>
+                  <span>{tr(s.label)}</span>
+                  <span className="num">{on ? pageOf(s.id) : say('Add')}</span>
                 </button>
               </li>
             );
           })}
         </ul>
         <Segmented
-          label="View"
+          label={say('View')}
           value={view}
           onChange={(v) => v !== view && change(v)}
           options={[
-            { id: 'read', label: 'Read' },
-            { id: 'all', label: total > 1 ? `All ${total} pages` : 'All pages' },
+            { id: 'read', label: say('Read') },
+            { id: 'all', label: total > 1 ? say('All {0} pages', total) : say('All pages') },
           ]}
         />
       </aside>
@@ -432,12 +424,10 @@ function Workspace({ report, setSections, onEdit, children }: { report: ReportDa
         {children}
         {total === 0 && (
           <div className="card empty no-print">
-            <h2>The report is empty</h2>
-            <p className="muted">Add a section, or start with the usual ones.</p>
+            <h2>{say('The report is empty')}</h2>
+            <p className="muted">{say('Add a section, or start with the usual ones.')}</p>
             <div className="row">
-              <button className="btn btn-primary" onClick={() => setSections(PRESETS.manager.sections)}>
-                Use the manager report
-              </button>
+              <button className="btn btn-primary" onClick={() => setSections(PRESETS.manager.sections)}>{say('Use the manager report')}</button>
             </div>
           </div>
         )}
@@ -453,21 +443,20 @@ function Workspace({ report, setSections, onEdit, children }: { report: ReportDa
         <div ref={desk} className={`report-desk ${view}`}>
           {offset > 0 && (
             <div className="sheet-frame" style={frame} data-page={1}>
-              <article className="sheet" style={paper} aria-label="Cover" data-start="cover" inert={view === 'all'}>
+              <article className="sheet" style={paper} aria-label={say('Cover')} data-start="cover" inert={view === 'all'}>
                 <Cover {...report} />
                 <button className="btn btn-sm sheet-edit on-cover no-print" onClick={() => onEdit('details')}>
-                  <Icon name="edit" /> Edit details
-                </button>
+                  <Icon name="edit" />{' '}{say('Edit details')}</button>
               </article>
               {open(1)}
             </div>
           )}
           {pages.map((page, n) => (
             <div className="sheet-frame" style={frame} key={n} data-page={n + 1 + offset}>
-              <article className="sheet" style={paper} aria-label={`Page ${n + 1 + offset}`} inert={view === 'all'}>
+              <article className="sheet" style={paper} aria-label={say('Page {0}', n + 1 + offset)} inert={view === 'all'}>
                 <header>
                   <b>{project.name}</b>
-                  <span>Project report, {longDate(date)}</span>
+                  <span>{say('Project report, {0}', longDate(date))}</span>
                 </header>
                 <div className="r-body">
                   {page.map((i, at) => (
@@ -475,19 +464,16 @@ function Workspace({ report, setSections, onEdit, children }: { report: ReportDa
                       {blocks[i].key === 'contents' ? <Contents sections={sections} pageOf={pageOf} /> : blocks[i].node}
                       {blocks[i].key === 'summary-start' && (
                         <button className="btn btn-sm sheet-edit no-print" onClick={() => onEdit('summary')}>
-                          <Icon name="edit" /> Edit summary
-                        </button>
+                          <Icon name="edit" />{' '}{say('Edit summary')}</button>
                       )}
                     </div>
                   ))}
                 </div>
                 <footer>
                   <span>
-                    {author.name}
-                    {author.role && `, ${author.role}`}
+                    {list([author.name, author.role].filter(Boolean))}
                   </span>
-                  <span className="num">
-                    Page {n + 1 + offset} of {total}
+                  <span className="num">{say('Page {0} of {1}', n + 1 + offset, total)}
                   </span>
                 </footer>
               </article>
