@@ -1,6 +1,5 @@
-import express from 'express';
-import { githubRouter } from './routes/github.ts';
-import { aiRouter } from './routes/ai.ts';
+import { createApp } from './app.ts';
+import { aiName } from './routes/ai.ts';
 
 // Load .env if present (Node ≥ 20.12). Missing file is fine: everything is optional.
 try {
@@ -9,17 +8,11 @@ try {
   /* no .env */
 }
 
-const app = express();
-app.disable('x-powered-by');
-
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true });
-});
-app.use('/api/github', githubRouter());
-app.use('/api/ai', aiRouter());
-
+const app = createApp();
 const port = Number(process.env.API_PORT ?? 8787);
-app.listen(port, () => {
+// This machine only by default: the server can spend an AI key and read private repositories.
+const host = process.env.API_HOST?.trim() || '127.0.0.1';
+app.listen(port, host, () => {
   const token = process.env.GITHUB_TOKEN?.trim() ? 'set (private repos available)' : 'not set (public repos only)';
-  console.log(`API server on http://localhost:${port} · GitHub token ${token}`);
+  console.log(`API server on http://localhost:${port} · GitHub token ${token} · AI ${aiName() ? `on (${aiName()})` : 'off (built-in assistant only)'}`);
 });
