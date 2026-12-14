@@ -5,6 +5,18 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>%APP_NAME%</title>
+    <script>
+      // Language and reading direction before the first paint. Same rule as src/i18n/index.ts.
+      (function () {
+        var lang = null;
+        try {
+          lang = localStorage.getItem('app.lang');
+        } catch (e) {}
+        if (lang !== 'ar' && lang !== 'en') lang = /^ar\b/i.test(navigator.language) ? 'ar' : 'en';
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
