@@ -9,42 +9,42 @@
  */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f6f4ee, #121418);
-  --surface: light-dark(#ffffff, #1a1d24);
-  --surface-2: light-dark(#ece8df, #232731);
-  --border: light-dark(#ded9ce, #2e3340);
-  --border-strong: light-dark(#9a958b, #5a6275);
-  --text: light-dark(#14161a, #f6f4ee);
-  --text-2: light-dark(#525660, #a9b0be);
-  --text-3: light-dark(#6b707d, #828a9b);
-  --accent: light-dark(#2563eb, #60a5fa);
-  --accent-strong: light-dark(#1d4ed8, #93c5fd);
-  --accent-soft: light-dark(#dbeafe, #1e2d4a);
-  --on-accent: light-dark(#ffffff, #0b1220);
+  --bg: light-dark(#f6f4ee, #0d1118);
+  --surface: light-dark(#ffffff, #151b26);
+  --surface-2: light-dark(#ece8df, #1d2433);
+  --border: light-dark(#ded9ce, #263043);
+  --border-strong: light-dark(#9a958b, #47556e);
+  --text: light-dark(#14161a, #f4f6fa);
+  --text-2: light-dark(#525660, #a3afc2);
+  --text-3: light-dark(#6b707d, #79879e);
+  --accent: light-dark(#2563eb, #3b82f6);
+  --accent-strong: light-dark(#1d4ed8, #60a5fa);
+  --accent-soft: light-dark(#dbeafe, #1a2c4e);
+  --on-accent: #ffffff;
   --actual: light-dark(#0f766e, #2dd4bf);
   --maybe: #c58f36;
-  --maybe-soft: light-dark(#fbf3e2, #382c18);
+  --maybe-soft: light-dark(#fbf3e2, #362916);
   --maybe-text: light-dark(#855a14, #f0c271);
   --good: light-dark(#15803d, #4ade80);
-  --good-soft: light-dark(#dcfce7, #163322);
+  --good-soft: light-dark(#dcfce7, #143322);
   --bad: light-dark(#dc2626, #f87171);
-  --bad-soft: light-dark(#fee2e2, #3d1d1f);
+  --bad-soft: light-dark(#fee2e2, #3b1c20);
   --warn: light-dark(#b45309, #fbbf24);
-  --warn-soft: light-dark(#fef3c7, #3a2a14);
+  --warn-soft: light-dark(#fef3c7, #382812);
   --forecast: light-dark(#b07b22, #e0aa4f);
   --chart-1: var(--accent);
   --chart-3: light-dark(#60a5fa, #3b82f6);
-  --chart-4: light-dark(#dbeafe, #1f2e4d);
-  --chart-4b: light-dark(#bfdbfe, #283c63);
-  --chart-grey: light-dark(#9a958b, #6b7280);
-  --track: light-dark(#e6e1d6, #282c36);
+  --chart-4: light-dark(#dbeafe, #1e3154);
+  --chart-4b: light-dark(#bfdbfe, #28406b);
+  --chart-grey: light-dark(#9a958b, #64748b);
+  --track: light-dark(#e6e1d6, #212938);
   --fan-1: light-dark(#2563eb, #60a5fa);
   --fan-2: light-dark(#3b82f6, #38bdf8);
   --fan-3: light-dark(#c58f36, #e0aa4f);
   --fan-4: light-dark(#dc2626, #f87171);
-  --rail: #14161a;
-  --rail-hover: #21252d;
-  --rail-text: #d6d3cb;
+  --rail: #0b0e14;
+  --rail-hover: #181f2c;
+  --rail-text: #cfd6e3;
   --mark-hole: #14161a;
   --font: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
@@ -84,10 +84,26 @@ main:focus { outline: none; }
 
 /* ---------- Shell ---------- */
 .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
-.shell-content { min-width: 0; display: flex; flex-direction: column; }
+.shell-content {
+  min-width: 0; display: flex; flex-direction: column; position: relative; isolation: isolate;
+}
+/* Subtle living architectural drafting atmosphere behind the workspace */
+.shell-content::before {
+  content: ''; position: fixed; inset: 0 0 0 248px; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(52% 48% at 86% 6%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%),
+    radial-gradient(42% 45% at 14% 92%, color-mix(in srgb, var(--maybe) 11%, transparent), transparent 72%);
+  animation: studio-breathe 18s ease-in-out infinite alternate;
+}
+@keyframes studio-breathe {
+  from { opacity: 0.78; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 1; transform: translate3d(0, -10px, 0) scale(1.03); }
+}
 .topbar {
   position: sticky; top: 0; z-index: 18; height: 56px; padding: 0 28px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bg) 76%, transparent); backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
 .crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.88rem; }
@@ -130,7 +146,12 @@ main:focus { outline: none; }
 .menu-account-head strong { font-size: 0.92rem; color: var(--text); }
 .menu-account-head small { font-size: 0.78rem; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; }
 .rail {
-  position: sticky; top: 0; height: 100vh; background: var(--rail); color: var(--rail-text);
+  position: sticky; top: 0; height: 100vh;
+  background:
+    radial-gradient(120% 40% at 15% 0%, rgb(37 99 235 / 0.16), transparent 65%),
+    var(--rail);
+  color: var(--rail-text);
+  border-right: 1px solid rgb(255 255 255 / 0.06);
   display: flex; flex-direction: column; gap: 22px; padding: 20px 14px 14px; view-transition-name: rail;
 }
 .mark { width: 34px; height: 34px; flex: none; display: block; }
@@ -178,7 +199,18 @@ main:focus { outline: none; }
 .stack-lg { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
 
 /* Sheets hold a chart or a form. Plain text and figures sit on the page itself. */
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 22px; min-width: 0; box-shadow: 0 2px 12px rgb(30 20 32 / 0.06); }
+.card {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  min-width: 0;
+  box-shadow:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.05)),
+    0 6px 24px light-dark(rgb(20 22 26 / 0.05), rgb(0 0 0 / 0.34));
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
 .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .card-head > div:first-child { flex: 1 1 260px; }
 .card-head p { margin-top: 3px; max-width: 70ch; }
@@ -199,8 +231,17 @@ main:focus { outline: none; }
 .btn:hover { background: var(--surface-2); border-color: var(--text-3); }
 .btn:active { translate: 0 1px; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; translate: none; }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  border-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+  border-color: var(--accent-strong);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 44%, transparent);
+}
 .btn-ghost { border-color: transparent; background: transparent; color: var(--text-2); }
 .btn-ghost:hover { background: color-mix(in srgb, var(--text) 8%, transparent); border-color: transparent; color: var(--text); }
 .btn-ghost[aria-pressed='true'], .btn-ghost[aria-expanded='true'] { background: var(--accent-soft); color: var(--accent-strong); }
@@ -569,6 +610,7 @@ main { container: page / inline-size; min-width: 0; }
 }
 @media (max-width: 860px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
+  .shell-content::before { inset: 0; }
   .rail, .topbar { display: none; }
   .mobile-bar {
     display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 15; background: var(--rail); color: #ffffff; padding: 8px 12px; view-transition-name: mobile-bar;
@@ -654,7 +696,7 @@ main { container: page / inline-size; min-width: 0; }
 }
 @media print {
   :root { color-scheme: light; --bg: #fff; }
-  .rail, .topbar, .mobile-bar, .mobile-nav, .assistant, .toasts, .no-print { display: none !important; }
+  .rail, .topbar, .mobile-bar, .mobile-nav, .assistant, .toasts, .no-print, .shell-content::before { display: none !important; }
   .shell { display: block; }
   .page { padding: 0; max-width: none; }
 }
