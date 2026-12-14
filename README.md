@@ -1,4 +1,4 @@
-# EstiMate
+# PlanCost
 
 A web app for estimating and tracking software projects.
 
@@ -12,25 +12,37 @@ It estimates cost, schedule and team size from a project's requirements, using s
   - Progress can be entered by hand.
   - Or it can come from a GitHub repository: burn-up with P50/P85 finish dates, code growth vs plan, weekly activity, and estimate vs reality.
 - **Engineering and economics tools:** availability, capacity and response time, NPV / ROI / payback, decision trees, total cost of ownership, risk exposure.
-- **AI assistance (mocked):** suggests sizing inputs from requirements text and explains charts. All calculations are done by the engine, not the AI.
+- **AI** (Gemini or Claude). The calculation engine does all the maths, and each answer shows how it was made.
+  - Turns a one-line idea into draft requirements, or reads a document you already have (PDF, Word or text).
+  - Suggests the size, with quotes as evidence, and proposes risks.
+  - Works as an assistant on the open project. Ask "what if we shorten the deadline?" and it tests the idea, advises, offers a plan that works, and changes the project when you agree. Every change can be undone.
+  - Without a key, built-in keyword rules are used instead and labelled as such.
+- **Reports:** a formal PDF for one project with health, progress, schedule, budget, risks and business case. You choose the sections. The AI can write the summary, and figures it did not get from the project are pointed out.
+- **Profiles:** name, role and defaults for new estimates, kept in the browser. Progress updates are signed. There are no accounts or passwords.
+- **Everyday use:** search with Ctrl K, edit, duplicate, import, download, undo, and light and dark themes.
+
 
 ## Screenshots
 
-**Projects:** every estimate at a glance, with status, budget and progress.
+**Projects:** describe a system and see its forecast, then every estimate at a glance.
 
 ![Projects](docs/screenshots/projects.png)
 
-**Project overview:** the plan as a timeline, with "you are here", forecast finish and earned value. Here progress comes from a connected repository.
+**Overview:** the project on one page. A plain verdict with the changes that would fix it, what to do next, health of time, cost, risk and estimate, the plan against reality, the cost range, what is being built, the biggest risks and the return.
 
 ![Project overview](docs/screenshots/overview.png)
 
-**Activity (GitHub tracking):** a burn-up with P50/P85 finish dates, code growth vs plan, and weekly activity.
+**Progress:** the plan compared with real progress, by hand or from GitHub.
 
-![Activity](docs/screenshots/activity.png)
+![Progress](docs/screenshots/progress.png)
 
-| Estimate models | Schedule and team | Tools |
+| Estimate | Deadline and team | Tools |
 |---|---|---|
-| ![Estimate](docs/screenshots/estimate.png) | ![Schedule](docs/screenshots/schedule.png) | ![Tools](docs/screenshots/tools.png) |
+| ![Estimate](docs/screenshots/estimate.png) | ![Deadline and team](docs/screenshots/schedule.png) | ![Tools](docs/screenshots/tools.png) |
+
+**Reports:** choose what to include and save it as a PDF.
+
+![Report builder](docs/screenshots/report.png)
 
 ## Getting started
 
@@ -46,9 +58,19 @@ npm run build
 
 The app works without any setup, network or GitHub connection.
 
+### AI (optional)
+
+1. Copy `.env.example` to `.env` and set `GEMINI_API_KEY`. `GEMINI_MODEL` chooses the model.
+2. Restart the server. Its log says whether the AI is on.
+3. Run `npm run ai:check` to test it with real requests. They count towards the key's limits.
+
+To use Claude instead, leave the Gemini key empty and set `AI_API_KEY`, or `AI_USE_LOGIN=1` for the machine's Anthropic sign-in (`ant auth login`).
+
+The key is used only by the server. When the AI is on, requirements and project figures are sent to its provider. Check the provider's data terms, which can differ between free and paid keys. A profile can switch the AI off.
+
 ### GitHub tracking (optional)
 
-- **Offline demo:** open a project → **Connect GitHub** → GitHub → tick **Use the demo repository**.
+- **Offline demo:** open a project → **More actions** → **Connect GitHub** → GitHub → tick **Use the demo repository**.
 - **Public repository:** enter `owner/name` or a GitHub URL in the same dialog. No token is needed. Without one, GitHub allows 60 requests per hour.
 - **Private repository:**
   1. Copy `.env.example` to `.env`.
@@ -64,11 +86,13 @@ src/
   config/       app name and defaults
   engine/       pure calculation engine (estimation, planning, tracking, reliability, capacity, economics, risk, quality)
   github/       GitHub client, sync and tracking store
-  ai/           AI interface and mock provider
-  data/         sample projects, storage, demo data
+  ai/           AI client, what-if changes, checks on model output, built-in rules
+  report/       what a report contains, its pages and print styles
+  data/         sample projects, storage, document reading, profiles, drafts, demo data
   components/   UI components and SVG charts
   pages/        app pages
-server/         Express API (GitHub proxy)
+server/         Express API (GitHub proxy, AI)
+scripts/        live AI check
 tests/          unit tests
 docs/           formulas and sample requirements
 ```
@@ -81,4 +105,4 @@ docs/           formulas and sample requirements
 
 ## Tech
 
-Vite, React, TypeScript, Express, Vitest. The charts are hand-built in SVG.
+Vite, React, TypeScript, Express, Vitest. Gemini over HTTPS, Claude through the Anthropic SDK. The charts are hand-built in SVG.
