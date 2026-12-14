@@ -1,115 +1,87 @@
-# PlanCost
+<div align="center">
 
-A web app for estimating and tracking software projects.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo.svg" width="460" alt="PlanCost">
+</picture>
 
-It estimates cost, schedule and team size from a project's requirements, using several models side by side. Then it tracks real progress against that estimate, either by hand or from a GitHub repository. Every result is shown visually, together with the formula behind it.
+**Know what your software project will cost before you build it.**
+
+![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6) ![Node](https://img.shields.io/badge/Node-20.12%2B-339933) ![Tests](https://img.shields.io/badge/Tests-Vitest-success) ![Languages](https://img.shields.io/badge/Languages-English%20%7C%20Arabic-C58F36)
+
+<img src="docs/screenshots/projects.png" width="750" alt="PlanCost dashboard: describe a system and see its cost, duration and team">
+
+[Features](#features) • [Screenshots](#screenshots) • [Installation](#installation) • [Usage](#usage) • [Documentation](#documentation)
+
+</div>
+
+Describe what you want to build and PlanCost estimates the cost, time and team. Then it tracks the real progress against that plan.
 
 ## Features
 
-- **Estimation:** lines of code, function points, COCOMO I (Basic and Intermediate), COCOMO II, Delphi, and a Monte Carlo simulation for a P50/P80 confidence range.
-- **Planning:** phases, critical path (Gantt), PERT probability of meeting a deadline, team size, schedule compression.
-- **Tracking:** a project timeline with earned value (SPI, CPI, forecast finish and cost).
-  - Progress can be entered by hand.
-  - Or it can come from a GitHub repository: burn-up with P50/P85 finish dates, code growth vs plan, weekly activity, and estimate vs reality.
-- **Engineering and economics tools:** availability, capacity and response time, NPV / ROI / payback, decision trees, total cost of ownership, risk exposure.
-- **AI** (Gemini or Claude). The calculation engine does all the maths, and each answer shows how it was made.
-  - Turns a one-line idea into draft requirements, or reads a document you already have (PDF, Word or text).
-  - Suggests the size, with quotes as evidence, and proposes risks.
-  - Works as an assistant on the open project. Ask "what if we shorten the deadline?" and it tests the idea, advises, offers a plan that works, and changes the project when you agree. Every change can be undone.
-  - Without a key, built-in keyword rules are used instead and labelled as such.
-- **Reports:** a formal PDF for one project with health, progress, schedule, budget, risks and business case. You choose the sections. The AI can write the summary, and figures it did not get from the project are pointed out.
-- **Profiles:** name, role and defaults for new estimates, kept in the browser. Progress updates are signed.
-- **Accounts (optional):** sign in with email to sync your profile, projects and history between devices. Without Supabase set up, everything stays in the browser.
-- **Arabic and English:** one button switches the whole app, right to left included: pages, charts, formulas, reports, and what the AI writes and asks.
-- **Everyday use:** search with Ctrl K, edit, duplicate, import, download, undo, and light and dark themes.
+| Feature | Description |
+|---|---|
+| **Estimates** | Compares five classic methods and gives a likely cost and a safe budget |
+| **Planning** | Phases, team size and the chance of meeting the deadline |
+| **Tracking** | Plan against reality, by hand or from a GitHub repository |
+| **AI Assistant** | Drafts requirements, suggests sizes and risks, and answers "what if" questions |
+| **Reports** | A clean PDF with the sections you choose |
+| **Visible Formulas** | Results come with the formula behind them |
+| **Arabic and English** | One button switches the whole app |
+| **Works Offline** | No account or AI key needed |
 
 ## Screenshots
 
-**Projects:** describe a system and see its forecast, then every estimate at a glance.
+<div align="center">
 
-![Projects](docs/screenshots/projects.png)
+**Overview**: is the project on time and on budget, and what to do next.
+<img src="docs/screenshots/overview.png" width="750" alt="Project overview">
 
-**Overview:** the project on one page. A plain verdict with the changes that would fix it, what to do next, health of time, cost, risk and estimate, the plan against reality, the cost range, what is being built, the biggest risks and the return.
+<br><br>
 
-![Project overview](docs/screenshots/overview.png)
+| Progress | New Estimate |
+|:---:|:---:|
+| <img src="docs/screenshots/progress.png" width="400" alt="Progress"> | <img src="docs/screenshots/estimate.png" width="400" alt="New estimate"> |
+| The plan compared with real progress | Suggested sizes you can check and change |
 
-**Progress:** the plan compared with real progress, by hand or from GitHub.
+| Reports | Arabic |
+|:---:|:---:|
+| <img src="docs/screenshots/report.png" width="400" alt="Report builder"> | <img src="docs/screenshots/arabic.png" width="400" alt="Dashboard in Arabic"> |
+| Choose the sections and save as PDF | The whole app, right to left |
 
-![Progress](docs/screenshots/progress.png)
+</div>
 
-| Estimate | Deadline and team | Tools |
-|---|---|---|
-| ![Estimate](docs/screenshots/estimate.png) | ![Deadline and team](docs/screenshots/schedule.png) | ![Tools](docs/screenshots/tools.png) |
+## Installation
 
-**Reports:** choose what to include and save it as a PDF.
-
-![Report builder](docs/screenshots/report.png)
-
-## Getting started
-
-Requires Node 20.12 or newer.
+Requires **Node 20.12 or newer**.
 
 ```bash
+git clone https://github.com/nullMuath/PlanCost.git
+cd PlanCost
 npm install
-npm run dev        # web app on http://localhost:5173 and API server on port 8787
-npm test           # unit tests
-npm run typecheck
-npm run build
+npm run dev
 ```
 
-The app works without any setup, network or GitHub connection.
+Then open http://localhost:5173.
 
-### AI (optional)
+To turn on the AI, copy `.env.example` to `.env`, add your `GEMINI_API_KEY` and restart. Accounts and private GitHub repositories are covered in [Setup](docs/SETUP.md).
 
-1. Copy `.env.example` to `.env` and set `GEMINI_API_KEY`. `GEMINI_MODEL` chooses the model.
-2. Restart the server. Its log says whether the AI is on.
-3. Run `npm run ai:check` to test it with real requests. They count towards the key's limits.
+## Usage
 
-To use Claude instead, leave the Gemini key empty and set `AI_API_KEY`, or `AI_USE_LOGIN=1` for the machine's Anthropic sign-in (`ant auth login`).
+1. Click **New estimate** and describe your project, or upload a document.
+2. Check the suggested size, deadline and risks.
+3. Open the project to see its cost, plan and formulas.
+4. Update the progress as you work, or connect a GitHub repository.
 
-The key is used only by the server. When the AI is on, requirements and project figures are sent to its provider. Check the provider's data terms, which can differ between free and paid keys. A profile can switch the AI off.
+## Documentation
 
-### Accounts and sync (optional)
+- [Setup](docs/SETUP.md): AI, accounts and GitHub tracking
+- [Formulas](docs/formulas.md): every formula and its source
+- [Server](server/README.md): the API
+- [Contributing](CONTRIBUTING.md): rules for changing the code
 
-1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor.
-2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env`, then restart.
+---
 
-### GitHub tracking (optional)
+## License
 
-- **Offline demo:** open a project → **More actions** → **Connect GitHub** → GitHub → tick **Use the demo repository**.
-- **Public repository:** enter `owner/name` or a GitHub URL in the same dialog. No token is needed. Without one, GitHub allows 60 requests per hour.
-- **Private repository:**
-  1. Copy `.env.example` to `.env`.
-  2. Set `GITHUB_TOKEN` to a fine-grained, read-only token.
-  3. Restart the server.
-
-  The token is used only by the server and is never sent to the browser.
-
-## Project structure
-
-```
-src/
-  config/       app name and defaults
-  engine/       pure calculation engine (estimation, planning, tracking, reliability, capacity, economics, risk, quality)
-  github/       GitHub client, sync and tracking store
-  ai/           AI client, what-if changes, checks on model output, built-in rules
-  report/       what a report contains, its pages and print styles
-  i18n/         the language switch and the Arabic dictionary
-  data/         sample projects, storage, document reading, profiles, drafts, demo data
-  components/   UI components and SVG charts
-  pages/        app pages
-server/         Express API (GitHub proxy, AI)
-scripts/        live AI check
-tests/          unit tests
-docs/           formulas and sample requirements
-```
-
-## Docs
-
-- [Formulas and sources](docs/formulas.md)
-- [Server](server/README.md)
-- [Contributing](CONTRIBUTING.md)
-
-## Tech
-
-Vite, React, TypeScript, Express, Vitest. Gemini over HTTPS, Claude through the Anthropic SDK. The charts are hand-built in SVG.
+All rights reserved © 2026 nullMuath
