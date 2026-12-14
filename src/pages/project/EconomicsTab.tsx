@@ -1,11 +1,14 @@
-import { decide, expectedCost, totalCostOfOwnership, type DecisionOption, type ProjectEstimate, type ProjectInput } from '../../engine';
-import { ChartCard } from '../../components/ui';
+import { useState } from 'react';
+import { decide, expectedCost, totalCostOfOwnership, type DecisionOption, type ProjectEstimate } from '../../engine';
+import { updateProject, type StoredProject } from '../../data/store';
+import { ChartCard, Segmented } from '../../components/ui';
+import { toast, useChangedView } from '../../components/uiState';
 import { NpvWidget } from '../../components/widgets';
 import { DecisionTreeChart } from '../../components/charts/DecisionTreeChart';
 import { money } from '../../components/format';
 
 interface Props {
-  project: ProjectInput;
+  project: StoredProject;
   estimate: ProjectEstimate;
 }
 
@@ -39,6 +42,8 @@ export function decisionOptions(p50: number, p80: number): DecisionOption[] {
 }
 
 export function EconomicsTab({ project, estimate }: Props) {
+  const [view, setView] = useState<'return' | 'options' | 'ownership'>('return');
+  useChangedView<typeof view>('economics', { economics: 'return' }, setView);
   const { p50, p80 } = estimate.simulation;
   const options = decisionOptions(p50, p80);
   const d = decide(options);
@@ -51,13 +56,30 @@ export function EconomicsTab({ project, estimate }: Props) {
   );
   return (
     <>
+      <Segmented
+        label="Economics view"
+        value={view}
+        onChange={setView}
+        options={[
+          { id: 'return', label: 'Is it worth it?' },
+          { id: 'options', label: 'Build, buy or reuse' },
+          { id: 'ownership', label: 'Cost over time' },
+        ]}
+      />
+      {view === 'return' && (
+      <div data-field="economics">
       <NpvWidget
+        key={project.updatedAt}
+        onSave={(economics) => toast('Economics saved', updateProject(project.id, { economics }))}
         initialCost={p50}
         annualBenefit={project.economics.annualBenefit}
         annualOperating={project.economics.annualOperating}
         years={project.economics.years}
         rate={project.economics.discountRate}
       />
+      </div>
+      )}
+      {view === 'options' && (
       <ChartCard
         title="Build, buy or reuse?"
         subtitle="Expected cost = Σ probability × cost for each option (illustrative figures scaled from the estimate)."
@@ -66,6 +88,8 @@ export function EconomicsTab({ project, estimate }: Props) {
       >
         <DecisionTreeChart options={options} expected={d.results.map((r) => r.expected)} best={d.best} />
       </ChartCard>
+      )}
+      {view === 'ownership' && (
       <ChartCard title="Total cost of ownership" subtitle={`Cumulative cost over ${project.economics.years} years.`}>
         <div className="table-wrap">
           <table>
@@ -84,7 +108,7 @@ export function EconomicsTab({ project, estimate }: Props) {
                 <tr key={r.name}>
                   <td>
                     {r.name}
-                    {r.name === tco.cheapest && <span className="muted small"> · cheapest</span>}
+                    {r.name === tco.cheapest && <span className="muted small"> (cheapest)</span>}
                   </td>
                   {r.cumulative.map((v, y) => (
                     <td key={y} className="num">
@@ -97,6 +121,7 @@ export function EconomicsTab({ project, estimate }: Props) {
           </table>
         </div>
       </ChartCard>
+      )}
     </>
   );
 }

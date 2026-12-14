@@ -32,10 +32,16 @@ export default defineConfig(({ mode }) => {
         transformIndexHtml: (html) => html.replace(/%APP_NAME%/g, APP_NAME),
       },
     ],
+    build: {
+      // Browsers that know light-dark(). The fallback for older ones reads the colour scheme only
+      // once, at the page root, which breaks parts with their own scheme, such as report sheets.
+      cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
+    },
     server: {
       // API server (npm run dev starts both). If it is not running, the app
-      // falls back to calling GitHub directly.
-      proxy: { '/api': { target: `http://localhost:${process.env.API_PORT ?? 8787}`, changeOrigin: true } },
+      // falls back to calling GitHub directly. The exact address matters: "localhost"
+      // can reach another copy of the server on the same port.
+      proxy: { '/api': { target: `http://127.0.0.1:${process.env.API_PORT ?? 8787}`, changeOrigin: true } },
     },
     test: {
       include: ['tests/**/*.test.ts'],

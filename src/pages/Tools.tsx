@@ -1,25 +1,28 @@
-import { AvailabilityWidget, CapacityWidget, NpvWidget, PertWidget } from '../components/widgets';
-import { Card } from '../components/ui';
+import { AvailabilityWidget, CapacityWidget, LlmCostWidget, NpvWidget, PertWidget } from '../components/widgets';
+import { TOOLS, type ToolId } from './toolList';
 
-export function Tools() {
+export function Tools({ tool }: { tool?: string }) {
+  const active: ToolId = TOOLS.find((t) => t.id === tool)?.id ?? 'deadline';
   return (
     <div className="page">
       <div className="page-head">
         <div>
           <h1>Tools</h1>
-          <p className="muted">Each calculator works on its own, without a project.</p>
+          <p className="muted">Quick calculators that work without a project. Nothing you enter here is saved.</p>
         </div>
       </div>
-      <PertWidget />
-      <AvailabilityWidget />
-      <CapacityWidget />
-      <NpvWidget />
-      <Card>
-        <h2>LLM / API cost calculator</h2>
-        <p className="muted small" style={{ marginTop: 4 }}>
-          Planned.
-        </p>
-      </Card>
+      <nav className="filter" aria-label="Choose a tool" style={{ justifySelf: 'start' }}>
+        {TOOLS.map((t) => (
+          <a key={t.id} href={`#/tools/${t.id}`} aria-current={active === t.id ? 'true' : undefined}>
+            {t.label}
+          </a>
+        ))}
+      </nav>
+      {active === 'deadline' && <PertWidget />}
+      {active === 'availability' && <AvailabilityWidget />}
+      {active === 'capacity' && <CapacityWidget />}
+      {active === 'return' && <NpvWidget />}
+      {active === 'llm' && <LlmCostWidget />}
     </div>
   );
 }

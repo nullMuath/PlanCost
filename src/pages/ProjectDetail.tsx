@@ -1,129 +1,147 @@
 import { useEffect, useMemo, useState } from 'react';
-import { computeProject, COCOMO_MODE_LABELS } from '../engine';
-import { isSample, removeProject, useProjects } from '../data/store';
-import { navigate } from '../router';
-import { StatusBadge, Tabs, feasibilityTone } from '../components/ui';
+import { COCOMO_MODE_LABELS, computeProject, type ProjectStatus } from '../engine';
+import { downloadProject } from '../data/download';
+import { useProfiles } from '../data/profiles';
+import { duplicateProject, removeProject, updateProject, useProjects } from '../data/store';
+import { navigate, titleTransition } from '../router';
+import { Menu, MenuItem, ProjectContext, Tabs } from '../components/ui';
+import { ChangeBanner } from '../components/ChangeBanner';
+import { Icon } from '../components/icons';
+import { openAssistant, setAssistantProject, toast } from '../components/uiState';
+import { TrackingDialog } from '../components/github';
+import { githubView, needsAutoSync, syncProject, useTracking } from '../github/tracking';
+import { LEGACY_TABS, TABS, type TabId } from './project/tabs';
 import { OverviewTab } from './project/OverviewTab';
+import { ProgressTab } from './project/ProgressTab';
 import { EstimateTab } from './project/EstimateTab';
-import { ScheduleTab } from './project/ScheduleTab';
+import { PlanTab } from './project/PlanTab';
 import { ReliabilityTab } from './project/ReliabilityTab';
 import { EconomicsTab } from './project/EconomicsTab';
 import { RisksTab } from './project/RisksTab';
-import { ActivityTab } from './project/ActivityTab';
-import { TrackingChip, TrackingDialog } from '../components/github';
-import { githubView, needsAutoSync, syncProject, useTracking } from '../github/tracking';
 
-const TABS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'estimate', label: 'Estimate' },
-  { id: 'schedule', label: 'Schedule & team' },
-  { id: 'reliability', label: 'Reliability & capacity' },
-  { id: 'economics', label: 'Economics' },
-  { id: 'risks', label: 'Risks' },
-  { id: 'activity', label: 'Activity' },
-] as const;
-type TabId = (typeof TABS)[number]['id'];
+const STATUSES: ProjectStatus[] = ['Draft', 'In review', 'Final'];
 
-export function ProjectDetail({ id, initialTab }: { id: string; initialTab?: string }) {
-  const projects = useProjects();
-  const project = projects.find((p) => p.id === id);
-  const fromUrl = (TABS.find((t) => t.id === initialTab)?.id ?? 'overview') as TabId;
-  const [tab, setTab] = useState<TabId>(fromUrl);
-  // Follow links to another tab of the same project.
-  useEffect(() => setTab(fromUrl), [fromUrl]);
-  const estimate = useMemo(() => (project ? computeProject(project) : null), [project]);
+export function ProjectDetail({ id, tab: requested }: { id: string; tab?: string }) {
+  const project = useProjects().find((p) => p.id === id);
+  const { active } = useProfiles();
   const { config, cache, state } = useTracking(id);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const estimate = useMemo(() => (project ? computeProject(project) : null), [project]);
   const view = useMemo(() => (project && estimate ? githubView(project, estimate, config, cache) : null), [project, estimate, config, cache]);
   const connected = config.source === 'github';
+
+  // The same project with its real progress, when a repository supplies it.
+  const live = useMemo(() => {
+    if (!project || !estimate) return null;
+    if (!view) return { project, estimate };
+    const t = view.tracking;
+    const p = { ...project, progress: { elapsed: t.elapsed.value, percentComplete: t.completion.value.fraction, actualCost: t.cost.value.cost } };
+    return { project: p, estimate: computeProject(p) };
+  }, [project, estimate, view]);
+
+  useEffect(() => setAssistantProject(id), [id]);
 
   // Auto-sync when the project opens and the last sync is over an hour old.
   useEffect(() => {
     if (needsAutoSync(id)) void syncProject(id);
   }, [id, connected]);
 
-  if (!project || !estimate) {
+  if (!project || !estimate || !live) {
     return (
       <div className="page">
         <div className="card empty">
           <h2>Project not found</h2>
-          <p style={{ marginTop: 8 }}>
-            <a href="#/">Back to projects</a>
-          </p>
+          <p>It may have been deleted, or the link belongs to another browser.</p>
+          <div className="row">
+            <a className="btn" href="#/projects">
+              Back to projects
+            </a>
+          </div>
         </div>
       </div>
     );
   }
 
-  const shownTab: TabId = tab === 'activity' && !connected ? 'overview' : tab;
-  const changeTab = (t: TabId) => {
-    setTab(t);
-    history.replaceState(null, '', `#/project/${encodeURIComponent(id)}/${t}`);
-  };
+  const tab: TabId = TABS.find((t) => t.id === requested)?.id ?? LEGACY_TABS[requested ?? ''] ?? 'overview';
+  const go = (t: string) => navigate(`/project/${encodeURIComponent(id)}/${t}`);
+  const github = connected ? { view, state, onSync: () => void syncProject(id) } : undefined;
 
   return (
-    <div className="page">
-      <div>
-        <a href="#/" className="small">
-          ← All projects
-        </a>
-      </div>
-      <div className="page-head">
-        <div>
-          <div className="row">
-            <h1>{project.name}</h1>
-            <StatusBadge tone="neutral">{project.status}</StatusBadge>
-            <StatusBadge tone={feasibilityTone(estimate.feasibility)}>Deadline: {estimate.feasibility}</StatusBadge>
+    <ProjectContext.Provider value={id}>
+      <div className="page">
+        <div className="page-head" style={{ alignItems: 'flex-start' }}>
+          <div style={{ flex: '1 1 380px' }}>
+            <h1 style={titleTransition(id)} data-field="name">{project.name}</h1>
+            <p className="muted" data-field="setup">
+              {project.description} {COCOMO_MODE_LABELS[project.mode]} project in {project.language}.
+            </p>
           </div>
-          <p className="muted">
-            {project.description} · {COCOMO_MODE_LABELS[project.mode]} · {project.language}
-          </p>
+          <div className="row" style={{ gap: 8 }}>
+            <select
+              className="input"
+              aria-label="Status"
+              data-field="status"
+              style={{ width: 'auto' }}
+              value={project.status}
+              onChange={(e) => toast(`Status set to ${e.target.value}`, updateProject(id, { status: e.target.value as ProjectStatus }))}
+            >
+              {STATUSES.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            <a className="btn" href={`#/project/${encodeURIComponent(id)}/edit`}>
+              <Icon name="edit" /> Edit
+            </a>
+            <button className="btn btn-ai" onClick={() => openAssistant(id)}>
+              <Icon name="assistant" /> Ask
+            </button>
+            <Menu label="More actions" trigger={<Icon name="more" />}>
+              <MenuItem icon="report" onClick={() => go('report')}>
+                Create a report
+              </MenuItem>
+              <MenuItem icon="link" onClick={() => setDialogOpen(true)}>
+                {connected ? 'Tracking settings' : 'Connect GitHub'}
+              </MenuItem>
+              <MenuItem
+                icon="copy"
+                onClick={() => {
+                  const copy = duplicateProject(id, active.id);
+                  if (copy) navigate(`/project/${encodeURIComponent(copy)}`);
+                  toast(`Copied ${project.name}`);
+                }}
+              >
+                Duplicate
+              </MenuItem>
+              <MenuItem icon="download" onClick={() => downloadProject(project)}>
+                Download
+              </MenuItem>
+              <hr />
+              <MenuItem
+                icon="trash"
+                danger
+                onClick={() => {
+                  toast(`Deleted ${project.name}`, removeProject(id));
+                  navigate('/projects');
+                }}
+              >
+                Delete
+              </MenuItem>
+            </Menu>
+          </div>
         </div>
-        <div className="row">
-          <button className="btn" onClick={() => setDialogOpen(true)}>
-            {connected ? 'Tracking settings' : 'Connect GitHub'}
-          </button>
-        {!isSample(project.id) && (
-          <button
-            className="btn"
-            onClick={() => {
-              if (confirm(`Delete "${project.name}"? This cannot be undone.`)) {
-                removeProject(project.id);
-                navigate('/');
-              }
-            }}
-          >
-            Delete project
-          </button>
-        )}
+        {dialogOpen && <TrackingDialog project={project} open={dialogOpen} onClose={() => setDialogOpen(false)} />}
+        <Tabs tabs={[...TABS]} active={tab} onChange={go} />
+        <ChangeBanner projectId={id} tab={tab} />
+        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="stack-lg">
+          {tab === 'overview' && <OverviewTab project={live.project} estimate={live.estimate} onOpen={go} />}
+          {tab === 'progress' && <ProgressTab project={project} estimate={estimate} github={github} onSettings={() => setDialogOpen(true)} />}
+          {tab === 'estimate' && <EstimateTab project={project} estimate={estimate} />}
+          {tab === 'plan' && <PlanTab project={project} estimate={estimate} />}
+          {tab === 'risks' && <RisksTab project={project} estimate={estimate} />}
+          {tab === 'economics' && <EconomicsTab project={project} estimate={estimate} />}
+          {tab === 'reliability' && <ReliabilityTab />}
         </div>
       </div>
-      <div className="row">
-        <TrackingChip config={config} cache={cache} />
-        {state.status === 'syncing' && <span className="small muted">Syncing…</span>}
-      </div>
-      {dialogOpen && <TrackingDialog project={project} open={dialogOpen} onClose={() => setDialogOpen(false)} />}
-      <Tabs tabs={TABS.filter((t) => t.id !== 'activity' || connected)} active={shownTab} onChange={changeTab} />
-      <div role="tabpanel" id={`panel-${shownTab}`} aria-labelledby={`tab-${shownTab}`} className="stack" style={{ gap: 16 }}>
-        {shownTab === 'overview' && (
-          <OverviewTab
-            project={project}
-            estimate={estimate}
-            github={connected ? { view, state, onSync: () => void syncProject(id), onSettings: () => setDialogOpen(true) } : undefined}
-          />
-        )}
-        {shownTab === 'activity' &&
-          (view ? (
-            <ActivityTab project={project} estimate={estimate} view={view} />
-          ) : (
-            <div className="card empty">{state.status === 'error' ? state.error : 'Waiting for the first sync…'}</div>
-          ))}
-        {shownTab === 'estimate' && <EstimateTab project={project} estimate={estimate} />}
-        {shownTab === 'schedule' && <ScheduleTab project={project} estimate={estimate} />}
-        {shownTab === 'reliability' && <ReliabilityTab />}
-        {shownTab === 'economics' && <EconomicsTab project={project} estimate={estimate} />}
-        {shownTab === 'risks' && <RisksTab project={project} estimate={estimate} />}
-      </div>
-    </div>
+    </ProjectContext.Provider>
   );
 }

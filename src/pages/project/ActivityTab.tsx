@@ -24,23 +24,23 @@ export function ActivityTab({ project, estimate, view }: Props) {
 
   // Burn-up with the Monte Carlo projection.
   const burnSeries: Series[] = [
-    { label: 'Total issues', color: '#9aa1ad', points: [{ t: start, y: 0 }, ...tracking.burnUp.map((p) => ({ t: new Date(p.date).getTime(), y: p.total }))] },
-    { label: 'Closed issues', color: '#1d5bd8', points: [{ t: start, y: 0 }, ...tracking.burnUp.map((p) => ({ t: new Date(p.date).getTime(), y: p.closed }))] },
+    { label: 'Total issues', color: 'var(--chart-grey)', points: [{ t: start, y: 0 }, ...tracking.burnUp.map((p) => ({ t: new Date(p.date).getTime(), y: p.total }))] },
+    { label: 'Closed issues', color: 'var(--chart-1)', points: [{ t: start, y: 0 }, ...tracking.burnUp.map((p) => ({ t: new Date(p.date).getTime(), y: p.closed }))] },
   ];
   if (fc && lastBurn && fc.remaining > 0) {
     burnSeries.push(
-      { label: 'Projection (P50)', color: '#d9690b', points: [{ t: asOf, y: lastBurn.closed }, { t: new Date(fc.dateP50).getTime(), y: lastBurn.total }], dashed: true },
-      { label: 'Projection (P85)', color: '#a34f05', points: [{ t: asOf, y: lastBurn.closed }, { t: new Date(fc.dateP85).getTime(), y: lastBurn.total }], dashed: true },
+      { label: 'Projection (P50)', color: 'var(--forecast)', points: [{ t: asOf, y: lastBurn.closed }, { t: new Date(fc.dateP50).getTime(), y: lastBurn.total }], dashed: true },
+      { label: 'Projection (P85)', color: 'var(--maybe-text)', points: [{ t: asOf, y: lastBurn.closed }, { t: new Date(fc.dateP85).getTime(), y: lastBurn.total }], dashed: true },
     );
   }
   const deadlineT = start + project.deadline * MONTH_MS;
   const burnMarkers = [
-    { t: asOf, label: 'Now', color: '#1d5bd8' },
-    { t: deadlineT, label: 'Deadline', color: '#b42318' },
+    { t: asOf, label: 'Now', color: 'var(--chart-1)' },
+    { t: deadlineT, label: 'Deadline', color: 'var(--bad)' },
     ...(fc && fc.remaining > 0
       ? [
-          { t: new Date(fc.dateP50).getTime(), label: 'P50', color: '#d9690b', dashed: true },
-          { t: new Date(fc.dateP85).getTime(), label: 'P85', color: '#a34f05', dashed: true },
+          { t: new Date(fc.dateP50).getTime(), label: 'P50', color: 'var(--forecast)', dashed: true },
+          { t: new Date(fc.dateP85).getTime(), label: 'P85', color: 'var(--maybe-text)', dashed: true },
         ]
       : []),
   ];
@@ -103,12 +103,12 @@ export function ActivityTab({ project, estimate, view }: Props) {
         >
           <TimeSeriesChart
             series={[
-              { label: 'Planned LOC', color: '#9aa1ad', points: plannedPoints, dashed: true },
-              { label: 'Actual LOC', color: '#1d5bd8', points: actualPoints },
+              { label: 'Planned LOC', color: 'var(--chart-grey)', points: plannedPoints, dashed: true },
+              { label: 'Actual LOC', color: 'var(--chart-1)', points: actualPoints },
             ]}
             markers={[
-              { t: asOf, label: 'Now', color: '#1d5bd8' },
-              { t: planEnd, label: 'Plan end', color: '#5f6776', dashed: true },
+              { t: asOf, label: 'Now', color: 'var(--chart-1)' },
+              { t: planEnd, label: 'Plan end', color: 'var(--text-3)', dashed: true },
             ]}
             yLabel="Lines of code"
             formatY={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v.toFixed(0))}

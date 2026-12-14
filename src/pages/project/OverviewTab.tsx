@@ -1,334 +1,236 @@
-import { useMemo, useState } from 'react';
-import {
-  buildTimeline,
-  communicationChannels,
-  compressSchedule,
-  compressionCurve,
-  IMPOSSIBLE_RATIO,
-  progressEarnedValue,
-  type ProjectEstimate,
-  type ProjectInput,
-} from '../../engine';
-import { Card, ChartCard, KpiCard, Slider, StatusBadge, feasibilityTone, type BadgeTone } from '../../components/ui';
+import { useMemo } from 'react';
+import { FP_TYPES, type FpType, type ProjectEstimate } from '../../engine';
+import type { StoredProject } from '../../data/store';
+import { ForecastFan } from '../../components/charts/ForecastFan';
 import { Timeline } from '../../components/charts/Timeline';
-import { SCurve } from '../../components/charts/SCurve';
-import { Bars } from '../../components/charts/Bars';
-import { LineCurve } from '../../components/charts/LineCurve';
-import { RangeBars } from '../../components/charts/RangeBars';
-import { money, num, pct } from '../../components/format';
-import { timeAgo, type GithubView, type SyncState } from '../../github/tracking';
+import { ChartCard, KpiCard } from '../../components/ui';
+import { money, num, pct, people } from '../../components/format';
+import { attention, verdict } from '../../components/verdict';
+import { businessReturn, health, isStarted, waysOut } from '../../report/report';
+import type { TabId } from './tabs';
 
-interface Props {
-  project: ProjectInput;
-  estimate: ProjectEstimate;
-}
-
-export interface GithubProps {
-  view: GithubView | null;
-  state: SyncState;
-  onSync: () => void;
-  onSettings: () => void;
-}
-
-const STATUS_TONE: Record<string, BadgeTone> = {
-  'not-started': 'neutral',
-  'on-schedule': 'good',
-  behind: 'bad',
-  ahead: 'good',
-  finished: 'info',
+const PART_NAMES: Record<FpType, string> = {
+  EI: 'Things people enter or change',
+  EO: 'Reports and messages',
+  EQ: 'Searches and views',
+  ILF: 'Kinds of data it keeps',
+  EIF: 'Other systems it uses',
 };
+const HEALTH_TABS: Record<string, TabId> = { Time: 'plan', Cost: 'progress', Risk: 'risks', Estimate: 'estimate' };
 
-export function OverviewTab({ project, estimate, github }: Props & { github?: GithubProps }) {
+/** The project on one page: the answer and what to do, then time, money, scope, risk and return. */
+export function OverviewTab({ project, estimate, onOpen }: { project: StoredProject; estimate: ProjectEstimate; onOpen: (tab: TabId) => void }) {
+  const v = verdict(project, estimate);
+  const todo = attention(project, estimate);
+  const ways = useMemo(() => waysOut(project, estimate), [project, estimate]);
+  const gain = businessReturn(project, estimate);
+  const started = isStarted(estimate);
+  /** The work fits, but a small delay would break the deadline. */
+  const close = !started && v.tone === 'good';
+  const { timeline: t, riskRegister: risks, budget } = estimate;
+  const { p50, p80 } = estimate.simulation;
+  const pace = [
+    { label: 'Time used', value: t.elapsed / estimate.duration, note: `${num(t.elapsed)} of ${num(estimate.duration)} months`, color: 'var(--chart-grey)' },
+    { label: 'Work done', value: t.eva.percentComplete, note: `worth ${money(t.eva.ev, true)}`, color: 'var(--chart-1)' },
+    { label: 'Money spent', value: t.eva.ac / budget, note: `${money(t.eva.ac, true)} of ${money(budget, true)}`, color: 'var(--forecast)' },
+  ];
+  const most = Math.max(1, ...pace.map((b) => b.value));
+  const { annualBenefit, annualOperating, years } = project.economics;
+
   return (
     <>
-      {github ? <GithubTimelineCard project={project} estimate={estimate} github={github} /> : <TimelineCard project={project} estimate={estimate} />}
-      <div className="grid grid-4">
-        <KpiCard label="P50 budget" value={money(estimate.simulation.p50, true)} sub={`80% sure under ${money(estimate.simulation.p80, true)}`} />
-        <KpiCard label="Effort" value={`${num(estimate.final.value.effort, 1)} PM`} sub={`Methods agree ${pct(estimate.final.value.agreement)}`} />
-        <KpiCard label="Duration" value={`${num(estimate.duration, 1)} months`} sub={`Deadline ${project.deadline} months`} />
-        <KpiCard label="Team" value={`${num(estimate.team, 1)} people`} sub="Average over the project" />
+      <div className="brief">
+        <div className={`verdict ${v.tone}`}>
+          <p className="big">{v.headline}</p>
+          <p className="muted" style={{ maxWidth: '62ch' }}>
+            {v.detail}
+          </p>
+          {ways.length > 0 && (!started || v.tone !== 'good') && (
+            <>
+              <p style={{ marginTop: 10, fontWeight: 640 }}>{close && `There is little slack: a ${pct(estimate.deadlineProbability.value.probability)} chance of meeting the deadline. `}
+                {ways.length > 1 ? 'Either of these' : 'This'} would give the plan {close ? 'a better' : 'a fair'} chance:</p>
+              <ul className="ways" style={{ marginTop: 0 }}>
+                {ways.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+        {todo.length > 0 && (
+          <section className="next">
+            <h2>What to do next</h2>
+            <ul className="attention">
+              {todo.map((a) => (
+                <li key={a.text}>
+                  <button type="button" onClick={() => onOpen(a.tab)}>
+                    <span className={`status-dot ${a.tone}`} aria-hidden="true" />
+                    <span>{a.text}</span>
+                    <b>{a.action}</b>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
-      <div className="grid grid-2">
+
+      <div className="vitals" role="group" aria-label="Project health">
+        {health(project, estimate).map((h) => (
+          <button key={h.area} type="button" className={h.tone} onClick={() => onOpen(HEALTH_TABS[h.area])}>
+            <span>{h.area}</span>
+            <b>{h.word}</b>
+            <small>{h.detail}</small>
+          </button>
+        ))}
+      </div>
+
+      <ChartCard
+        title={started ? `Plan against reality: ${t.status.label.toLowerCase()}` : 'The plan'}
+        subtitle={started ? 'Good when the work done is ahead of the time used and the money spent.' : `${t.phases.length} phases over ${num(estimate.duration)} months. Work has not started.`}
+        explain={{
+          topic: 'timeline',
+          context: { plan: t.plannedDuration, elapsed: t.elapsed, done: t.doneMonths, status: t.status.label, forecast: Number.isFinite(t.forecastFinish) ? t.forecastFinish : 'unknown', deadline: t.deadline },
+        }}
+        steps={[
+          {
+            label: 'Forecast finish',
+            formula: 'plan ÷ SPI, where SPI = earned value ÷ planned value',
+            substituted: t.eva.spi > 0 && started ? `${num(t.plannedDuration)} ÷ ${num(t.eva.spi, 2)}` : 'no work is finished yet, so the plan is used',
+            result: t.forecastFinish,
+            unit: 'months',
+          },
+        ]}
+      >
+        {started && (
+          <div className="pace">
+            {pace.map((b) => (
+              <div key={b.label}>
+                <span>{b.label}</span>
+                <div className="bar">
+                  <i style={{ width: `${(b.value / most) * 100}%`, background: b.color }} />
+                  {most > 1 && <u style={{ left: `${100 / most}%` }} />}
+                </div>
+                <strong className="num">{pct(b.value)}</strong>
+                <small>{b.note}</small>
+              </div>
+            ))}
+          </div>
+        )}
+        <Timeline model={t} />
+      </ChartCard>
+
+      <div className="summary">
         <ChartCard
-          title="Budget confidence"
-          subtitle="2,000 simulated outcomes, including risks that happen."
-          explain={{ topic: 'scurve', context: { p50: estimate.simulation.p50, p80: estimate.simulation.p80 } }}
+          title="Where the cost may land"
+          subtitle="The dots follow 2,000 simulated totals: the denser, the more likely. Colour runs from today to the finish."
+          explain={{ topic: 'scurve', context: { p50, p80 } }}
           steps={[
             {
               label: 'Simulation',
               formula: 'cost = E × size^b × noise × rate + Σ risks that occur',
-              substituted: `E ${num(estimate.final.value.effort, 1)} PM, size ~ tri(0.85, 1, 1.35), noise ~ U(0.90, 1.12), rate ${money(project.rate)}`,
-              result: estimate.simulation.p50,
+              substituted: `E ${num(estimate.final.value.effort)} PM, size ~ tri(0.85, 1, 1.35), noise ~ U(0.90, 1.12), rate ${money(project.rate)}`,
+              result: p50,
               unit: '$ (P50)',
             },
           ]}
         >
-          <SCurve curve={estimate.simulation.curve} p50={estimate.simulation.p50} p80={estimate.simulation.p80} />
-        </ChartCard>
-        <ChartCard
-          title="Methods compared"
-          subtitle="Effort in person-months. The dashed line is the final (average) estimate."
-          steps={estimate.final.steps}
-          explain={{ topic: 'methods', context: { final: estimate.final.value.effort, agreement: estimate.final.value.agreement } }}
-        >
-          <Bars
-            data={estimate.methods.map((m) => ({ label: m.method, value: m.effort, muted: !m.include, note: m.note }))}
-            format={(v) => `${num(v, 1)} PM`}
-            reference={estimate.final.value.effort}
-            referenceLabel="Final"
+          <ForecastFan
+            simulation={estimate.simulation}
+            duration={estimate.duration}
+            deadline={project.deadline}
+            spent={started ? { elapsed: project.progress.elapsed, cost: project.progress.actualCost } : undefined}
+            height={300}
           />
         </ChartCard>
+        <div className="figures">
+          <KpiCard label="Most likely cost" value={money(p50, true)} sub={`80% sure under ${money(p80, true)}`} />
+          <KpiCard label="Duration" value={`${num(estimate.duration)} months`} sub={`Deadline in ${num(project.deadline)} months`} />
+          <KpiCard label="Team" value={people(estimate.team)} sub="Average over the project" />
+          <KpiCard label="Effort" value={`${num(estimate.final.value.effort)} PM`} sub={`Person-months. Methods agree ${pct(estimate.final.value.agreement)}`} />
+        </div>
       </div>
-      <div className="grid grid-2">
-        <DeadlineCard project={project} estimate={estimate} />
-        <ChartCard
-          title="Top 5 cost drivers"
-          subtitle="Cost (Intermediate COCOMO) from each driver's best to worst rating."
-          explain={{ topic: 'drivers', context: { top: estimate.costDrivers[0]?.name ?? '' } }}
-          steps={estimate.eaf.steps}
-        >
-          <RangeBars data={estimate.costDrivers.map((d) => ({ label: d.name, low: d.low, high: d.high, current: d.current }))} format={(v) => money(v, true)} />
-        </ChartCard>
-      </div>
-      <AssistantPanel project={project} estimate={estimate} />
-    </>
-  );
-}
 
-function TimelineCard({ project, estimate }: Props) {
-  const plan = estimate.duration;
-  const [elapsed, setElapsed] = useState(project.progress.elapsed);
-  const [complete, setComplete] = useState(project.progress.percentComplete);
-  const [spent, setSpent] = useState(project.progress.actualCost);
-  const model = useMemo(
-    () =>
-      buildTimeline({
-        plannedDuration: plan,
-        effort: estimate.final.value.effort,
-        bac: estimate.budget,
-        deadline: project.deadline,
-        elapsed,
-        percentComplete: complete,
-        actualCost: spent,
-      }),
-    [plan, estimate, project.deadline, elapsed, complete, spent],
-  );
-  const steps = progressEarnedValue({ bac: estimate.budget, plannedDuration: plan, elapsed, percentComplete: complete, actualCost: spent }).steps;
-  const eva = model.eva;
-  const started = model.status.kind !== 'not-started';
-  return (
-    <ChartCard
-      title="Project timeline"
-      subtitle="The plan from the estimate, compared with real progress."
-      steps={steps}
-      explain={{
-        topic: 'timeline',
-        context: { plan, elapsed, done: model.doneMonths, status: model.status.label, forecast: model.forecastFinish, deadline: project.deadline },
-      }}
-      extra={<StatusBadge tone={STATUS_TONE[model.status.kind]}>{model.status.label}</StatusBadge>}
-    >
-      <Timeline model={model} />
-      <div className="grid grid-3" style={{ marginTop: 16 }}>
-        <Slider label="Months elapsed" value={elapsed} min={0} max={Math.ceil(Math.max(plan, project.deadline) * 1.5)} step={0.1} onChange={setElapsed} display={(v) => `${v.toFixed(1)} mo`} />
-        <Slider label="% complete" value={complete} min={0} max={1} step={0.01} onChange={setComplete} display={(v) => pct(v)} />
-        <Slider label="Spent so far" value={spent} min={0} max={Math.ceil((estimate.budget * 2) / 1000) * 1000} step={1000} onChange={setSpent} display={(v) => money(v, true)} />
-      </div>
-      <div className="grid grid-4" style={{ marginTop: 16 }}>
-        <Metric label="SPI (schedule)" value={started ? num(eva.spi, 2) : '—'} hint={started ? (eva.spi >= 1 ? 'at or ahead of plan' : 'behind plan') : 'not started'} />
-        <Metric label="CPI (cost)" value={started && spent > 0 ? num(eva.cpi, 2) : '—'} hint={started && spent > 0 ? (eva.cpi >= 1 ? 'under budget' : 'over budget') : 'no spending yet'} />
-        <Metric label="Cost at completion" value={money(started && spent > 0 ? eva.eac : estimate.budget, true)} hint="EAC = BAC / CPI" />
-        <Metric label="Budget (BAC)" value={money(estimate.budget, true)} hint="Labour budget from the estimate" />
-      </div>
-    </ChartCard>
-  );
-}
+      <div className="grid grid-2" style={{ gap: 20, alignItems: 'start' }}>
+        <section className="card">
+          <h2>What is being built</h2>
+          <p className="muted">
+            {num(estimate.fp.value.fp, 0)} function points, about {num(estimate.kloc, 1)} thousand lines of {project.language}.
+          </p>
+          <ul className="parts">
+            {FP_TYPES.filter((type) => project.counts[type] > 0).map((type) => {
+              const part = project.parts?.[type];
+              const items = Array.isArray(part?.items) ? part.items : [];
+              const note = items.length ? `${items.slice(0, 4).join(', ')}${items.length > 4 ? ` and ${items.length - 4} more` : ''}` : project.evidence?.[type];
+              return (
+                <li key={type}>
+                  <span className="n num">{project.counts[type]}</span>
+                  <strong>{part?.label ?? PART_NAMES[type]}</strong>
+                  {note && <p>{note}</p>}
+                </li>
+              );
+            })}
+          </ul>
+          <button type="button" className="btn btn-sm card-link" onClick={() => onOpen('estimate')}>
+            See how it was sized
+          </button>
+        </section>
 
-const METHOD_LABEL = { issues: 'closed issues', milestones: 'milestones', size: 'code size vs estimate' } as const;
-
-/** Timeline driven by a connected GitHub repository: read-only, with "Sync now". */
-function GithubTimelineCard({ project, estimate, github }: Props & { github: GithubProps }) {
-  const { view, state, onSync, onSettings } = github;
-  const plan = estimate.duration;
-  const placeholder = useMemo(
-    () => buildTimeline({ plannedDuration: plan, effort: estimate.final.value.effort, bac: estimate.budget, deadline: project.deadline, elapsed: 0, percentComplete: 0, actualCost: 0 }),
-    [plan, estimate, project.deadline],
-  );
-  const model = view?.timeline ?? placeholder;
-  const eva = model.eva;
-  const started = model.status.kind !== 'not-started';
-  const tr = view?.tracking;
-  const steps = tr
-    ? [
-        ...tr.elapsed.steps,
-        ...tr.completion.steps,
-        ...tr.cost.steps,
-        ...progressEarnedValue({ bac: estimate.budget, plannedDuration: plan, elapsed: tr.elapsed.value, percentComplete: tr.completion.value.fraction, actualCost: tr.cost.value.cost }).steps,
-      ]
-    : [];
-  const syncing = state.status === 'syncing';
-  return (
-    <ChartCard
-      title="Project timeline"
-      subtitle={
-        <>
-          The plan from the estimate, compared with progress from the repository. <span className="source-label">source: GitHub</span>
-        </>
-      }
-      steps={steps}
-      explain={tr ? { topic: 'timeline', context: { plan, elapsed: model.elapsed, done: model.doneMonths, status: model.status.label, forecast: model.forecastFinish, deadline: project.deadline } } : undefined}
-      extra={view ? <StatusBadge tone={STATUS_TONE[model.status.kind]}>{model.status.label}</StatusBadge> : undefined}
-    >
-      <Timeline model={model} />
-      {state.status === 'error' && (
-        <p className="notice" role="alert" style={{ marginTop: 12 }}>
-          {state.error}
-        </p>
-      )}
-      {!view && state.status !== 'error' && (
-        <p className="muted small" style={{ marginTop: 12 }} role="status">
-          {syncing ? 'Reading the repository… (statistics can take a few seconds the first time)' : 'Not synced yet.'}
-        </p>
-      )}
-      <div className="github-summary" style={{ marginTop: 16 }}>
-        <div className="row spread">
-          <div className="small">
-            {view && tr ? (
+        <div className="side">
+          <section className="card">
+            <h2>Biggest risks</h2>
+            {risks.rows.length === 0 ? (
+              <p className="muted">None are recorded yet, so the cost range is too optimistic.</p>
+            ) : (
               <>
-                <strong>{view.cache.snapshot.repo.fullName}</strong> · month {num(tr.elapsed.value, 1)} since {new Date(view.settings.startDate).toLocaleDateString()} ·{' '}
-                {pct(tr.completion.value.fraction)} complete by {METHOD_LABEL[tr.completion.value.method]} · spent ≈ {money(tr.cost.value.cost, true)}{' '}
-                <span className="muted">(approximation: {tr.cost.value.contributorWeeks} contributor-weeks × {view.settings.hoursPerWeek} h)</span>
-                {tr.completion.value.fallbackReason && <span className="muted"> · {tr.completion.value.fallbackReason}</span>}
-                <div className="muted">
-                  Synced {timeAgo(view.cache.syncedAt)}
-                  {view.cache.mode === 'direct' && ' · public repos only, limited requests (no server token)'}
-                  {view.cache.mode === 'offline' && ' · offline demo data'}
+                <p className="muted">
+                  {risks.rows.length === 1 ? 'One risk is' : `${risks.rows.length} risks are`} recorded, worth {money(risks.total, true)} on average.
+                </p>
+                <ol className="top-risks">
+                  {risks.rows.slice(0, 3).map((r) => (
+                    <li key={r.id}>
+                      <div className="line">
+                        <span>{r.name}</span>
+                        <strong className="num">{money(r.exposure, true)}</strong>
+                      </div>
+                      <div className="bar">
+                        <i style={{ width: `${risks.rows[0].exposure > 0 ? (r.exposure / risks.rows[0].exposure) * 100 : 0}%` }} />
+                      </div>
+                      <small className="muted">
+                        {pct(r.probability)} likely, {money(r.cost, true)} if it happens
+                      </small>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+            <button type="button" className="btn btn-sm card-link" onClick={() => onOpen('risks')}>
+              {risks.rows.length ? 'Open risks' : 'Add risks'}
+            </button>
+          </section>
+
+          <section className="card">
+            <h2>Is it worth it?</h2>
+            {gain ? (
+              <>
+                <p className="muted">
+                  Brings in {money(annualBenefit, true)} a year and costs {money(annualOperating, true)} a year to run. Over {years} years it {gain.npv >= 0 ? 'pays off' : 'loses money'}.
+                </p>
+                <div className="figures" style={{ marginTop: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(105px, 1fr))' }}>
+                  <KpiCard label="Value today" value={money(gain.npv, true)} sub="NPV" />
+                  <KpiCard label="Return" value={`${num(gain.roi, 0)}%`} sub="ROI" />
+                  <KpiCard label="Pays back in" value={gain.payback.fractional === null ? 'Never' : `${num(gain.payback.fractional)} yrs`} sub="After delivery" />
                 </div>
               </>
             ) : (
-              <span className="muted">Progress will come from GitHub once synced.</span>
+              <p className="muted">Enter what the project earns or saves each year to see whether it pays off.</p>
             )}
-          </div>
-          <div className="row">
-            <button className="btn btn-sm" onClick={onSettings}>
-              Tracking settings
+            <button type="button" className="btn btn-sm card-link" onClick={() => onOpen('economics')}>
+              {gain ? 'Open economics' : 'Enter benefit'}
             </button>
-            <button className="btn btn-primary btn-sm" onClick={onSync} disabled={syncing}>
-              {syncing ? 'Syncing…' : 'Sync now'}
-            </button>
-          </div>
+          </section>
         </div>
       </div>
-      <div className="grid grid-4" style={{ marginTop: 16 }}>
-        <Metric label="SPI (schedule)" value={started ? num(eva.spi, 2) : '—'} hint={started ? (eva.spi >= 1 ? 'at or ahead of plan' : 'behind plan') : 'not started'} />
-        <Metric label="CPI (cost)" value={started && eva.ac > 0 ? num(eva.cpi, 2) : '—'} hint={started && eva.ac > 0 ? (eva.cpi >= 1 ? 'under budget' : 'over budget') : 'no spending yet'} />
-        <Metric label="Cost at completion" value={money(started && eva.ac > 0 ? eva.eac : estimate.budget, true)} hint="EAC = BAC / CPI" />
-        <Metric label="Budget (BAC)" value={money(estimate.budget, true)} hint="Labour budget from the estimate" />
-      </div>
-    </ChartCard>
-  );
-}
-
-function Metric({ label, value, hint }: { label: string; value: string; hint: string }) {
-  return (
-    <div>
-      <div className="muted small">{label}</div>
-      <div className="num" style={{ fontSize: '1.35rem', fontWeight: 700 }}>
-        {value}
-      </div>
-      <div className="small muted">{hint}</div>
-    </div>
-  );
-}
-
-function DeadlineCard({ project, estimate }: Props) {
-  const nominal = estimate.duration;
-  const E = estimate.final.value.effort;
-  const [deadline, setDeadline] = useState(project.deadline);
-  const r = compressSchedule(E, nominal, deadline);
-  const from = Math.max(0.5, Math.min(nominal * 0.5, project.deadline * 0.9));
-  const to = nominal * 1.4;
-  const curve = useMemo(() => compressionCurve(E, nominal, from, to, 70), [E, nominal, from, to]);
-  return (
-    <ChartCard
-      title="Deadline feasibility"
-      subtitle={`Nominal schedule ${num(nominal, 1)} months. Shorter costs more effort.`}
-      steps={r.steps}
-      explain={{ topic: 'compression', context: { nominal, deadline, feasibility: r.value.feasibility } }}
-      extra={<StatusBadge tone={feasibilityTone(r.value.feasibility)}>{r.value.feasibility}</StatusBadge>}
-    >
-      <LineCurve
-        points={curve.map((p) => ({ x: p.t, y: p.effort }))}
-        marker={{ x: Math.min(Math.max(deadline, from), to), y: r.value.effort, label: `${num(deadline, 1)} mo · ${num(r.value.effort, 0)} PM` }}
-        zones={[{ from, to: nominal * IMPOSSIBLE_RATIO, label: 'Impossible zone', color: 'rgba(180,35,24,0.10)' }]}
-        xLabel="Schedule (months)"
-        yLabel="Effort (PM)"
-        yMax={E * 3.2}
-        ariaLabel={`Effort versus schedule. At ${num(deadline, 1)} months: ${r.value.feasibility}, ${num(r.value.effort, 0)} person-months`}
-      />
-      <div style={{ marginTop: 12 }}>
-        <Slider label="Deadline" value={deadline} min={1} max={Math.ceil(to)} step={0.5} onChange={setDeadline} display={(v) => `${v} months`} />
-        <p className="small muted" style={{ marginTop: 6 }}>
-          {r.value.feasibility === 'On track'
-            ? 'No compression needed.'
-            : r.value.feasibility === 'Compressed'
-              ? `Needs ${num(r.value.extraEffortPercent, 0)}% more effort (${num(r.value.effort, 0)} PM).`
-              : `Below ${pct(IMPOSSIBLE_RATIO)} of the nominal schedule. No amount of people makes this realistic.`}
-        </p>
-      </div>
-    </ChartCard>
-  );
-}
-
-const QUESTIONS = ['Why is P80 higher than P50?', 'What if we add 2 people?', 'Which risk should we tackle first?'] as const;
-
-/** Canned AI answers. Every number comes from the engine; the AI only words it. */
-function AssistantPanel({ project, estimate }: Props) {
-  const [q, setQ] = useState<(typeof QUESTIONS)[number] | null>(null);
-  const answer = (() => {
-    if (q === QUESTIONS[0]) {
-      const risks = estimate.riskRegister.total;
-      return `P50 is ${money(estimate.simulation.p50)}: half of the 2,000 simulated outcomes cost less. P80 is ${money(estimate.simulation.p80)}, ${money(estimate.simulation.p80 - estimate.simulation.p50)} more, because size can grow up to 35%, ratings can be off by about 10%, and risks worth ${money(risks)} in expected exposure may happen. Budgeting at P80 gives you an 80% chance of staying within budget.`;
-    }
-    if (q === QUESTIONS[1]) {
-      const n = Math.max(1, Math.round(estimate.team));
-      const before = communicationChannels(n).value;
-      const after = communicationChannels(n + 2).value;
-      const shorter = estimate.final.value.effort / (estimate.team + 2);
-      const r = compressSchedule(estimate.final.value.effort, estimate.duration, shorter);
-      return `Going from ${n} to ${n + 2} people raises communication channels from ${before} to ${after}. Simply dividing effort would suggest ${num(shorter, 1)} months, but that is ${pct(shorter / estimate.duration)} of the nominal ${num(estimate.duration, 1)} months, which the schedule model rates "${r.value.feasibility}" and needs about ${num(r.value.effort, 0)} PM instead of ${num(estimate.final.value.effort, 0)}. Adding people mid-project usually helps less than expected (Brooks's law).`;
-    }
-    if (q === QUESTIONS[2]) {
-      const top = estimate.riskRegister.rows[0];
-      return top
-        ? `"${top.name}" has the largest exposure: ${pct(top.probability)} × ${money(top.cost)} = ${money(top.exposure)}. Reducing its probability or impact gives the biggest drop in expected cost. Spend on it only if the reduction is worth more than it costs (risk leverage > 1).`
-        : 'This project has no risks recorded yet. Add some on the Risks tab.';
-    }
-    return null;
-  })();
-  return (
-    <Card className="ai-panel">
-      <div className="card-head">
-        <div>
-          <span className="ai-label">AI assistant (demo)</span>
-          <h2>Ask about {project.name}</h2>
-          <p className="muted small">Answers use this project's calculated numbers. The assistant never does the maths itself.</p>
-        </div>
-      </div>
-      <div className="qa">
-        <div className="row">
-          {QUESTIONS.map((x) => (
-            <button key={x} className="btn btn-ai q" aria-pressed={q === x} onClick={() => setQ(x)}>
-              {x}
-            </button>
-          ))}
-        </div>
-        {answer && (
-          <div className="explain" role="status" style={{ marginTop: 0 }}>
-            <strong>{q}</strong>
-            <p>{answer}</p>
-          </div>
-        )}
-      </div>
-    </Card>
+    </>
   );
 }

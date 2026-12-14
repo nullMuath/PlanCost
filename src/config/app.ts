@@ -2,7 +2,7 @@
  * Single source of truth for the product name: change it here and the
  * whole UI follows.
  */
-export const APP_NAME = 'EstiMate';
+export const APP_NAME = 'PlanCost';
 
 /** Default labour rate in currency units per person-month. */
 export const DEFAULT_LABOUR_RATE = 8000;

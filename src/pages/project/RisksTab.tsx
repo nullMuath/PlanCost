@@ -1,60 +1,143 @@
-import { riskExposure, type ProjectEstimate, type ProjectInput } from '../../engine';
-import { ChartCard } from '../../components/ui';
+import { useEffect, useState } from 'react';
+import { suggestRisks, type Sourced } from '../../ai/client';
+import type { RiskIdea, Suggestion } from '../../ai/types';
+import { registerTotals, riskExposure, type ProjectEstimate, type Risk } from '../../engine';
+import { updateProject, type StoredProject } from '../../data/store';
+import { AiLabel, ChartCard } from '../../components/ui';
+import { AiTrace } from '../../components/AiTrace';
+import { RiskRows } from '../../components/RiskRows';
+import { Icon } from '../../components/icons';
 import { money, pct } from '../../components/format';
+import { toast } from '../../components/uiState';
 
-interface Props {
-  project: ProjectInput;
-  estimate: ProjectEstimate;
-}
+export function RisksTab({ project, estimate }: { project: StoredProject; estimate: ProjectEstimate }) {
+  const [draft, setDraft] = useState<Risk[] | null>(null);
+  const [ideas, setIdeas] = useState<Sourced<Suggestion<RiskIdea>[]> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { rows, total } = draft ? registerTotals(draft) : estimate.riskRegister;
 
-export function RisksTab({ estimate }: Props) {
-  const { rows, total } = estimate.riskRegister;
+  // The list changed elsewhere, for example through the assistant: show the saved one.
+  useEffect(() => setDraft(null), [project.risks]);
+
+  const add = (idea: Suggestion<RiskIdea>) => {
+    const risks = [...project.risks, { id: `r${Date.now().toString(36)}`, ...idea.value }];
+    toast('Risk added', updateProject(project.id, { risks }));
+    setIdeas((x) => x && { ...x, value: x.value.filter((i) => i !== idea) });
+  };
+
+  async function suggest() {
+    setBusy(true);
+    try {
+      setIdeas(await suggestRisks(project));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <ChartCard
-      title="Risk register"
-      subtitle="Sorted by exposure. RE = probability × cost."
-      steps={rows.map((r) => ({ ...riskExposure(r.probability, r.cost).steps[0], label: r.name }))}
-      explain={{ topic: 'risks', context: { total } }}
-    >
-      {rows.length === 0 ? (
-        <p className="empty">No risks recorded.</p>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Risk</th>
-                <th className="num">Probability</th>
-                <th className="num">Cost if it happens</th>
-                <th className="num">Exposure</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, i) => (
-                <tr key={r.id}>
-                  <td>{i + 1}</td>
-                  <td>{r.name}</td>
-                  <td className="num">{pct(r.probability)}</td>
-                  <td className="num">{money(r.cost)}</td>
-                  <td className="num">
-                    <strong>{money(r.exposure)}</strong>
-                  </td>
+    <>
+      <ChartCard
+        title="Risk register"
+        subtitle={`Total exposure ${money(total)}. That is a reasonable reserve to keep aside.`}
+        steps={rows.map((r) => ({ ...riskExposure(r.probability, r.cost).steps[0], label: r.name || 'Unnamed risk' }))}
+        explain={rows.length ? { topic: 'risks', context: { total } } : undefined}
+        extra={
+          !draft && (
+            <button className="btn btn-sm" onClick={() => setDraft(project.risks.map((r) => ({ ...r })))}>
+              <Icon name="edit" /> Edit risks
+            </button>
+          )
+        }
+      >
+        {draft ? (
+          <>
+            <RiskRows risks={draft} onChange={setDraft} />
+            <div className="row" style={{ marginTop: 18, justifyContent: 'flex-end' }}>
+              <button className="btn btn-ghost" onClick={() => setDraft(null)}>
+                Cancel
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  toast('Risks saved', updateProject(project.id, { risks: draft.filter((r) => r.name.trim()) }));
+                  setDraft(null);
+                }}
+              >
+                Save risks
+              </button>
+            </div>
+          </>
+        ) : rows.length === 0 ? (
+          <p className="muted">No risks yet. Suggest some below, or add your own with “Edit risks”.</p>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Risk</th>
+                  <th className="num">Probability</th>
+                  <th className="num">Cost if it happens</th>
+                  <th className="num">Exposure</th>
                 </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id} data-field={`risk:${r.name}`}>
+                    <td>{r.name}</td>
+                    <td className="num">{pct(r.probability)}</td>
+                    <td className="num">{money(r.cost)}</td>
+                    <td className="num">
+                      <strong>{money(r.exposure)}</strong>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </ChartCard>
+
+      {!draft && (
+        <section className="explain" style={{ margin: 0, padding: 20 }} aria-live="polite">
+          <div className="row spread">
+            <div>
+              <AiLabel>Risk ideas</AiLabel>
+              <p>{ideas ? (ideas.value.length ? 'Add the ones that apply. You can change the numbers afterwards.' : 'No further ideas for this project.') : 'Look for risks this project may have missed, based on its description.'}</p>
+            </div>
+            {!ideas && (
+              <button className="btn" onClick={() => void suggest()} disabled={busy}>
+                {busy ? 'Looking…' : 'Suggest risks'}
+              </button>
+            )}
+          </div>
+          {ideas?.note && (
+            <p className="notice" style={{ marginTop: 12 }}>
+              {ideas.note}
+            </p>
+          )}
+          {ideas && ideas.value.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              {ideas.value.map((i) => (
+                <div className="suggested" key={i.value.name}>
+                  <div>
+                    <strong>{i.value.name}</strong>
+                    <p className="reason">
+                      {i.reason} {i.evidence && <q>{i.evidence}</q>}
+                    </p>
+                    <p className="small num">
+                      {pct(i.value.probability)} likely, {money(i.value.cost)} if it happens
+                    </p>
+                  </div>
+                  <button className="btn btn-sm" onClick={() => add(i)} aria-label={`Add ${i.value.name}`}>
+                    <Icon name="plus" /> Add
+                  </button>
+                </div>
               ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td />
-                <td>Total exposure (contingency reserve)</td>
-                <td />
-                <td />
-                <td className="num">{money(total)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+            </div>
+          )}
+          {ideas && <AiTrace source={ideas.source} trace={ideas.trace} />}
+        </section>
       )}
-    </ChartCard>
+    </>
   );
 }

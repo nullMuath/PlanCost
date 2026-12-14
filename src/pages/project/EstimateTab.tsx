@@ -1,7 +1,12 @@
+import { useState } from 'react';
 import { FP_TYPES, FP_TYPE_NAMES, LOC_PER_FP, COCOMO_MODE_LABELS, COST_DRIVERS, RATING_LABELS, driverMultiplier, type ProjectEstimate, type ProjectInput } from '../../engine';
-import { Card, ChartCard, FormulaPanel } from '../../components/ui';
+import { AiLabel, Card, ChartCard, FormulaPanel, Segmented } from '../../components/ui';
+import { SCurve } from '../../components/charts/SCurve';
+import { Bars } from '../../components/charts/Bars';
+import { RangeBars } from '../../components/charts/RangeBars';
 import { PERSONAS } from '../../ai/mockProvider';
 import { money, num, pct } from '../../components/format';
+import { useChangedView } from '../../components/uiState';
 
 interface Props {
   project: ProjectInput;
@@ -9,9 +14,24 @@ interface Props {
 }
 
 export function EstimateTab({ project, estimate }: Props) {
+  const [view, setView] = useState<'result' | 'size' | 'models' | 'panel'>('result');
+  useChangedView<typeof view>('estimate', { counts: 'size', drivers: 'models', setup: 'result' }, setView);
   const fp = estimate.fp.value;
   return (
     <>
+      <Segmented
+        label="Estimate view"
+        value={view}
+        onChange={setView}
+        options={[
+          { id: 'result', label: 'Result' },
+          { id: 'size', label: 'Size' },
+          { id: 'models', label: 'Models' },
+          { id: 'panel', label: 'Expert panel' },
+        ]}
+      />
+      {view === 'result' && <Result project={project} estimate={estimate} />}
+      {view === 'size' && (<>
       <ChartCard title="Function points" subtitle="Average complexity weights. Counts come from the requirements." steps={estimate.fp.steps}>
         <div className="table-wrap">
           <table>
@@ -26,14 +46,14 @@ export function EstimateTab({ project, estimate }: Props) {
             </thead>
             <tbody>
               {FP_TYPES.map((t) => (
-                <tr key={t}>
+                <tr key={t} data-field="counts">
                   <td>
                     <strong>{t}</strong> <span className="muted">{FP_TYPE_NAMES[t]}</span>
                   </td>
                   <td className="num">{project.counts[t]}</td>
                   <td className="num">{fp.weights[t]}</td>
                   <td className="num">{project.counts[t] * fp.weights[t]}</td>
-                  <td className="muted small">{project.evidence?.[t] ?? '—'}</td>
+                  <td className="muted small">{project.evidence?.[t] ?? 'Not recorded'}</td>
                 </tr>
               ))}
             </tbody>
@@ -78,7 +98,9 @@ export function EstimateTab({ project, estimate }: Props) {
         </p>
       </Card>
 
-      <div className="grid grid-2">
+      </>)}
+      {view === 'models' && (
+      <div className="stack-lg">
         <Card>
           <h2>COCOMO I vs COCOMO II results</h2>
           <div className="table-wrap" style={{ marginTop: 12 }}>
@@ -118,7 +140,7 @@ export function EstimateTab({ project, estimate }: Props) {
             </table>
           </div>
           <h3 style={{ marginTop: 16 }}>Cost drivers used</h3>
-          <ul className="small" style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+          <ul className="small" data-field="drivers" style={{ margin: '6px 0 0', paddingLeft: 18 }}>
             {Object.entries(project.drivers).map(([id, r]) => (
               <li key={id}>
                 {COST_DRIVERS.find((d) => d.id === id)?.name} ({id}): {RATING_LABELS[r]} → × {driverMultiplier(id, r)}
@@ -174,19 +196,21 @@ export function EstimateTab({ project, estimate }: Props) {
         </Card>
       </div>
 
+      )}
+      {view === 'panel' && (
       <ChartCard
         title="Delphi panel rounds"
-        subtitle={`${PERSONAS.length} AI expert personas estimate each task (hours) independently; a task is accepted when the spread is ≤ 25%.`}
+        subtitle={`${PERSONAS.length} simulated experts estimate each task (hours) independently; a task is accepted when the spread is ≤ 25%.`}
         steps={[]}
       >
         <p className="small" style={{ marginBottom: 8 }}>
-          <span className="ai-label">AI personas (demo)</span>{' '}
-          {PERSONAS.map((p) => `${p.name}, ${p.role}`).join(' · ')}
+          <AiLabel>Simulated experts</AiLabel>{' '}
+          {PERSONAS.map((p) => `${p.name}, ${p.role.toLowerCase()}`).join('; ')}
         </p>
         {estimate.delphi.map((round, ri) => (
           <div key={ri} className="table-wrap" style={{ marginTop: ri ? 16 : 0 }}>
             <h3 style={{ marginBottom: 6 }}>
-              Round {ri + 1} {round.allAccepted ? '· all tasks accepted' : '· some tasks need another round'}
+              Round {ri + 1}: {round.allAccepted ? 'all tasks accepted' : 'some tasks need another round'}
             </h3>
             <table>
               <thead>
@@ -229,6 +253,56 @@ export function EstimateTab({ project, estimate }: Props) {
           </div>
         ))}
       </ChartCard>
+      )}
+    </>
+  );
+}
+
+function Result({ project, estimate }: Props) {
+  const { p50, p80, curve } = estimate.simulation;
+  return (
+    <>
+      <ChartCard
+        title="Methods compared"
+        subtitle="Effort in person-months. The dashed line is the final estimate, the average of the solid bars."
+        steps={estimate.final.steps}
+        explain={{ topic: 'methods', context: { final: estimate.final.value.effort, agreement: estimate.final.value.agreement } }}
+      >
+        <div style={{ maxWidth: 760 }}>
+          <Bars
+            data={estimate.methods.map((m) => ({ label: m.method, value: m.effort, muted: !m.include, note: m.note }))}
+            format={(v) => `${num(v)} PM`}
+            reference={estimate.final.value.effort}
+            referenceLabel="Final"
+          />
+        </div>
+      </ChartCard>
+      <div className="grid grid-2">
+        <ChartCard
+          title="Budget confidence"
+          subtitle="How sure you can be of staying under each amount."
+          explain={{ topic: 'scurve', context: { p50, p80 } }}
+          steps={[
+            {
+              label: 'Simulation',
+              formula: 'cost = E × size^b × noise × rate + Σ risks that occur',
+              substituted: `E ${num(estimate.final.value.effort)} PM, size ~ tri(0.85, 1, 1.35), noise ~ U(0.90, 1.12), rate ${money(project.rate)}`,
+              result: p50,
+              unit: '$ (P50)',
+            },
+          ]}
+        >
+          <SCurve curve={curve} p50={p50} p80={p80} />
+        </ChartCard>
+        <ChartCard
+          title="What moves the cost most"
+          subtitle="Cost (Intermediate COCOMO) from each driver's best to worst rating."
+          explain={{ topic: 'drivers', context: { top: estimate.costDrivers[0]?.name ?? '' } }}
+          steps={estimate.eaf.steps}
+        >
+          <RangeBars data={estimate.costDrivers.map((d) => ({ label: d.name, low: d.low, high: d.high, current: d.current }))} format={(v) => money(v, true)} />
+        </ChartCard>
+      </div>
     </>
   );
 }
