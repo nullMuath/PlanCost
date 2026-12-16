@@ -12,6 +12,7 @@ export * from './estimation/delphi';
 export * from './estimation/reconcile';
 export * from './estimation/simulation';
 export * from './estimation/forecastFan';
+export * from './ml/effortModel';
 
 export * from './planning/pert';
 export * from './planning/criticalPath';

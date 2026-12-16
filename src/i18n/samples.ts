@@ -35,6 +35,17 @@ const PAIRS: [en: string, ar: string][] = [
   ['Patients, doctors, schedules, appointments', 'المرضى، الأطباء، الجداول، المواعيد'],
   ['SMS provider, clinic HR system', 'مزود الرسائل النصية، نظام الموارد البشرية للعيادة'],
 
+  ['Library Management System', 'نظام إدارة المكتبة'],
+  ['Members search, reserve and borrow books; librarians manage the catalogue, loans and fines.', 'يبحث الأعضاء عن الكتب ويحجزونها ويستعيرونها، ويدير أمناء المكتبة الفهرس والإعارات والغرامات.'],
+  ['Payment gateway integration takes longer than planned', 'الربط مع بوابة الدفع يستغرق وقتًا أطول من المخطط'],
+  ['Publisher catalogue API changes its format', 'واجهة فهرس الناشر تغيّر صيغتها'],
+  ['Library staff ask for new reports after testing', 'موظفو المكتبة يطلبون تقارير جديدة بعد الاختبار'],
+  ['Add, edit and delete books; register and update profile; check out and check in; reserve and cancel; pay a fine; import publisher data', 'إضافة الكتب وتعديلها وحذفها؛ التسجيل وتحديث الملف الشخصي؛ الإعارة والإرجاع؛ الحجز والإلغاء؛ دفع الغرامة؛ استيراد بيانات الناشر'],
+  ['Book-available and overdue emails, fine calculation, monthly report, statistics export', 'رسائل توفر الكتاب والتأخير، حساب الغرامة، التقرير الشهري، تصدير الإحصاءات'],
+  ['Search the catalogue, view availability, view current loans, view loan history', 'البحث في الفهرس، عرض التوفر، عرض الإعارات الحالية، عرض سجل الإعارات'],
+  ['Books, members, loans, reservations, fines, audit log', 'الكتب، الأعضاء، الإعارات، الحجوزات، الغرامات، سجل التدقيق'],
+  ['Payment gateway, publisher catalogue API', 'بوابة الدفع، واجهة فهرس الناشر'],
+
   ['E-commerce Marketplace', 'سوق إلكتروني'],
   ['Many sellers list products; buyers search, order and pay through a gateway.', 'يعرض بائعون كثيرون منتجاتهم، ويبحث المشترون ويطلبون ويدفعون عبر بوابة دفع.'],
   ['Payment gateway certification takes longer', 'اعتماد بوابة الدفع يستغرق وقتًا أطول'],

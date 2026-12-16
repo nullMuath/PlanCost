@@ -9,6 +9,7 @@ Sources:
 - **[IFPUG]** Albrecht, A. J. (1979) and the IFPUG *Function Point Counting Practices Manual*.
 - **[P]** Pressman, R. S. *Software Engineering: A Practitioner's Approach* (metrics, estimation, scheduling, risk, quality chapters).
 - **[SRE]** Beyer, B. et al. (2016). *Site Reliability Engineering*. O'Reilly (SLOs, error budgets).
+- **[COCOMO81]** The COCOMO81 dataset: 63 projects from [B81], as published in the PROMISE Software Engineering Repository (Sayyad Shirabad and Menzies, 2005).
 - **[L61]** Little, J. D. C. (1961). "A Proof for the Queuing Formula: L = λW". *Operations Research* 9(3).
 - **[MMM]** Brooks, F. P. (1975). *The Mythical Man-Month*. Addison-Wesley.
 
@@ -113,6 +114,68 @@ Complexity from views (screens) or sections (reports) × data sources (< 4, < 8,
 
 In a project, object points are mapped from FP counts as a rough early-stage view: EI → medium screens, EQ → simple screens, EO → medium reports, one 3GL component per three ILFs.
 
+### COCOMO II Post-Architecture (`estimation/cocomo2.ts`) [B00]
+
+COCOMO II.2000 constants: A = 2.94, B = 0.91, C = 3.67, D = 0.28.
+
+- E = B + 0.01 × ΣSF (five scale factors)
+- PM = A × KSLOC^E × Π EM (17 effort multipliers)
+- F = D + 0.2 × (E − B)
+- TDEV = C × PM_NS^F × SCED% / 100, where PM_NS is the effort without the SCED multiplier
+- Staff = PM / TDEV
+
+Scale factor weights (VL / L / N / H / VH / XH):
+
+| Factor | VL | L | N | H | VH | XH |
+|---|---|---|---|---|---|---|
+| PREC Precedentedness | 6.20 | 4.96 | 3.72 | 2.48 | 1.24 | 0.00 |
+| FLEX Development flexibility | 5.07 | 4.05 | 3.04 | 2.03 | 1.01 | 0.00 |
+| RESL Architecture / risk resolution | 7.07 | 5.65 | 4.24 | 2.83 | 1.41 | 0.00 |
+| TEAM Team cohesion | 5.48 | 4.38 | 3.29 | 2.19 | 1.10 | 0.00 |
+| PMAT Process maturity | 7.80 | 6.24 | 4.68 | 3.12 | 1.56 | 0.00 |
+
+Effort multipliers:
+
+| Driver | VL | L | N | H | VH | XH |
+|---|---|---|---|---|---|---|
+| RELY Required reliability | 0.82 | 0.92 | 1.00 | 1.10 | 1.26 | |
+| DATA Database size | | 0.90 | 1.00 | 1.14 | 1.28 | |
+| CPLX Product complexity | 0.73 | 0.87 | 1.00 | 1.17 | 1.34 | 1.74 |
+| RUSE Developed for reusability | | 0.95 | 1.00 | 1.07 | 1.15 | 1.24 |
+| DOCU Documentation match to life-cycle needs | 0.81 | 0.91 | 1.00 | 1.11 | 1.23 | |
+| TIME Execution time constraint | | | 1.00 | 1.11 | 1.29 | 1.63 |
+| STOR Main storage constraint | | | 1.00 | 1.05 | 1.17 | 1.46 |
+| PVOL Platform volatility | | 0.87 | 1.00 | 1.15 | 1.30 | |
+| ACAP Analyst capability | 1.42 | 1.19 | 1.00 | 0.85 | 0.71 | |
+| PCAP Programmer capability | 1.34 | 1.15 | 1.00 | 0.88 | 0.76 | |
+| PCON Personnel continuity | 1.29 | 1.12 | 1.00 | 0.90 | 0.81 | |
+| APEX Applications experience | 1.22 | 1.10 | 1.00 | 0.88 | 0.81 | |
+| PLEX Platform experience | 1.19 | 1.09 | 1.00 | 0.91 | 0.85 | |
+| LTEX Language and tool experience | 1.20 | 1.09 | 1.00 | 0.91 | 0.84 | |
+| TOOL Use of software tools | 1.17 | 1.09 | 1.00 | 0.90 | 0.78 | |
+| SITE Multisite development | 1.22 | 1.09 | 1.00 | 0.93 | 0.86 | 0.80 |
+| SCED Required development schedule | 1.43 | 1.14 | 1.00 | 1.00 | 1.00 | |
+
+SCED% is 75 / 85 / 100 / 130 / 160 for VL / L / N / H / VH.
+
+In a project the model uses the same KLOC as COCOMO I, so the two can be compared directly:
+
+- Effort multipliers are carried over from the COCOMO I ratings (AEXP → APEX, VEXP → PLEX, LEXP → LTEX, VIRT → PVOL, same id otherwise; a rating COCOMO II does not define moves to the nearest one). TURN has no counterpart and MODP is covered by PMAT, so both are dropped.
+- Scale factors default from the COCOMO I mode: organic PREC H, FLEX H; semi-detached all Nominal; embedded PREC L, FLEX VL. RESL, TEAM and PMAT stay Nominal unless set.
+
+### Machine learning estimate (`ml/effortModel.ts`, trained by `ml/train.py`) [COCOMO81]
+
+Training data: 63 projects, each with KLOC, the mode, the 15 COCOMO I ratings (turned into Boehm's multipliers) and the actual effort (PM). Details in [ml/README.md](../ml/README.md).
+
+- Features x = [ln KLOC, ln EM_RELY, ..., ln EM_SCED, SD, E, SD × ln KLOC, E × ln KLOC]; target y = ln PM. SD and E are 1 for a semi-detached or embedded project, else 0 (organic is the reference).
+- Ridge regression: β = (X₁ᵀX₁ + λP)⁻¹ X₁ᵀy, where X₁ adds a column of ones and P is the identity with 0 for the intercept (the intercept is not penalised). λ is picked from {0, 0.1, 0.3, 1, 3, 10, 30} by leave-one-out error.
+- Prediction: ln PM = β0 + Σ β_j × x_j, the same as PM = a_mode × KLOC^b_mode × Π EM_i^β_i with a_mode = e^(β0 + β_mode) and b_mode = β_KLOC + β_mode×KLOC. A weight β_i = 1 means the driver acts exactly as in COCOMO.
+- Analogy (k = 3): the 16 base features (size and drivers) are standardised with the training mean and standard deviation; the 3 projects with the smallest Euclidean distance are chosen; PM = mean(PM / KLOC of the 3) × KLOC.
+- Accuracy (nested leave-one-out): MRE = |actual − predicted| / actual; MMRE = mean MRE; MdMRE = median MRE; PRED(25) = share of projects with MRE ≤ 0.25. The same measures are reported for Intermediate COCOMO with Boehm's constants as a baseline.
+- External test: the final model predicts the 93 NASA93 projects (ml/data/nasa93.arff), which neither it nor Boehm's constants saw; the same measures are reported.
+
+In a project the model uses the same KLOC and COCOMO I ratings. Duration and team for the ML effort use the COCOMO I schedule equation of the project's mode.
+
 ### Delphi — `estimation/delphi.ts` [P]
 
 - Spread per task = (max − min) / max; the task is accepted if spread ≤ 25% (configurable).
@@ -121,7 +184,7 @@ In a project, object points are mapped from FP counts as a rough early-stage vie
 
 ### Reconcile — `estimation/reconcile.ts`
 
-Final effort = mean of LOC, FP, COCOMO I Basic, COCOMO I Intermediate and Delphi. COCOMO II Application Composition is shown but excluded (early-stage model only). Agreement = min / max of the included methods.
+Final effort = mean of LOC, FP, COCOMO I Basic, COCOMO I Intermediate and Delphi. COCOMO II Application Composition (early-stage model) and COCOMO II Post-Architecture (shown for the COCOMO I vs II comparison) are shown but excluded. Agreement = min / max of the included methods.
 
 From the final effort: duration T = c × E^d (COCOMO I constants for the mode), team = E / T, labour budget (BAC) = E × rate.
 

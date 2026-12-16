@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   backfireLoc,
   cocomo2AppComposition,
+  cocomo2PostArchitecture,
+  mapCocomo1Drivers,
   cocomoBasic,
   cocomoIntermediate,
   complexityAdjustment,
@@ -100,6 +102,43 @@ describe('COCOMO II application composition', () => {
   });
   it('rejects bad reuse', () => {
     expect(() => cocomo2AppComposition({ items: [], reusePercent: 120, productivity: 'N' })).toThrow();
+  });
+});
+
+describe('COCOMO II post-architecture', () => {
+  it('matches the nominal 100 KSLOC case', () => {
+    const r = cocomo2PostArchitecture({ ksloc: 100, scaleFactors: {}, drivers: {} });
+    expect(r.value.sumSf).toBeCloseTo(18.97, 2);
+    expect(r.value.exponent).toBeCloseTo(1.0997, 4);
+    expect(r.value.eaf).toBe(1);
+    expect(r.value.effort).toBeCloseTo(2.94 * Math.pow(100, 1.0997), 6);
+    expect(r.value.effort).toBeCloseTo(465.3, 1);
+    expect(r.value.scheduleExponent).toBeCloseTo(0.28 + 0.2 * 0.1897, 6);
+    expect(r.value.tdev).toBeCloseTo(3.67 * Math.pow(r.value.effort, r.value.scheduleExponent), 6);
+    expect(r.value.staff).toBeCloseTo(r.value.effort / r.value.tdev, 6);
+    expect(r.steps.map((s) => s.label)).toEqual(['Scale factors', 'Size exponent', 'Effort multipliers', 'Effort', 'Schedule exponent', 'Duration', 'Team']);
+  });
+  it('uses scale factors and effort multipliers', () => {
+    const r = cocomo2PostArchitecture({ ksloc: 10, scaleFactors: { PREC: 'XH', FLEX: 'XH', RESL: 'XH', TEAM: 'XH', PMAT: 'XH' }, drivers: { RELY: 'H', ACAP: 'VH' } });
+    expect(r.value.exponent).toBeCloseTo(0.91, 6);
+    expect(r.value.eaf).toBeCloseTo(1.1 * 0.71, 6);
+    expect(r.value.effort).toBeCloseTo(2.94 * Math.pow(10, 0.91) * 1.1 * 0.71, 6);
+  });
+  it('stretches the schedule for a compressed SCED', () => {
+    const base = cocomo2PostArchitecture({ ksloc: 20, scaleFactors: {}, drivers: {} }).value;
+    const fast = cocomo2PostArchitecture({ ksloc: 20, scaleFactors: {}, drivers: { SCED: 'VL' } }).value;
+    expect(fast.effort).toBeCloseTo(base.effort * 1.43, 6);
+    expect(fast.tdev).toBeCloseTo(base.tdev * 0.75, 6);
+  });
+  it('carries COCOMO I ratings over', () => {
+    expect(mapCocomo1Drivers({ RELY: 'H', AEXP: 'VL', VEXP: 'H', LEXP: 'L', VIRT: 'L', TURN: 'H', MODP: 'H', TOOL: 'VH' })).toEqual({
+      RELY: 'H', APEX: 'VL', PLEX: 'H', LTEX: 'L', PVOL: 'L', TOOL: 'VH',
+    });
+    expect(mapCocomo1Drivers({ DATA: 'VL' })).toEqual({ DATA: 'L' });
+  });
+  it('rejects bad inputs', () => {
+    expect(() => cocomo2PostArchitecture({ ksloc: 0, scaleFactors: {}, drivers: {} })).toThrow(RangeError);
+    expect(() => cocomo2PostArchitecture({ ksloc: 5, scaleFactors: { XXXX: 'N' }, drivers: { RUSE: 'VL' } })).toThrow(RangeError);
   });
 });
 
