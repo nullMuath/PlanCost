@@ -492,7 +492,7 @@ export const AR_PAGES: Record<string, string> = {
   'Each mode gets its own a and b, the same shape as COCOMO, but learned from the data.': 'لكل نمط قيمتا a و b خاصتان به، بنفس شكل COCOMO، لكنهما متعلَّمتان من البيانات.',
   'Mode': 'النمط',
   'Test on {0} unseen projects ({1})': 'اختبار على {0} مشروعًا لم يرها النموذج ({1})',
-  'The trained model predicts projects from another organisation. Boehm did not use them either, so this comparison is fair to both.': 'النموذج المدرَّب يتوقع مشاريع من جهة أخرى. ولم يستخدمها Boehm أيضًا، فالمقارنة هنا عادلة للطرفين.',
+  "Here neither the trained model nor Boehm's constants have seen the projects, so this is the fair comparison.": 'هنا لم يرَ النموذج المدرَّب ولا ثوابت Boehm هذه المشاريع من قبل، لذا فهذه هي المقارنة العادلة.',
   'Learned a': 'a المتعلَّمة',
   'Learned b': 'b المتعلَّمة',
   'Boehm a': 'a عند Boehm',
@@ -507,7 +507,7 @@ export const AR_PAGES: Record<string, string> = {
   'COCOMO81 project #{0}': 'مشروع COCOMO81 رقم {0}',
   'Analogy estimate for your project': 'تقدير المقارنة لمشروعك',
   'How accurate is each method': 'ما دقة كل طريقة',
-  'Leave-one-out test: each of the {0} projects is predicted by a model that never saw it. Lower MMRE is better; higher PRED(25) is better.': 'اختبار Leave-one-out: كل مشروع من {0} يتنبأ به نموذج لم يره أثناء التدريب. MMRE الأقل أفضل، و PRED(25) الأعلى أفضل.',
+  'Leave-one-out test: the two machine learning models predict each of the {0} projects without having seen it. Boehm fitted his COCOMO constants to these same projects, so the COCOMO row is not an unseen test and flatters COCOMO. Lower MMRE is better; higher PRED(25) is better.': 'اختبار Leave-one-out: نموذجا تعلم الآلة يتنبآن بكل مشروع من {0} دون أن يرياه أثناء التدريب. أما ثوابت COCOMO فقد استخرجها Boehm من هذه المشاريع نفسها، لذا فصف COCOMO ليس اختبارًا على مشاريع جديدة ونتيجته أفضل من حقيقتها. MMRE الأقل أفضل، و PRED(25) الأعلى أفضل.',
   Method: 'الطريقة',
   'Trained with {0} by ml/train.py. Ridge penalty λ = {1}.': 'دُرّب باستخدام {0} عبر ml/train.py. عقوبة Ridge λ = {1}.',
 };

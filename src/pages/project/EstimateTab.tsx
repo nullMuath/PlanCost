@@ -448,7 +448,7 @@ function MlView({ project, estimate }: Props) {
       </Card>
       <Card>
         <h2>{say('How accurate is each method')}</h2>
-        <p className="muted small">{say('Leave-one-out test: each of the {0} projects is predicted by a model that never saw it. Lower MMRE is better; higher PRED(25) is better.', EFFORT_MODEL.projects)}</p>
+        <p className="muted small">{say('Leave-one-out test: the two machine learning models predict each of the {0} projects without having seen it. Boehm fitted his COCOMO constants to these same projects, so the COCOMO row is not an unseen test and flatters COCOMO. Lower MMRE is better; higher PRED(25) is better.', EFFORT_MODEL.projects)}</p>
         <div className="table-wrap" style={{ marginTop: 12 }}>
           <table>
             <thead>
@@ -474,7 +474,7 @@ function MlView({ project, estimate }: Props) {
         {ev.external && (
           <>
             <h3 style={{ marginTop: 16 }}>{say('Test on {0} unseen projects ({1})', ev.external.projects, ev.external.dataset)}</h3>
-            <p className="muted small">{say('The trained model predicts projects from another organisation. Boehm did not use them either, so this comparison is fair to both.')}</p>
+            <p className="muted small">{say("Here neither the trained model nor Boehm's constants have seen the projects, so this is the fair comparison.")}</p>
             <div className="table-wrap" style={{ marginTop: 8 }}>
               <table>
                 <thead>
