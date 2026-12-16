@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FP_TYPES, FP_TYPE_NAMES, LOC_PER_FP, COCOMO_MODE_LABELS, COST_DRIVERS, RATING_LABELS, driverMultiplier, type ProjectEstimate, type ProjectInput } from '../../engine';
+import { FP_TYPES, FP_TYPE_NAMES, LOC_PER_FP, COCOMO_MODE_LABELS, COST_DRIVERS, COCOMO2_DRIVERS, SCALE_FACTORS, RATING_LABELS, cocomo2Multiplier, driverMultiplier, scaleFactorWeight, developmentTime, EFFORT_MODEL, INTERMEDIATE_A, BASIC_COEFFICIENTS, type ProjectEstimate, type ProjectInput } from '../../engine';
 import { AiLabel, Card, ChartCard, FormulaPanel, Segmented } from '../../components/ui';
 import { SCurve } from '../../components/charts/SCurve';
 import { Bars } from '../../components/charts/Bars';
@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function EstimateTab({ project, estimate }: Props) {
-  const [view, setView] = useState<'result' | 'size' | 'models' | 'panel'>('result');
+  const [view, setView] = useState<'result' | 'size' | 'models' | 'ml' | 'panel'>('result');
   useChangedView<typeof view>('estimate', { counts: 'size', drivers: 'models', setup: 'result' }, setView);
   const fp = estimate.fp.value;
   return (
@@ -28,6 +28,7 @@ export function EstimateTab({ project, estimate }: Props) {
           { id: 'result', label: say('Result') },
           { id: 'size', label: say('Size') },
           { id: 'models', label: say('Models') },
+          { id: 'ml', label: say('Machine learning') },
           { id: 'panel', label: say('Expert panel') },
         ]}
       />
@@ -128,6 +129,13 @@ export function EstimateTab({ project, estimate }: Props) {
                   <td className="num">{money(estimate.intermediate.value.effort * project.rate, true)}</td>
                 </tr>
                 <tr>
+                  <td>{say('COCOMO II Post-Architecture (E {0})', num(estimate.postArchitecture.value.exponent, 4))}</td>
+                  <td className="num">{say('{0} PM', num(estimate.postArchitecture.value.effort, 1))}</td>
+                  <td className="num">{say('{0} mo', num(estimate.postArchitecture.value.tdev, 1))}</td>
+                  <td className="num">{num(estimate.postArchitecture.value.staff, 1)}</td>
+                  <td className="num">{money(estimate.postArchitecture.value.effort * project.rate, true)}</td>
+                </tr>
+                <tr>
                   <td>{say('COCOMO II Application Composition')}</td>
                   <td className="num">{say('{0} PM', num(estimate.appComposition.value.effort, 1))}</td>
                   <td className="num muted">{say('n/a')}</td>
@@ -145,6 +153,38 @@ export function EstimateTab({ project, estimate }: Props) {
               </li>
             ))}
           </ul>
+        </Card>
+        <Card>
+          <div className="card-head">
+            <div>
+              <h2>{say('COCOMO II Post-Architecture step by step')}</h2>
+              <p className="muted small">{say('Same {0} KLOC as COCOMO I. Ratings are carried over from the COCOMO I drivers; scale factors start from the {1} mode.', num(estimate.kloc, 2), tr(COCOMO_MODE_LABELS[project.mode]).toLowerCase())}</p>
+            </div>
+          </div>
+          <div className="grid grid-2">
+            <div>
+              <h3>{say('Scale factors')}</h3>
+              <ul className="small" style={{ margin: '6px 0 0', paddingInlineStart: 18 }}>
+                {SCALE_FACTORS.map((f) => {
+                  const r = estimate.scaleFactors[f.id] ?? 'N';
+                  return (
+                    <li key={f.id}>
+                      {tr(f.name)} ({f.id}): {tr(RATING_LABELS[r])} {arrow()} {ltr(String(scaleFactorWeight(f.id, r)))}
+                    </li>
+                  );
+                })}
+              </ul>
+              <h3 style={{ marginTop: 12 }}>{say('Effort multipliers (not Nominal)')}</h3>
+              <ul className="small" style={{ margin: '6px 0 0', paddingInlineStart: 18 }}>
+                {Object.entries(estimate.drivers2).filter(([, r]) => r !== 'N').map(([id, r]) => (
+                  <li key={id}>
+                    {tr(COCOMO2_DRIVERS.find((d) => d.id === id)?.name ?? id)} ({id}): {tr(RATING_LABELS[r])} {arrow()} {ltr(`× ${cocomo2Multiplier(id, r)}`)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <FormulaPanel steps={estimate.postArchitecture.steps} />
+          </div>
         </Card>
         <Card>
           <h2>{say('How the two models differ')}</h2>
@@ -186,7 +226,7 @@ export function EstimateTab({ project, estimate }: Props) {
                 <tr>
                   <td>{say('Schedule')}</td>
                   <td>{say('Tdev = c × E^d')}</td>
-                  <td>{say('Not given by App. Composition')}</td>
+                  <td>{say('TDEV = 3.67 × PM^F (post-architecture)')}</td>
                 </tr>
               </tbody>
             </table>
@@ -195,6 +235,7 @@ export function EstimateTab({ project, estimate }: Props) {
       </div>
 
       )}
+      {view === 'ml' && <MlView project={project} estimate={estimate} />}
       {view === 'panel' && (
       <ChartCard
         title={say('Delphi panel rounds')}
@@ -300,5 +341,170 @@ function Result({ project, estimate }: Props) {
         </ChartCard>
       </div>
     </>
+  );
+}
+
+/** a and b of the learned equation for each mode (organic is the reference level). */
+function learnedModes() {
+  const w = EFFORT_MODEL.weights;
+  return (['organic', 'semidetached', 'embedded'] as const).map((mode) => ({
+    mode,
+    a: Math.exp(EFFORT_MODEL.intercept + (mode === 'organic' ? 0 : w[mode] ?? 0)),
+    b: (w.lnKLOC ?? 0) + (mode === 'organic' ? 0 : w[`${mode}*lnKLOC`] ?? 0),
+  }));
+}
+
+function MlView({ project, estimate }: Props) {
+  const ml = estimate.ml.value;
+  const an = estimate.analogy.value;
+  const ev = EFFORT_MODEL.evaluation;
+  const mlDuration = developmentTime(project.mode, ml.effort);
+  const rows = [
+    { name: say('Ridge regression (ML)'), m: ev.ridge },
+    { name: say('Nearest projects, k = {0}', EFFORT_MODEL.k), m: ev.knn },
+    { name: say('Intermediate COCOMO (Boehm constants)'), m: ev.cocomo },
+  ];
+  return (
+    <div className="stack-lg">
+      <Card>
+        <div className="card-head">
+          <div>
+            <h2>{say('Machine learning estimate')}</h2>
+            <p className="muted small">{say('Learned from {0} real projects in the {1} dataset. Uses the same {2} KLOC and cost drivers as COCOMO I.', EFFORT_MODEL.projects, 'COCOMO81', num(estimate.kloc, 2))}</p>
+          </div>
+        </div>
+        <div className="grid grid-2">
+          <div className="table-wrap">
+            <table>
+              <tbody>
+                <tr><td>{say('Effort')}</td><td className="num"><strong>{say('{0} PM', num(ml.effort, 1))}</strong></td></tr>
+                <tr><td>{say('Duration ({0} schedule equation)', tr(COCOMO_MODE_LABELS[project.mode]).toLowerCase())}</td><td className="num">{say('{0} mo', num(mlDuration, 1))}</td></tr>
+                <tr><td>{say('Team')}</td><td className="num">{num(ml.effort / mlDuration, 1)}</td></tr>
+                <tr><td>{say('Cost')}</td><td className="num">{money(ml.effort * project.rate, true)}</td></tr>
+                <tr><td>{say('COCOMO I Intermediate for comparison')}</td><td className="num">{say('{0} PM', num(estimate.intermediate.value.effort, 1))}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <FormulaPanel steps={estimate.ml.steps} />
+        </div>
+        <h3 style={{ marginTop: 16 }}>{say('What the model learned')}</h3>
+        <p className="small muted">{say('Each mode gets its own a and b, the same shape as COCOMO, but learned from the data.')}</p>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>{say('Mode')}</th><th className="num">{say('Learned a')}</th><th className="num">{say('Learned b')}</th><th className="num">{say('Boehm a')}</th><th className="num">{say('Boehm b')}</th></tr></thead>
+            <tbody>
+              {learnedModes().map((r) => (
+                <tr key={r.mode}><td>{tr(COCOMO_MODE_LABELS[r.mode])}</td><td className="num">{num(r.a, 2)}</td><td className="num">{num(r.b, 3)}</td><td className="num">{num(INTERMEDIATE_A[r.mode], 1)}</td><td className="num">{num(BASIC_COEFFICIENTS[r.mode].b, 2)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="small muted">{say('A driver weight of 1 means the driver counts exactly as in COCOMO; below 1 the data says it matters less, above 1 more.')}</p>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>{say('Cost driver')}</th><th className="num">{say('Weight')}</th></tr></thead>
+            <tbody>
+              {COST_DRIVERS.map((d) => (
+                <tr key={d.id}><td>{`${tr(d.name)} (${d.id})`}</td><td className="num">{num(EFFORT_MODEL.weights[`ln${d.id}`] ?? 0, 3)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+      <Card>
+        <h2>{say('Most similar real projects')}</h2>
+        <p className="muted small">{say('The {0} projects closest to yours in size and cost drivers, with the effort they really took.', EFFORT_MODEL.k)}</p>
+        <div className="table-wrap" style={{ marginTop: 12 }}>
+          <table>
+            <thead>
+              <tr>
+                <th>{say('Project')}</th>
+                <th className="num">{say('KLOC')}</th>
+                <th className="num">{say('Actual effort')}</th>
+                <th className="num">{say('PM per KLOC')}</th>
+                <th className="num">{say('Distance')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {an.neighbours.map((n) => (
+                <tr key={n.id}>
+                  <td>{say('COCOMO81 project #{0}', n.id)}{n.mode ? ` (${tr(n.mode)})` : ''}</td>
+                  <td className="num">{num(n.kloc, 1)}</td>
+                  <td className="num">{say('{0} PM', num(n.effort, 1))}</td>
+                  <td className="num">{num(n.productivity, 2)}</td>
+                  <td className="num">{num(n.distance, 2)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={3}>{say('Analogy estimate for your project')}</td>
+                <td className="num" colSpan={2}>{say('{0} PM', num(an.effort, 1))}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <FormulaPanel steps={estimate.analogy.steps} />
+      </Card>
+      <Card>
+        <h2>{say('How accurate is each method')}</h2>
+        <p className="muted small">{say('Leave-one-out test: each of the {0} projects is predicted by a model that never saw it. Lower MMRE is better; higher PRED(25) is better.', EFFORT_MODEL.projects)}</p>
+        <div className="table-wrap" style={{ marginTop: 12 }}>
+          <table>
+            <thead>
+              <tr>
+                <th>{say('Method')}</th>
+                <th className="num">MMRE</th>
+                <th className="num">MdMRE</th>
+                <th className="num">PRED(25)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.name}>
+                  <td>{r.name}</td>
+                  <td className="num">{pct(r.m.mmre)}</td>
+                  <td className="num">{pct(r.m.mdmre)}</td>
+                  <td className="num">{pct(r.m.pred25)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {ev.external && (
+          <>
+            <h3 style={{ marginTop: 16 }}>{say('Test on {0} unseen projects ({1})', ev.external.projects, ev.external.dataset)}</h3>
+            <p className="muted small">{say('The trained model predicts projects from another organisation. Boehm did not use them either, so this comparison is fair to both.')}</p>
+            <div className="table-wrap" style={{ marginTop: 8 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>{say('Method')}</th>
+                    <th className="num">MMRE</th>
+                    <th className="num">MdMRE</th>
+                    <th className="num">PRED(25)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { name: say('Ridge regression (ML)'), m: ev.external.ridge },
+                    { name: say('Nearest projects, k = {0}', EFFORT_MODEL.k), m: ev.external.knn },
+                    { name: say('Intermediate COCOMO (Boehm constants)'), m: ev.external.cocomo },
+                  ].map((r) => (
+                    <tr key={r.name}>
+                      <td>{r.name}</td>
+                      <td className="num">{pct(r.m.mmre)}</td>
+                      <td className="num">{pct(r.m.mdmre)}</td>
+                      <td className="num">{pct(r.m.pred25)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+        <p className="small muted" style={{ marginTop: 8 }}>{say('Trained with {0} by ml/train.py. Ridge penalty λ = {1}.', 'NumPy', EFFORT_MODEL.lambda)}</p>
+      </Card>
+    </div>
   );
 }

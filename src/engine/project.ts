@@ -15,7 +15,15 @@ import {
   type CocomoMode,
   type Rating,
 } from './estimation/cocomo1';
-import { cocomo2AppComposition, type ObjectItem, type ProductivityRating } from './estimation/cocomo2';
+import {
+  MODE_SCALE_FACTORS,
+  cocomo2AppComposition,
+  cocomo2PostArchitecture,
+  mapCocomo1Drivers,
+  type ObjectItem,
+  type ProductivityRating,
+} from './estimation/cocomo2';
+import { analogyEffort, mlEffort } from './ml/effortModel';
 import { runDelphi, type DelphiRoundResult, type DelphiTask } from './estimation/delphi';
 import { reconcile, type MethodEstimate } from './estimation/reconcile';
 import { simulate, cumulativeCurve } from './estimation/simulation';
@@ -54,6 +62,10 @@ export interface ProjectInput {
   evidence?: Partial<Record<keyof FpCounts, string>>;
   /** Optional explicit object points; otherwise derived from FP counts. */
   objectItems?: ObjectItem[];
+  /** COCOMO II scale factor ratings; otherwise derived from the COCOMO I mode. */
+  scaleFactors?: Record<string, Rating>;
+  /** COCOMO II effort multiplier ratings; otherwise carried over from the COCOMO I drivers. */
+  drivers2?: Record<string, Rating>;
 }
 
 export interface CostDriverRange {
@@ -74,6 +86,14 @@ export interface ProjectEstimate {
   eaf: Traced<number>;
   intermediate: ReturnType<typeof cocomoIntermediate>;
   appComposition: ReturnType<typeof cocomo2AppComposition>;
+  /** COCOMO II Post-Architecture on the same KLOC as COCOMO I. */
+  postArchitecture: ReturnType<typeof cocomo2PostArchitecture>;
+  scaleFactors: Record<string, Rating>;
+  drivers2: Record<string, Rating>;
+  /** Machine-learning estimate trained on COCOMO81 (ridge regression on logs). */
+  ml: ReturnType<typeof mlEffort>;
+  /** The most similar real projects in COCOMO81 (estimation by analogy). */
+  analogy: ReturnType<typeof analogyEffort>;
   objectItems: ObjectItem[];
   delphi: DelphiRoundResult[];
   methods: MethodEstimate[];
@@ -134,6 +154,11 @@ export function computeProject(p: ProjectInput): ProjectEstimate {
   const intermediate = cocomoIntermediate(kloc, p.mode, eaf.value);
   const objectItems = p.objectItems ?? deriveObjectItems(p.counts);
   const appComposition = cocomo2AppComposition({ items: objectItems, reusePercent: p.reusePercent, productivity: p.icase });
+  const scaleFactors = { ...MODE_SCALE_FACTORS[p.mode], ...p.scaleFactors };
+  const drivers2 = p.drivers2 ?? mapCocomo1Drivers(p.drivers);
+  const postArchitecture = cocomo2PostArchitecture({ ksloc: kloc, scaleFactors, drivers: drivers2 });
+  const ml = mlEffort(kloc, p.drivers, p.mode);
+  const analogy = analogyEffort(kloc, p.drivers);
   const delphi = runDelphi(p.delphiTasks);
   const lastRound = delphi[delphi.length - 1];
 
@@ -148,6 +173,18 @@ export function computeProject(p: ProjectInput): ProjectEstimate {
       effort: appComposition.value.effort,
       include: false,
       note: 'Early-stage model: shown, not averaged',
+    },
+    {
+      method: 'COCOMO II Post-Architecture',
+      effort: postArchitecture.value.effort,
+      include: false,
+      note: 'Compared with COCOMO I: shown, not averaged',
+    },
+    {
+      method: 'Machine learning (COCOMO81)',
+      effort: ml.value.effort,
+      include: false,
+      note: 'Trained on 63 real projects: shown, not averaged',
     },
   ];
   const final = reconcile(methods);
@@ -212,6 +249,11 @@ export function computeProject(p: ProjectInput): ProjectEstimate {
     eaf,
     intermediate,
     appComposition,
+    postArchitecture,
+    scaleFactors,
+    drivers2,
+    ml,
+    analogy,
     objectItems,
     delphi,
     methods,
