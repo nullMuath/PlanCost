@@ -22,6 +22,8 @@ Describe what you want to build and PlanCost estimates the cost, time and team. 
 | Feature | Description |
 |---|---|
 | **Estimates** | Compares five classic methods and gives a likely cost and a safe budget |
+| **COCOMO I vs COCOMO II** | Basic, Intermediate and Post-Architecture side by side on the same size, with duration and team |
+| **Machine Learning** | An effort model trained on 63 real projects (COCOMO81), the most similar past projects, and its measured accuracy |
 | **Planning** | Phases, team size and the chance of meeting the deadline |
 | **Tracking** | Plan against reality, by hand or from a GitHub repository |
 | **AI Assistant** | Drafts requirements, suggests sizes and risks, and answers "what if" questions |
@@ -79,9 +81,20 @@ To turn on the AI, copy `.env.example` to `.env`, add your `GEMINI_API_KEY` and 
 - [Formulas](docs/formulas.md): every formula and its source
 - [Server](server/README.md): the API
 - [Contributing](CONTRIBUTING.md): rules for changing the code
+- [Machine learning](ml/README.md): the data, training and evaluation of the effort model
+
+## Team
+
+CPIT-456 group project, Faculty of Computing and Information Technology, King Abdulaziz University.
+
+| Member | GitHub |
+|---|---|
+| Hassan Ahmed Asiri | [HsnAQA](https://github.com/HsnAQA) |
+| Muath Abbas Eissa | [nullMuath](https://github.com/nullMuath) |
+| Osama Mazhud Al-Ghamdi | |
 
 ---
 
 ## License
 
-All rights reserved © 2026 nullMuath
+All rights reserved © 2026 Hassan Ahmed Asiri, Muath Abbas Eissa and Osama Mazhud Al-Ghamdi (the PlanCost team).
