@@ -87,11 +87,9 @@ To turn on the AI, copy `.env.example` to `.env`, add your `GEMINI_API_KEY` and 
 
 CPIT-456 group project, Faculty of Computing and Information Technology, King Abdulaziz University.
 
-| Member | GitHub |
-|---|---|
-| Hassan Ahmed Asiri | [HsnAQA](https://github.com/HsnAQA) |
-| Muath Abbas Eissa | [nullMuath](https://github.com/nullMuath) |
-| Osama Mazhud Al-Ghamdi | |
+- Hassan Ahmed Asiri
+- Muath Abbas Eissa
+- Osama Mazhud Al-Ghamdi
 
 ---
 
