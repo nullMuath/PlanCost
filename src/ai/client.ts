@@ -50,6 +50,19 @@ export function useAiSource(): { source: AiSource; model: AiModel | null } {
   return { source: model && active.ai === 'auto' ? 'model' : 'builtin', model };
 }
 
+/** The app never shows the long dash (U+2014); a model may still write one, so it becomes a comma. */
+export function noLongDash<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(/\s*\u2014\s*/g, ', ') as T;
+  if (Array.isArray(value)) return value.map(noLongDash) as T;
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, noLongDash(v)])) as T;
+  return value;
+}
+
+/** Reads a JSON answer from the server with any long dash replaced. */
+async function readJson<T>(res: Response): Promise<T> {
+  return noLongDash((await res.json()) as T);
+}
+
 async function post(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
   const res = await fetch(`/api/ai/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...(body as object), lang: getLang() }), signal });
   if (!res.ok) {
@@ -81,25 +94,25 @@ async function withFallback<T>(remote: () => Promise<{ value: T; trace: AiTrace 
 
 export function suggestSizing(requirements: string): Promise<Sourced<SizingSuggestion>> {
   return withFallback(
-    async () => (await post('sizing', { requirements })).json() as Promise<{ value: SizingSuggestion; trace: AiTrace }>,
+    async () => readJson<{ value: SizingSuggestion; trace: AiTrace }>(await post('sizing', { requirements })),
     () => mockProvider.suggestSizing(requirements),
   );
 }
 
 /** Write requirements from a rough idea. Needs a model; there is no rule-based version. */
 export async function draftRequirements(idea: string): Promise<{ value: RequirementsDraft; trace: AiTrace }> {
-  return (await post('draft', { idea })).json() as Promise<{ value: RequirementsDraft; trace: AiTrace }>;
+  return readJson<{ value: RequirementsDraft; trace: AiTrace }>(await post('draft', { idea }));
 }
 
 /** Write a report summary from the project's facts. Needs a model; the report has its own standard text. */
 export async function writeSummary(project: ProjectInput): Promise<{ value: ReportSummary; trace: AiTrace }> {
-  return (await post('summary', { project })).json() as Promise<{ value: ReportSummary; trace: AiTrace }>;
+  return readJson<{ value: ReportSummary; trace: AiTrace }>(await post('summary', { project }));
 }
 
 export function suggestRisks(project: ProjectInput & { requirements?: string }): Promise<Sourced<Suggestion<RiskIdea>[]>> {
   const text = [project.requirements || project.description, ...Object.values(project.evidence ?? {})].join('\n');
   return withFallback(
-    async () => (await post('risks', { project, text })).json() as Promise<{ value: Suggestion<RiskIdea>[]; trace: AiTrace }>,
+    async () => readJson<{ value: Suggestion<RiskIdea>[]; trace: AiTrace }>(await post('risks', { project, text })),
     () => localRisks(text, project.risks.map((r) => r.name)),
   );
 }
@@ -146,7 +159,7 @@ export async function ask(project: ProjectInput, turns: ChatTurn[], context: Cha
       buffer = lines.pop()!;
       for (const line of lines) {
         if (!line) continue;
-        const e = JSON.parse(line) as ChatEvent | { type: 'error'; message: string };
+        const e = noLongDash(JSON.parse(line) as ChatEvent | { type: 'error'; message: string });
         if (e.type === 'error') throw new Error(tr(e.message));
         // The server words changes in English; here they are worded again in the person's language.
         if (e.type === 'whatif' && getLang() !== 'en') e.result.changes = describeChanges(now, e.result.patch);

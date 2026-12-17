@@ -96,8 +96,12 @@ const ARABIC = `Language
 - Write numbers with the digits 0-9 and amounts like $229,000. Say «التكلفة الأرجح» for the most likely cost and «مؤكد بنسبة 80%» for 80% sure.
 - If the person writes to you in another language, answer in that language.`;
 
-/** An instruction in the language the person uses. Anything but Arabic means English. */
-export const inLanguage = (prompt: string, lang: unknown) => (lang === 'ar' ? `${prompt}\n\n${ARABIC}` : prompt);
+/** Added to every instruction: the app's text never uses the long dash. */
+const STYLE = `Style
+- Never use the em dash character (U+2014). Use a comma, a colon, brackets or a full stop instead.`;
+
+/** An instruction in the language the person uses, plus the style rules. Anything but Arabic means English. */
+export const inLanguage = (prompt: string, lang: unknown) => (lang === 'ar' ? `${prompt}\n\n${ARABIC}\n\n${STYLE}` : `${prompt}\n\n${STYLE}`);
 
 const PROPERTIES = {
   deadline: { type: 'number', description: 'New client deadline in months from the start' },

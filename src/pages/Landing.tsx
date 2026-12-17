@@ -99,7 +99,7 @@ export function Landing() {
               {sayx('{0}5 Models · 2,000 Monte Carlo Runs · Verified Maths', <i aria-hidden="true" />)}</div>
             <h1 id="lp-hero-heading" className="lp-title">{sayx('Software cost & schedule, {0}', <span>{say('drafted to the decimal.')}</span>)}
             </h1>
-            <p className="lp-sub">{say('Nobody knows what software will cost before it is built. {0} reads your requirements, triangulates five classic estimation models, simulates 2,000 outcomes, and tracks real progress against the plan—showing every formula along the way.', APP_NAME)}</p>
+            <p className="lp-sub">{say('Nobody knows what software will cost before it is built. {0} reads your requirements, triangulates five classic estimation models, simulates 2,000 outcomes, and tracks real progress against the plan, showing every formula along the way.', APP_NAME)}</p>
             <div className="lp-cta-row">
               <a className="btn btn-primary btn-sheen" href="#/projects">{say('Open Workspace →')}</a>
               <a className="btn" href="#/new">
@@ -145,7 +145,7 @@ export function Landing() {
             </div>
 
             <div className="field">
-              <label htmlFor="lp-quick-spec">{say('Describe a system—watch the forecast fan react live')}</label>
+              <label htmlFor="lp-quick-spec">{say('Describe a system and watch the forecast fan react live')}</label>
               <textarea
                 id="lp-quick-spec"
                 dir="auto"
@@ -198,13 +198,13 @@ export function Landing() {
           <div className="lp-section-head">
             <span className="lp-kicker">{say('Workflow')}</span>
             <h2 id="lp-how-heading">{say('AI reads the words. A tested engine does the maths.')}</h2>
-            <p>{say('Language models are great at reading specifications and unreliable at arithmetic—so {0} keeps them strictly separated.', APP_NAME)}</p>
+            <p>{say('Language models are great at reading specifications and unreliable at arithmetic, so {0} keeps them strictly separated.', APP_NAME)}</p>
           </div>
           <div className="lp-pipeline">
             <article className="lp-step">
               <span className="lp-step-num">{say('01 / SPECIFY')}</span>
               <h3>{say('From one sentence or PDF to structured counts')}</h3>
-              <p>{say('Type a rough idea or drop a requirements PDF/DOCX. AI suggests Function Points, cost drivers, and risks—attaching direct quotes from your text as evidence.')}</p>
+              <p>{say('Type a rough idea or drop a requirements PDF/DOCX. AI suggests Function Points, cost drivers, and risks, attaching direct quotes from your text as evidence.')}</p>
             </article>
             <article className="lp-step">
               <span className="lp-step-num">{say('02 / TRIANGULATE')}</span>
@@ -290,7 +290,7 @@ export function Landing() {
           <div>
             <span className="lp-kicker" style={{ color: '#e0aa4f' }}>{say('Auditable by Design')}</span>
             <h2 id="lp-proof-heading" style={{ marginTop: 8 }}>{say('Every figure shows its exact substitution.')}</h2>
-            <p>{sayx('Click {0} on any chart in {1} to inspect the published equation with your project’s numbers substituted in step by step—backed by 17 live reference validation tests.', <strong>{say('Show the formula')}</strong>, APP_NAME)}</p>
+            <p>{sayx('Click {0} on any chart in {1} to inspect the published equation with your project’s numbers substituted in step by step, backed by 17 live reference validation tests.', <strong>{say('Show the formula')}</strong>, APP_NAME)}</p>
             <div className="lp-proof-actions">
               <a className="btn btn-primary btn-sheen" href="#/projects">{say('Enter {0} Workspace →', APP_NAME)}</a>
               <a className="btn btn-ghost-dark" href="#/validation">
@@ -324,7 +324,7 @@ export function Landing() {
           <div className="row" style={{ gap: 10 }}>
             <Mark />
             <strong>{APP_NAME}</strong>
-            <span>{say('— Software engineering & economics workbench.')}</span>
+            <span>{say('Software engineering & economics workbench.')}</span>
           </div>
           <div className="lp-footer-links">
             <a href="#/projects">{say('Projects')}</a>

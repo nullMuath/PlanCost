@@ -136,11 +136,11 @@ export function ActivityTab({ project, estimate, view }: Props) {
           <KpiCard label={say('Size so far')} value={say('{0} KLOC', num(r.actualLoc / 1000, 1))} sub={say('of {0} KLOC estimated ({1})', num(r.estimatedLoc / 1000, 1), pct(r.sizeRatio))} />
           <KpiCard
             label={say('Productivity')}
-            value={r.actualProductivity > 0 ? say('{0} LOC/PM', num(r.actualProductivity, 0)) : '—'}
+            value={r.actualProductivity > 0 ? say('{0} LOC/PM', num(r.actualProductivity, 0)) : '-'}
             sub={say('estimate assumed {0} LOC/PM', num(r.assumedProductivity, 0))}
           />
-          <KpiCard label={say('SPI (schedule)')} value={Number.isFinite(eva.spi) ? num(eva.spi, 2) : '—'} sub={eva.spi >= 1 ? say('at or ahead of plan') : say('behind plan')} />
-          <KpiCard label={say('CPI (cost)')} value={Number.isFinite(eva.cpi) ? num(eva.cpi, 2) : '—'} sub={eva.cpi >= 1 ? say('under budget') : say('over budget')} />
+          <KpiCard label={say('SPI (schedule)')} value={Number.isFinite(eva.spi) ? num(eva.spi, 2) : '-'} sub={eva.spi >= 1 ? say('at or ahead of plan') : say('behind plan')} />
+          <KpiCard label={say('CPI (cost)')} value={Number.isFinite(eva.cpi) ? num(eva.cpi, 2) : '-'} sub={eva.cpi >= 1 ? say('under budget') : say('over budget')} />
         </div>
         <p style={{ marginTop: 14 }}>
           <strong>{say('Verdict:')}{' '}</strong>

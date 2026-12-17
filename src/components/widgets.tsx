@@ -235,7 +235,7 @@ export function PertWidget({ initial }: { initial?: PertEstimate[] }) {
                       <input aria-label={say('Task {0} {1}', i + 1, k === 'optimistic' ? say('optimistic') : k === 'mostLikely' ? say('most likely') : say('pessimistic'))} className="input num" style={{ width: 70 }} type="number" min={0} value={t[k]} onChange={(e) => update(i, k, Number(e.target.value))} />
                     </td>
                   ))}
-                  <td className="num">{valid ? num(pert(t).value.te, 2) : '—'}</td>
+                  <td className="num">{valid ? num(pert(t).value.te, 2) : '-'}</td>
                 </tr>
               ))}
             </tbody>
@@ -251,7 +251,7 @@ export function PertWidget({ initial }: { initial?: PertEstimate[] }) {
         <div className="stack">
           <Gauge value={prob?.value.probability ?? 0} label={say('P(finish ≤ {0})', deadline)} />
           <Slider label={say('Deadline')} value={deadline} min={1} max={Math.max(30, Math.ceil(expected * 2))} onChange={setDeadline} />
-          <p className="small muted num">{say('Expected path length {0}, σ {1}.', num(expected, 2), prob ? num(prob.value.sigma, 2) : '—')}</p>
+          <p className="small muted num">{say('Expected path length {0}, σ {1}.', num(expected, 2), prob ? num(prob.value.sigma, 2) : '-')}</p>
         </div>
       </div>
     </ChartCard>

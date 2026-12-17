@@ -1,4 +1,4 @@
--- PlanCost — Supabase Database Schema (Profiles, Projects & Work History)
+-- PlanCost: Supabase Database Schema (Profiles, Projects & Work History)
 -- Paste and run this once in your Supabase SQL Editor.
 
 -- 1. User profiles (PM / Engineer identity & estimation defaults)

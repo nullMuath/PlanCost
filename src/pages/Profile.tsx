@@ -55,7 +55,7 @@ function CloudPromptBanner({ configured }: { configured: boolean }) {
         <p className="muted small" style={{ marginTop: 3 }}>
           {configured
             ? say('Sign in with your Supabase account to sync estimates, check-ins, and PDF report history across devices.')
-            : say('Supabase login is ready — configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to enable cloud sync.')}
+            : say('Supabase login is ready. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to enable cloud sync.')}
         </p>
       </div>
       <a className="btn btn-primary" href="#/login">
