@@ -45,8 +45,13 @@ In chat the model has four tools. The calculation engine runs on the server for 
 ```
 server/src/
   index.ts              app setup, .env loading, port
+  vercel.ts             entry of the Vercel function, bundled into api/[...path].js
   routes/github.ts      GitHub proxy router
   routes/githubProxy.ts pure helpers (path allow-list, header handling), unit-tested
   routes/ai.ts          AI routes: draft, sizing, risks, summary and chat
   ai/                   prompts and tools, Gemini and Claude connections, error messages
 ```
+
+## Deploying on Vercel
+
+Vercel runs the API as plain Node modules, which cannot load the extensionless imports of the shared code in `src/`. So `npm run build:api` bundles `server/src/vercel.ts` into one file, `api/[...path].js`, and that file is committed and deployed. Run `npm run build:api` after changing the server or code it uses; a test fails when the bundle is out of date.
