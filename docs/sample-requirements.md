@@ -1,4 +1,4 @@
-# Library Management System — requirements (sample)
+# Library Management System - requirements (sample)
 
 - FR-01: Librarians can add, edit and delete book records (title, author, ISBN, copies).
 - FR-02: Members can register online and update their profile.

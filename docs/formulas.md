@@ -19,7 +19,7 @@ Defaults (`src/config/app.ts`): labour rate **8,000** per person-month, **160** 
 
 ## Estimation
 
-### LOC-based — `estimation/loc.ts` [P]
+### LOC-based - `estimation/loc.ts` [P]
 
 | Quantity | Formula |
 |---|---|
@@ -27,11 +27,11 @@ Defaults (`src/config/app.ts`): labour rate **8,000** per person-month, **160** 
 | Cost per LOC | rate / productivity |
 | Cost | Effort × rate |
 
-### FP-based — `estimation/functionPoints.ts` [P][IFPUG]
+### FP-based - `estimation/functionPoints.ts` [P][IFPUG]
 
 Effort = FP / productivity (FP/PM). Cost per FP = rate / productivity.
 
-### Function points — `estimation/functionPoints.ts` [IFPUG]
+### Function points - `estimation/functionPoints.ts` [IFPUG]
 
 | Type | Simple | Average | Complex |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Backfiring (LOC = FP × LOC-per-FP), editable table [P]:
 | C++ | 64 | Spreadsheets | 6 |
 | Java | 46 | Graphical | 4 |
 
-### COCOMO I Basic — `estimation/cocomo1.ts` [B81]
+### COCOMO I Basic - `estimation/cocomo1.ts` [B81]
 
 E = a × KLOC^b, Tdev = c × E^d, Staff = E / Tdev
 
@@ -68,7 +68,7 @@ E = a × KLOC^b, Tdev = c × E^d, Staff = E / Tdev
 | Semi-detached | 3.0 | 1.12 | 2.5 | 0.35 |
 | Embedded | 3.6 | 1.20 | 2.5 | 0.32 |
 
-### COCOMO I Intermediate — `estimation/cocomo1.ts` [B81]
+### COCOMO I Intermediate - `estimation/cocomo1.ts` [B81]
 
 E = a_i × KLOC^b × EAF, with a_i = 3.2 (organic), 3.0 (semi-detached), 2.8 (embedded); b, c, d as in Basic. EAF = product of the 15 cost-driver multipliers (Nominal = 1.00):
 
@@ -90,7 +90,7 @@ E = a_i × KLOC^b × EAF, with a_i = 3.2 (organic), 3.0 (semi-detached), 2.8 (em
 | TOOL Use of software tools | 1.24 | 1.10 | 1.00 | 0.91 | 0.83 | |
 | SCED Required development schedule | 1.23 | 1.08 | 1.00 | 1.04 | 1.10 | |
 
-### COCOMO II Application Composition — `estimation/cocomo2.ts` [B00]
+### COCOMO II Application Composition - `estimation/cocomo2.ts` [B00]
 
 Object point weights: screens 1 / 2 / 3, reports 2 / 5 / 8 (simple / medium / difficult), 3GL components 10.
 
@@ -176,19 +176,19 @@ Training data: 63 projects, each with KLOC, the mode, the 15 COCOMO I ratings (t
 
 In a project the model uses the same KLOC and COCOMO I ratings. Duration and team for the ML effort use the COCOMO I schedule equation of the project's mode.
 
-### Delphi — `estimation/delphi.ts` [P]
+### Delphi - `estimation/delphi.ts` [P]
 
 - Spread per task = (max − min) / max; the task is accepted if spread ≤ 25% (configurable).
 - Panel effort = Σ task means (hours) / 160.
 - Between rounds each expert moves halfway toward the group mean (`convergeRound`, deterministic) to model feedback.
 
-### Reconcile — `estimation/reconcile.ts`
+### Reconcile - `estimation/reconcile.ts`
 
 Final effort = mean of LOC, FP, COCOMO I Basic, COCOMO I Intermediate and Delphi. COCOMO II Application Composition (early-stage model) and COCOMO II Post-Architecture (shown for the COCOMO I vs II comparison) are shown but excluded. Agreement = min / max of the included methods.
 
 From the final effort: duration T = c × E^d (COCOMO I constants for the mode), team = E / T, labour budget (BAC) = E × rate.
 
-### Monte Carlo — `estimation/simulation.ts`
+### Monte Carlo - `estimation/simulation.ts`
 
 Seeded PRNG (mulberry32), 2,000 runs. Per run:
 
@@ -199,29 +199,29 @@ Seeded PRNG (mulberry32), 2,000 runs. Per run:
 
 Output: sorted cost curve, P50, P80 (also P10, P90, mean).
 
-### Forecast fan — `estimation/forecastFan.ts`
+### Forecast fan - `estimation/forecastFan.ts`
 
 Reads P10, P50, P80 and P90 from the simulated cost curve, with linear interpolation between its points. The chart draws straight lines from month 0 to those costs at the nominal duration.
 
 ## Planning
 
-### PERT — `planning/pert.ts` [P]
+### PERT - `planning/pert.ts` [P]
 
 te = (O + 4M + P) / 6, σ = (P − O) / 6. Path variance = Σ σ² of the critical-path tasks. P(finish ≤ D) = Φ(z), z = (D − Σte) / √Σσ². Φ uses the Abramowitz–Stegun erf approximation (error < 1.5 × 10⁻⁷).
 
-### Critical path (CPM) — `planning/criticalPath.ts` [P]
+### Critical path (CPM) - `planning/criticalPath.ts` [P]
 
 Forward pass: ES = max(EF of predecessors), EF = ES + duration. Backward pass: LF = min(LS of successors), LS = LF − duration. Slack = LS − ES; critical tasks have slack 0. Cycles and unknown dependencies are rejected.
 
-### Team — `planning/team.ts` [MMM]
+### Team - `planning/team.ts` [MMM]
 
 Communication channels = n(n − 1) / 2. Average team = E / T.
 
-### Phases (40-20-40 rule) — `planning/phases.ts` [P]
+### Phases (40-20-40 rule) - `planning/phases.ts` [P]
 
 Requirements 10%, design 30%, coding 20%, testing 30%, deployment 10% of duration and effort (configurable; must sum to 100%).
 
-### Schedule compression — `planning/scheduleCompression.ts` [P]
+### Schedule compression - `planning/scheduleCompression.ts` [P]
 
 Software equation: effort scales with (T_nominal / t)^4.
 
@@ -229,7 +229,7 @@ Software equation: effort scales with (T_nominal / t)^4.
 - 0.75 × T_nominal ≤ t < T_nominal: "Compressed" (+% effort shown)
 - t < 0.75 × T_nominal: "Impossible"
 
-## Tracking (earned value) — `tracking/earnedValue.ts`, `tracking/timeline.ts` [P]
+## Tracking (earned value) - `tracking/earnedValue.ts`, `tracking/timeline.ts` [P]
 
 - BAC = estimated labour budget
 - PV = BAC × min(1, elapsed / T_plan) (linear plan)
@@ -239,13 +239,13 @@ Software equation: effort scales with (T_nominal / t)^4.
 - % scheduled = PV / BAC, % complete = EV / BAC
 - Months behind/ahead = elapsed − %complete × T_plan (within ±0.1 month = "On schedule")
 
-## Tracking from GitHub — `tracking/github.ts`
+## Tracking from GitHub - `tracking/github.ts`
 
 These are approximations: GitHub records code and issues, not hours or progress. Each one feeds the earned-value formulas above in place of a slider.
 
 - **Elapsed months** = days since start / 30.44. The start date defaults to the repo's creation date and can be changed.
 - **Actual LOC** = max(0, Σ weekly additions − Σ weekly deletions) × share of bytes in counted languages (code frequency statistics). Fallback: Σ bytes of counted languages / 40. Both still count generated or vendored files. Languages can be excluded (JSON, Markdown, HTML and CSS by default).
-- **% complete** — one of:
+- **% complete** - one of:
   - *Issues*: Σ points of closed issues / Σ points of all issues. Pull requests are not counted. Points come from labels: `size: XS/S/M/L/XL` = 1/2/3/5/8, or `sp: n` / `points: n`. Unlabelled issues get the average labelled weight, or 1 if none are labelled.
   - *Milestones*: closed / total issues across milestones, so each milestone is weighted by its number of issues.
   - *Size*: min(95%, actual LOC / estimated LOC). The cap is there because size alone cannot show a project is finished.
@@ -255,21 +255,21 @@ These are approximations: GitHub records code and issues, not hours or progress.
 - **Planned code growth**: the estimated LOC spread over the phases as 0% (requirements), 10% (design), 60% (coding), 25% (testing) and 5% (deployment), linear within each phase.
 - **Reality check**: actual productivity = actual LOC / actual person-months, compared with the productivity the estimate assumed. Below 80% means the estimate may be optimistic. If size / estimated size is more than 1.5 × % complete (with % complete > 20%), the system may be bigger than estimated. SPI and CPI come from earned value.
 
-## Reliability — `reliability/availability.ts`, `reliability/slo.ts` [SRE]
+## Reliability - `reliability/availability.ts`, `reliability/slo.ts` [SRE]
 
 - Availability = MTBF / (MTBF + MTTR)
 - Serial: A = Π Ai. Parallel (redundant): A = 1 − Π (1 − Ai)
 - Allowed downtime = (1 − SLO) × window. Error budget = 1 − SLO
 - Burn rate = observed error rate / (1 − SLO)
 
-## Capacity — `capacity/queueing.ts` [L61]
+## Capacity - `capacity/queueing.ts` [L61]
 
 - Utilization law: U = X × S
 - Little's Law: L = λ × R
 - M/M/1: ρ = λS (per server; ρ = λS / c for c servers), R = S / (1 − ρ). For c > 1 this is the simple even-split approximation, not the full M/M/c formula.
 - Servers needed for a target utilization: c = ceil(λS / ρ_target)
 
-## Economics — `economics/*.ts` [B81]
+## Economics - `economics/*.ts` [B81]
 
 - NPV = −C0 + Σ CF_t / (1 + r)^t
 - ROI = (Σ benefits − Σ costs) / Σ costs × 100%
@@ -277,12 +277,12 @@ These are approximations: GitHub records code and issues, not hours or progress.
 - Decision tree: expected cost = Σ (path probability × path cost)
 - Build vs buy: cumulative total cost of ownership = upfront + annual × year, over N years
 
-### Running cost of an AI feature — `economics/llmCost.ts`
+### Running cost of an AI feature - `economics/llmCost.ts`
 
 - Cost per request = (input tokens × input price + output tokens × output price) / 1,000,000, with prices per million tokens
 - Cost per month = cost per request × requests per day × 30
 
-## Risk and quality — `risk/exposure.ts`, `quality/dre.ts` [P]
+## Risk and quality - `risk/exposure.ts`, `quality/dre.ts` [P]
 
 - Risk exposure RE = P × C
 - Risk leverage = (RE_before − RE_after) / cost of reduction

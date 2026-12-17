@@ -147,7 +147,7 @@ export function mockSuggestSizing(requirements: string): SizingSuggestion {
     rate: suggest(DEFAULT_LABOUR_RATE, say('Default labour rate per person-month.')),
     deadline: suggest(dl ? Number(dl.months) : 6, dl ? say('Deadline stated in the requirements.') : say('No deadline stated; assumed 6 months.'), dlEvidence),
     clarifyingQuestions: questions,
-    name: requirements.match(/^#\s+(.+?)(?:\s+[—–:-]\s+.*)?$/m)?.[1]?.slice(0, 80),
+    name: requirements.match(/^#\s+(.+?)(?:\s+[\u2014–:-]\s+.*)?$/m)?.[1]?.slice(0, 80),
     risks: suggestRisks(requirements),
   };
 }

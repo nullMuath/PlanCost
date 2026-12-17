@@ -30,7 +30,7 @@ import { getLang, say, stripMarks, tr, useLang } from './i18n';
 const routeProject = (r: Route) => (r.name === 'project' || r.name === 'edit' || r.name === 'report' ? (r.id ?? null) : null);
 
 function pageTitle(route: Route, projectName?: string): string {
-  if (route.name === 'landing') return stripMarks(say('{0} — Software Estimation & Economics', APP_NAME));
+  if (route.name === 'landing') return stripMarks(say('{0} | Software Estimation & Economics', APP_NAME));
   if (route.name === 'login') return stripMarks(say('Sign in | {0}', APP_NAME));
   const titles: Record<Exclude<Route['name'], 'landing' | 'login'>, string> = {
     projects: say('Projects'),

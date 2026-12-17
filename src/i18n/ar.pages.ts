@@ -101,7 +101,7 @@ export const AR_PAGES: Record<string, string> = {
   'Pick a local profile, or sign in with Supabase to sync your workspace.': 'اختر ملفًا محليًا، أو سجّل الدخول عبر Supabase لمزامنة مساحة عملك.',
   'Save your projects & work history in the cloud': 'احفظ مشاريعك وسجل عملك في السحابة',
   'Sign in with your Supabase account to sync estimates, check-ins, and PDF report history across devices.': 'سجّل الدخول بحساب Supabase لمزامنة التقديرات وتحديثات التقدم وسجل تقارير PDF بين الأجهزة.',
-  'Supabase login is ready — configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to enable cloud sync.': 'تسجيل الدخول عبر Supabase جاهز. اضبط VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY في ملف \u200e.env لتفعيل المزامنة السحابية.',
+  'Supabase login is ready. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to enable cloud sync.': 'تسجيل الدخول عبر Supabase جاهز. اضبط VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY في ملف \u200e.env لتفعيل المزامنة السحابية.',
   'Sign in / Create account': 'تسجيل الدخول / إنشاء حساب',
   'Supabase sign-in setup': 'إعداد الدخول عبر Supabase',
   'Welcome, {0}': 'مرحبًا، {0}',
