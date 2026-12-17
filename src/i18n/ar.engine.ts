@@ -278,7 +278,7 @@ export const AR_ENGINE: Record<string, string> = {
   'Updated project details': 'حُدّثت تفاصيل المشروع',
   'Status changed from {0} to {1}': 'تغيرت الحالة من {0} إلى {1}',
   'Month {0} · {1}% complete': 'الشهر {0} · اكتمل ⁦{1}%⁩',
-  'Month {0} · {1}% complete — {2}': 'الشهر {0} · اكتمل ⁦{1}%⁩ — {2}',
+  'Month {0} · {1}% complete: {2}': 'الشهر {0} · اكتمل ⁦{1}%⁩: {2}',
   'Logged progress update': 'سُجل تحديث للتقدم',
   'Removed {0} from workspace': 'أُزيل {0} من مساحة العمل',
   'Duplicated from {0}': 'نسخة من {0}',

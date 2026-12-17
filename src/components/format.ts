@@ -2,7 +2,7 @@
 import { ltr, say, stripMarks } from '../i18n';
 
 export function money(n: number, compact = false): string {
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return '-';
   if (compact) {
     const a = Math.abs(n);
     const sign = n < 0 ? '−' : '';
@@ -14,13 +14,13 @@ export function money(n: number, compact = false): string {
 }
 
 export function num(n: number, digits = 1): string {
-  if (!Number.isFinite(n)) return n > 0 ? '∞' : '—';
+  if (!Number.isFinite(n)) return n > 0 ? '∞' : '-';
   const s = n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   return ltr(s.replace(/^-/, '−'));
 }
 
 export function pct(n: number, digits = 0): string {
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return '-';
   return ltr(`${stripMarks(num(n * 100, digits))}%`);
 }
 

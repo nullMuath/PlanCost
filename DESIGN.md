@@ -1,7 +1,7 @@
-# PlanCost — Visual Identity & Design System
+# PlanCost: Visual Identity & Design System
 
 > **Brand Essence:** *Every number shows its maths. Zero guesswork.*
-> **Aesthetic Direction:** **Plumbline** — Architectural drafting precision meets modern software economics.
+> **Aesthetic Direction:** **Plumbline**: Architectural drafting precision meets modern software economics.
 
 ---
 
@@ -10,18 +10,18 @@
 **PlanCost** is a living software estimation, economics, and project-planning workbench. Unlike black-box estimators that invent a single confident number, PlanCost pairs AI-assisted requirement reading with a pure, tested calculation engine (LOC, Function Points, COCOMO I/II, Delphi, PERT, Earned Value, Monte Carlo).
 
 Our visual identity reflects **architectural drafting instruments**:
-- **True vertical clarity** — crisp grids, calibrated ticks, and unmistakable visual hierarchy.
-- **Honest uncertainty** — probability ranges (P10–P90) rendered as refined cobalt-to-brass drafting clouds rather than opaque guesses.
-- **Paper-grade reports** — every screen and exported A4 PDF shares the exact same typographic and color discipline.
+- **True vertical clarity**: crisp grids, calibrated ticks, and unmistakable visual hierarchy.
+- **Honest uncertainty**: probability ranges (P10–P90) rendered as refined cobalt-to-brass drafting clouds rather than opaque guesses.
+- **Paper-grade reports**: every screen and exported A4 PDF shares the exact same typographic and color discipline.
 
 ---
 
 ## 2. Logo System
 
 The **PlanCost Mark** combines three precision symbols into one geometric emblem:
-1. **The Datum Bar** (horizontal cobalt line at top) — the baseline plan.
-2. **The Plumb-Bob** (suspended warm brass line + cobalt-and-brass triangular weight) — true vertical accuracy and verified maths.
-3. **The Calibrated Crosshair** (subtle base ticks & rising forecast arc) — live progress measured against the baseline.
+1. **The Datum Bar** (horizontal cobalt line at top): the baseline plan.
+2. **The Plumb-Bob** (suspended warm brass line + cobalt-and-brass triangular weight): true vertical accuracy and verified maths.
+3. **The Calibrated Crosshair** (subtle base ticks & rising forecast arc): live progress measured against the baseline.
 
 - **Wordmark:** `PlanCost` set in `Archivo Variable` (`font-weight: 760`, subtle variable-width expansion across characters for kinetic presence).
 - **Motion:** On interactive surfaces (sidebar, landing page), the suspended plumb-bob carries a gentle, dignified architectural sway (`3.6s ease-in-out`) that pauses cleanly under `prefers-reduced-motion`. On printed PDF covers, it renders completely still.
@@ -50,25 +50,25 @@ Light mode (**Studio Bone**) is the default editorial surface; Dark mode (**Grap
 | **Navigation Rail** | `--rail` | `#14161A` (Deep Graphite) | `#0D0F13` | Anchored dark architectural rail |
 
 ### Forecast Fan Gradient (Certainty → Uncertainty)
-1. `--fan-1`: `#2563EB` / `#60A5FA` (Blueprint Cobalt — known today)
-2. `--fan-2`: `#3B82F6` / `#38BDF8` (Drafting Cerulean — near-term)
-3. `--fan-3`: `#C58F36` / `#E0AA4F` (Warm Brass — mid-horizon spread)
-4. `--fan-4`: `#DC2626` / `#F87171` (Signal Vermilion — tail risk / P90)
+1. `--fan-1`: `#2563EB` / `#60A5FA` (Blueprint Cobalt, known today)
+2. `--fan-2`: `#3B82F6` / `#38BDF8` (Drafting Cerulean, near-term)
+3. `--fan-3`: `#C58F36` / `#E0AA4F` (Warm Brass, mid-horizon spread)
+4. `--fan-4`: `#DC2626` / `#F87171` (Signal Vermilion, tail risk / P90)
 
 ---
 
 ## 4. Typography (Offline-First)
 
 All fonts are bundled locally via `@fontsource-variable` so PlanCost works 100% offline with zero external CDN requests:
-- **Display & UI:** `Archivo Variable` — geometric grotesque with optical width variation (`font-stretch: 106%–118%` on display headlines and KPI figures).
-- **Technical & Formulas:** `JetBrains Mono Variable` — used for equations, substituted formula steps, LOC/FP tables, and code/metrics.
+- **Display & UI:** `Archivo Variable`: geometric grotesque with optical width variation (`font-stretch: 106%–118%` on display headlines and KPI figures).
+- **Technical & Formulas:** `JetBrains Mono Variable`: used for equations, substituted formula steps, LOC/FP tables, and code/metrics.
 - **Numeric Discipline:** All budgets, durations, percentages, and SPI/CPI values use `font-variant-numeric: tabular-nums` (`.num`).
 
 ---
 
 ## 5. Motion Choreography
 
-Motion in PlanCost feels like **calibrated drafting tools settling into place**—crisp, intentional, never bouncy or noisy:
+Motion in PlanCost feels like **calibrated drafting tools settling into place**: crisp, intentional, never bouncy or noisy:
 - **Easing:** `--ease: cubic-bezier(0.22, 1, 0.36, 1)` (swift architectural deceleration).
 - **Signature Animations:**
   - **Blueprint Line Draw:** SVG curves and grid rules draw themselves cleanly via `stroke-dashoffset`.
@@ -92,4 +92,4 @@ Opening PlanCost at `#/` presents a full-screen, animation-rich **Landing Page**
 ## 7. Report & Print Identity (`src/report/`)
 
 - **Cover Page:** Deep Graphite (`#14161A`) with faint architectural drafting grid, the PlanCost emblem, and generative Monte Carlo dot-cloud art (`ForecastArt`) in Blueprint Cobalt → Cerulean → Warm Brass → Vermilion.
-- **Interior Pages:** Crisp paper white with Graphite typography, Blueprint Cobalt section numbers & accent figures, and Warm Brass highlights—ensuring every exported PDF matches the PlanCost brand seamlessly.
+- **Interior Pages:** Crisp paper white with Graphite typography, Blueprint Cobalt section numbers & accent figures, and Warm Brass highlights, ensuring every exported PDF matches the PlanCost brand seamlessly.

@@ -158,7 +158,7 @@ export function updateProject(id: string, patch: Partial<StoredProject>): () => 
       projectId: next.id,
       projectName: next.name,
       action: 'logged_progress',
-      summary: latest ? `Month ${latest.elapsed} · ${Math.round(latest.percentComplete * 100)}% complete${latest.note ? ` — ${latest.note}` : ''}` : 'Logged progress update',
+      summary: latest ? `Month ${latest.elapsed} · ${Math.round(latest.percentComplete * 100)}% complete${latest.note ? `: ${latest.note}` : ''}` : 'Logged progress update',
       snapshot: snap,
     });
   } else {
